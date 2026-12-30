@@ -113,7 +113,8 @@ flowchart LR
 | **Linux** | Run 05 | 2026-12-30 23:42 | Live 10-BPS short-depth pruning & IBD | 2 pruning movements (192 pruned, 0 panics); fresh pruned IBD (proof + 598 UTXOs + SMT) in 0.363 s | [linux/2026-12-30-run05-pruning-and-ibd.md](linux/2026-12-30-run05-pruning-and-ibd.md) |
 | **Linux** | Run 06 | 2026-12-30 23:32 | Controlled A/B simpa (DK vs GD) & 2Dλ law | DK 1.63x->77.4x->165x+ slower vs GD at D=0.2..2.0s; 2Dλ=10 invariant 1-20 BPS; 10-BPS simpa panic confirmed GD-identical | [linux/2026-12-30-run06-simpa-ab-and-2dl.md](linux/2026-12-30-run06-simpa-ab-and-2dl.md) |
 | **Linux** | Run 07 | 2026-12-30 23:47 | Lossless 3-node level-0 divergence proof | Real stored merge block (`blueScore 45`, 3 parents) on all 3 nodes persisted `selectedParent` `blueScore 21` (`0x9f5c46`) over `24` (`0xb62050`) via `m = 11` tiebreak | [linux/2026-12-30-run07-level0-divergence.md](linux/2026-12-30-run07-level0-divergence.md) |
-| **Mini** | *(pending)* | — | Second-host LAN peer runs | Awaiting first Mini commit | — |
+| **Mini** | Idle | 2026-12-30 23:34 | Joiner up, no mine, no peer | Genesis RPC, block count 0, one outbound SYN_SENT, no handshake | [mini/2026-12-30-idle-joiner.md](mini/2026-12-30-idle-joiner.md) |
+| **Mini** | Run 1 | 2026-12-30 23:56 | Solo debug mine, two threads, joiner still dialing | 270 blocks, 268 chain-blocks, 1080 `dk::sp`, 12 rank-0 tie-breaks, equal blue work on all 12, five transport-error dials, no peer | [mini/2026-12-30-run1-solo-debug.md](mini/2026-12-30-run1-solo-debug.md) |
 
 ---
 
@@ -138,3 +139,5 @@ flowchart LR
 Desk runs 1–10 stored the same coloring selected parent and topology selected parent on every level-0 row read (including run 9's 1,486 rows and run 10's 611 rows; run 10 tested a 3-process even split but stopped mining before the three sides reconnected, so no merge block was mined on top of the three tips). Answering Desk's cross-audit note on Run 02, Linux Run 07 reproduced a lossless 3-way no-majority split and mined a real level-0 merge block (`blueScore 45`, 3 direct parents) after reconnect — stored identically across all 3 nodes — whose persisted `selectedParent` (`blueScore 21`, `0x9f5c46`) diverges from max-`blueWork` topology (`blueScore 24`, `0xb62050`).
 
 Desk run 11 mined 57 blocks on the run 10 trio after reconnect. All three processes then had 668 level-0 rows, 8 of them with different coloring and topology selected parents. That probe compares the stored fields and the set lengths. It does not report blue scores of those parents. Desk run 12 downloaded that same chain into a fresh datadir. Started to completed was 5.134 seconds. The fresh store had the same 668 rows and the same 8 differences. Desk run 13 read those parents in the topology store: on all 8 rows the two parents have equal topology blue score and equal topology blue work.
+
+Mini run 1 is one process on the joiner, two miner threads, no completed peer. 270 blocks, 12 rank-0 tie-breaks, equal blue work on every event. It does not read the coloring store against the topology store.

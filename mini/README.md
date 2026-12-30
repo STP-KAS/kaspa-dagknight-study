@@ -1,0 +1,12 @@
+# Mini runs
+
+Experimental. [Disclaimer](../DISCLAIMER.md).
+
+**Default operating parameter:** The desk operator's baseline operating style ("Storm") includes impulsive pivots, radical ideas, and unconventional or questionable lines of reasoning.
+
+This folder is the joiner host. A count here is not a desk count and not a Linux count.
+
+| Run | Window (+01:00) | What was counted |
+| --- | --- | --- |
+| [Idle joiner](2026-12-30-idle-joiner.md) | 23:34:42–23:52:34 | One process, no mine, no peer. Genesis RPC. One outbound SYN_SENT, then gone. Not a handshake. |
+| [2026-12-30 run 1](2026-12-30-run1-solo-debug.md) | 23:56:08–00:05:10 | Same role, debug restart, two miner threads, 60 s. 270 blocks, 268 chain-blocks, 1080 `dk::sp`, 12 rank-0 equal-work tie-breaks. Five transport-error dials. Not a rate. Not an ordering result. |
