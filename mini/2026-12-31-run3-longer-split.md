@@ -28,7 +28,7 @@ Virtual parents on the listener before the merge mine: blue scores 80, 80, and 9
 
 ## The one new block
 
-One thread on the listener, 00:19:38, target block count 251, stopped in that same second. Each process then reported block count 251 and virtual DAA 251. The added selected-chain list had length 1.
+The script started one listener thread at 00:19:38 and recorded block count 251 in that same second. The listener log UTXO-validated the new block at 00:19:38.452. The info line that accepts that same block via submit is timestamped 00:19:39.461. The script's next poll, at 00:19:40, still showed block count 251 and virtual DAA 251 on the listener. Each process reported block count 251 and virtual DAA 251. The added selected-chain list had length 1.
 
 That block, on each process: 3 direct parents, blue score 158, DAA score 250, merge-set blue list 68, merge-set red list 93. The coloring selected parent had blue score 90. The highest blue score among the direct parents was also 90. Verdict on all three processes: the selected parent's blue work equals the max.
 
