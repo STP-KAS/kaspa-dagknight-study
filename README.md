@@ -116,6 +116,7 @@ flowchart LR
 | **Linux** | Run 08 | 2026-12-31 00:05 | Controlled dyadic-rank ablation (`simpa` + Criterion) | Dyadic bands cut `k=9..25` bench time **32.7%–43.6%** (`1.49x–1.77x`) & `D=0.8s` `simpa` **1.53x**, isolating weak-conflict shortcut as main bottleneck | [linux/2026-12-31-run08-dyadic-ablation.md](linux/2026-12-31-run08-dyadic-ablation.md) |
 | **Mini** | Idle | 2026-12-30 23:34 | Joiner up, no mine, no peer | Genesis RPC, block count 0, one outbound SYN_SENT, no handshake | [mini/2026-12-30-idle-joiner.md](mini/2026-12-30-idle-joiner.md) |
 | **Mini** | Run 1 | 2026-12-30 23:56 | Solo debug mine, two threads, joiner still dialing | 270 blocks, 268 chain-blocks, 1080 `dk::sp`, 12 rank-0 tie-breaks, equal blue work on all 12, five transport-error dials, no peer | [mini/2026-12-30-run1-solo-debug.md](mini/2026-12-30-run1-solo-debug.md) |
+| **Mini** | Run 2 | 2026-12-31 00:13 | Loopback 3-process split, no side over half | Sides 13, 11, 11, then one merge block. Coloring selected parent blue work 5470586 (blue score 11) against a direct parent at 6465238 (blue score 13). Same verdict on all three processes. | [mini/2026-12-31-run2-loopback-split.md](mini/2026-12-31-run2-loopback-split.md) |
 
 ---
 
@@ -142,3 +143,5 @@ Desk runs 1–10 stored the same coloring selected parent and topology selected 
 Desk run 11 mined 57 blocks on the run 10 trio after reconnect. All three processes then had 668 level-0 rows, 8 of them with different coloring and topology selected parents. That probe compares the stored fields and the set lengths. It does not report blue scores of those parents. Desk run 12 downloaded that same chain into a fresh datadir. Started to completed was 5.134 seconds. The fresh store had the same 668 rows and the same 8 differences. Desk run 13 read those parents in the topology store: on all 8 rows the two parents have equal topology blue score and equal topology blue work.
 
 Mini run 1 is one process on the joiner, two miner threads, no completed peer. 270 blocks, 12 rank-0 tie-breaks, equal blue work on every event. It does not read the coloring store against the topology store.
+
+Mini run 2 is three loopback processes on the joiner host. Sides of 13, 11, and 11, then one merge block of blue score 36. Its coloring selected parent has blue work 5470586. Another direct parent has blue work 6465238. All three processes returned that shape. The red list length on that block is 0. This is not the Linux run 07 block and not the desk's eight equal-work rows.
