@@ -32,7 +32,7 @@ The script started one listener thread at 00:19:38 and recorded block count 251 
 
 That block, on each process: 3 direct parents, blue score 158, DAA score 250, merge-set blue list 68, merge-set red list 93. The coloring selected parent had blue score 90. The highest blue score among the direct parents was also 90. Verdict on all three processes: the selected parent's blue work equals the max.
 
-90 + 68 = 158, the block's blue score. 68 + 93 = 161. The two sides that were not the selected chain are 80 + 80 = 160. This page records both figures and does not explain the one-block gap.
+90 + 68 = 158, the block's blue score. On this pin the blue list starts with the selected parent, and the block's blue score is that parent's blue score plus the blue-list length. 68 blues are that parent plus 67 other blues. 67 + 93 = 160, which is 80 + 80. The same reading fits run 2: 25 blues and a red list of length 0, and 24 blocks off the selected chain.
 
 A later read of the listener database:
 
@@ -49,6 +49,8 @@ A later read of the listener database:
 On each process: `m = 94`, `g(m) = 9`, `ell = 47`, `sides = 3`, reference F of 91 blocks, horizon 91, winning rank 94.
 
 `floor(sqrt(94))` is 9. `floor(94/2)` is 47. Logged `ell` is `max(9, 47)`. The smallest dyadic width whose square is at least 94 is 16, because 8 squared is 64 and 16 squared is 256. Logged `g(94)` is 9, not 16. Horizon 91 is the reference length, and `(47+2)` squared is 2401, so the logged horizon is the reference length.
+
+The same second scores the three sides. Listener: ranks 94, 94, and 94, witness scores 91, 1, and 91, winner index 1. Both dialers: scores 1, 91, and 91, winner index 0. The score-1 side won on all three. Lower score wins. Score 1 is an early witness, not an equal-score hash fallback. On this chain that side is the max-work parent.
 
 Full-log tie-break m-lines, including that second. The heal-second lists are not the same:
 
