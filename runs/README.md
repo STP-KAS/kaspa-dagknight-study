@@ -2,6 +2,9 @@
 
 Experimental. [Disclaimer](../DISCLAIMER.md).
 
-No run yet. The first log lands here after the binary from `9e266408ab010890f31fb47a17571628010686e4` is started on the closed devnet and the independent reading pass has been folded in.
-
 Each log names the wall time to the second, the command, the parameter file, the raw counts, and which node produced each count. A count from one setup is not a count for another setup.
+
+| Run | Window (+01:00) | What was counted |
+| --- | --- | --- |
+| [2026-12-30 run 1](2026-12-30-run1-linear.md) | 22:39:42–22:40:28 | One node, one CPU thread, no peer. Node accepted 129 coinbase blocks. Processed-window sum 129. Every window 1.00 parents and 1.00 mergeset. Highest full window under this setup: 30 blocks in 10.02s. Not a DAG Knight ordering result. Not a rate. |
+| [2026-12-30 run 2](2026-12-30-run2-partition.md) | 22:49:26–22:54:08 | One host, two processes. Not two machines. Sides of 49 and 66 blocks, then one merge block with 2 parents and mergeset size 50. Coloring selected parent equalled topology selected parent on all 269 level-0 rows. Not a rate. |

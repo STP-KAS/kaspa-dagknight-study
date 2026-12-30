@@ -37,6 +37,7 @@ Flag: `--override-params-file` pointing at that file. In the pinned sources this
 - The joining node passes `--connect` to the listener only. It does not pass `--addpeer` to anyone else, and it does not use DNS seeders.
 - Loopback RPC. The listen address is on the private LAN only.
 - Allow the built binary through the host firewall on the Private profile only.
+- A peerless node stays in IBD. The pinned `kaspad` then rejects RPC block submits with "node is not synced". The testing switch that allows those submits is `--enable-unsynced-mining`. Run 1 needed it. Do not set it on a public network.
 
 Both machines use this commit and this override file. A second machine should build from the commit above. It should not follow a later branch tip unless this file is updated to that tip.
 

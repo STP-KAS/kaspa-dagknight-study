@@ -4,7 +4,7 @@
 
 ## What
 
-A sourced pin of [kaspanet/dk-applied](https://github.com/kaspanet/dk-applied) and the [rusty-kaspa `dagknight` branch](https://github.com/kaspanet/rusty-kaspa/tree/dagknight), plus the later logs of a private two-node lab. This commit is the pin. No node has been started. No run count is in this commit.
+A sourced pin of [kaspanet/dk-applied](https://github.com/kaspanet/dk-applied) and the [rusty-kaspa `dagknight` branch](https://github.com/kaspanet/rusty-kaspa/tree/dagknight), plus the logs of a private lab. Run counts live in [runs/](runs/README.md).
 
 ## Why
 
@@ -21,7 +21,7 @@ On 30 Dec 2026 at 21:02:24 UTC, Michael Sutton published the applied specificati
 2. Build `kaspad` in release from the Rust pin, with `--locked`.
 3. Run only `--devnet`. Stock devnet parameters leave the feature off. Both nodes share [override-dk.json](override-dk.json). In the pinned sources, `ForkActivation` stores a `u64`, and `0` is the value `always()` uses, meaning active at every DAA score. That sentence is a reading of `params.rs`. It is not a line from a running process.
 4. DNS seeding off. No public peer list. The listener does not pass `--connect` (that flag clears the inbound allowance). The other node passes `--connect` to the listener only.
-5. If a started process does not show the activation taking effect, do not mine.
+5. A process that exits on the override is not mined. A process that stays up has parsed the file. That is not the ordering check. The check is a block whose coloring selected parent differs from its topology selected parent. Run 1 mined a linear chain and recorded that the check was not met.
 6. Later run logs go in `runs/`, with the timestamp to the second, the parameter file, and the raw counts. A count is reported only after the run, and only for that setup.
 
 The branch panics if started with a mainnet network id (`Experimental. Don't run on mainnet`). This study does not start mainnet.
@@ -37,4 +37,4 @@ The branch panics if started with a mainnet network id (`Experimental. Don't run
 
 ## Status at this commit
 
-An independent pass of the source reading is folded into [CROSS-AUDIT.md](CROSS-AUDIT.md). One draft claim failed and is corrected there: a full packet does not stop Diamond search in this pin. No node has been started. Run logs start after the binary from the Rust pin exists. The closed-lab recipe is [NODE-RECIPE.md](NODE-RECIPE.md).
+An independent pass of the source reading is folded into [CROSS-AUDIT.md](CROSS-AUDIT.md). One draft claim failed and is corrected there: a full packet does not stop Diamond search in this pin. The closed-lab recipe is [NODE-RECIPE.md](NODE-RECIPE.md). [Run 1](runs/2026-12-30-run1-linear.md) is one node, one CPU thread, no peer, 129 accepted coinbase blocks, every processed window at 1.00 parents. [Run 2](runs/2026-12-30-run2-partition.md) is one host and two processes: sides of 49 and 66, then one merge block with mergeset size 50. Neither run shows a coloring selected parent different from the topology selected parent.
