@@ -52,7 +52,7 @@ At 00:22:57, on all three processes: `m = 39`, `g(m) = 6`, `ell = 19`, `sides = 
 
 Witness scores at that second. Listener and dialer B: ranks 39, 40, and 40, scores 41, 1, and 41, winner index 1. Dialer C: scores 41, 41, and 1, winner index 2. The score-1 side won on all three. Winning rank 40 is that side's rank. It is not the UMC minimum `m`. The stored selected parent has blue score 40, the heavy tip.
 
-The upper-bound steps in that second, on the listener, are k = 0, 1, 2, 4, 8, 16, 32, 64, with a found line at 64. The mid steps are 48 (found), 40 (found), 36, 38, 39 (found), then a k = 40 deficit line with no found line. Each of those k lines is logged three times. Deficits, in units of the logged conflict-genesis work 497326: k = 0 is 0; k = 1 and 2 are 1; k = 4 and 8 are 2; k = 16 is 4; k = 32 is 5; k = 36, 38, 39, 40, and 48 are 6; k = 64 is 8. Those multipliers are `floor(sqrt(k))`.
+The upper-bound steps in that second, on the listener, are k = 0, 1, 2, 4, 8, 16, 32, 64, with a found line at 64. The mid steps are 48 (found), 40 (found), 36, 38, 39 (found), then a k = 40 deficit line with no found line. Each k through that found-at-39 line is logged three times. The following k = 40 deficit line is logged twice. Deficits, in units of the logged conflict-genesis work 497326: k = 0 is 0; k = 1 and 2 are 1; k = 4 and 8 are 2; k = 16 is 4; k = 32 is 5; k = 36, 38, 39, 40, and 48 are 6; k = 64 is 8. Those multipliers are `floor(sqrt(k))`.
 
 The heal second is not the stored block. At 00:22:53 and 00:22:54 the virtual search already logged the same three-side shape, and the score-1 side already won at rank 40, on every process. List order differs. Those lines are three copies on each process, not three different merges.
 
