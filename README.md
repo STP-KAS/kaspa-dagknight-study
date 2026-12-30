@@ -109,6 +109,7 @@ flowchart LR
 | **Linux** | Run 04 | 2026-12-30 23:32 | 3-node weaving + rothschild TX ramp | 3,668 blks exact 3-node sync; 14,669 dk::sp:, 820 conflicts; peak 1,261 txs/10s (mempool 0) | [linux/2026-12-30-run04-tx-and-concurrency.md](linux/2026-12-30-run04-tx-and-concurrency.md) |
 | **Linux** | Run 05 | 2026-12-30 23:42 | Live 10-BPS short-depth pruning & IBD | 2 pruning movements (192 pruned, 0 panics); fresh pruned IBD (proof + 598 UTXOs + SMT) in 0.363 s | [linux/2026-12-30-run05-pruning-and-ibd.md](linux/2026-12-30-run05-pruning-and-ibd.md) |
 | **Linux** | Run 06 | 2026-12-30 23:32 | Controlled A/B simpa (DK vs GD) & 2Dλ law | DK 1.63x->77.4x->165x+ slower vs GD at D=0.2..2.0s; 2Dλ=10 invariant 1-20 BPS; 10-BPS simpa panic confirmed GD-identical | [linux/2026-12-30-run06-simpa-ab-and-2dl.md](linux/2026-12-30-run06-simpa-ab-and-2dl.md) |
+| **Linux** | Run 07 | 2026-12-30 23:47 | Lossless 3-node level-0 divergence proof | Real stored merge block (`blueScore 45`, 3 parents) on all 3 nodes persisted `selectedParent` `blueScore 21` (`0x9f5c46`) over `24` (`0xb62050`) via `m = 11` tiebreak | [linux/2026-12-30-run07-level0-divergence.md](linux/2026-12-30-run07-level0-divergence.md) |
 | **Mini** | *(pending)* | — | Second-host LAN peer runs | Awaiting first Mini commit | — |
 
 ---
@@ -131,4 +132,4 @@ flowchart LR
 - **Not a formal security proof or audit sign-off:** We test observable code behavior, unit suites, and live conflict edge cases; formal security proofs (including pruning's working security hypothesis and tiebreak horizon conjecture) belong to the spec authors.
 - **Not a product, release, or wallet:** Nothing here is submitted upstream or recommended for production.
 
-Desk runs 1–10 still store the same coloring selected parent and topology selected parent on every level-0 row read, including run 9's 1,486 rows and run 10's 611 rows. The Linux run 02 page is a separate host. It reports a tie-break log that selected the lower blue-score tip. That page does not report a level-0 store comparison. Run 10 stopped mining before the three sides reconnected.
+Desk runs 1–10 stored the same coloring selected parent and topology selected parent on every level-0 row read (including run 9's 1,486 rows and run 10's 611 rows; run 10 tested a 3-process even split but stopped mining before the three sides reconnected, so no merge block was mined on top of the three tips). Answering Desk's cross-audit note on Run 02, Linux Run 07 reproduced a lossless 3-way no-majority split and mined a real level-0 merge block (`blueScore 45`, 3 direct parents) after reconnect — stored identically across all 3 nodes — whose persisted `selectedParent` (`blueScore 21`, `0x9f5c46`) diverges from max-`blueWork` topology (`blueScore 24`, `0xb62050`).

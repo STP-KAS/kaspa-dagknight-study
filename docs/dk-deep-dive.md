@@ -94,7 +94,19 @@ Running the in-tree `simpa` simulator on Linux (8 vCPU, 15 GB RAM, release build
 | 1.0 s | 20 | 10.43 | 81,575 | 163.2 | 336,383 (135) | 2,061,369 | 68.1% | > 25.8 s (gen 64.2 s; hit 90 s cap) | **< 19.4 b/s** |
 | 2.0 s | 40 | — | — | — | — | — | — | > 330 s (timed out in generation) | **< 1.5 b/s** |
 
-**Key observation (Evidence A):** On this 8-vCPU Linux box, `dagknight@9e266408` drops below real-time 10 BPS processing between `D = 0.8 s` (`22.92 b/s`) and `D = 1.2 s` (`2Dλ ≈ 20–24`) — well before Kaspa's nominal `D = 2.0 s` (`2Dλ = 40`) design point. Highest observed under this setup at `D = 0.2 s` was `1,733.03 b/s`.
+**Controlled A/B vs. GHOSTDAG (`simpa-gd` with `dagknight_activation = never()`, identical seeds, `BPS = 10, n = 500, K = 124`, Linux Run 06, Evidence A):**
+
+| Delay `D` | `2Dλ` | GHOSTDAG (`simpa-gd`) | DAGKnight (`simpa-dk`) | Slowdown (GD / DK) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.2 s | 4 | **2,826.07 b/s** (`0.177 s`) | 1,733.03 b/s (`0.289 s`) | **1.63x** |
+| 0.5 s | 10 | **2,539.18 b/s** (`0.197 s`) | 223.93 b/s (`2.233 s`) | **11.34x** |
+| 0.8 s | 16 | **1,772.93 b/s** (`0.282 s`) | 22.92 b/s (`21.812 s`) | **77.4x** |
+| 1.0 s | 20 | **1,598.47 b/s** (`0.313 s`) | < 19.4 b/s (hit 90 s cap) | **> 82x** |
+| 2.0 s | 40 | **250.89 b/s** (`4.86 s` wall) | < 1.5 b/s (> 330 s timeout) | **> 165x** |
+
+**`2Dλ = 10` Invariance Law (Linux Run 06, Evidence A):** Across `(BPS, D)` pairs `(1, 5.0 s)`, `(5, 1.0 s)`, `(10, 0.5 s)`, and `(20, 0.25 s)` (`n = 500`), average parents (`5.70–6.08`), UMC calls (`34.6k–38.8k`), and validation rate (`128–175 b/s`) remain tightly invariant — proving the slowdown is governed by dimensionless DAG width `2Dλ`, not raw BPS.
+
+**Key observation (Evidence A):** On this 8-vCPU Linux box, `dagknight@9e266408` drops below real-time 10 BPS processing between `D = 0.8 s` (`22.92 b/s`) and `D = 1.2 s` (`2Dλ ≈ 20–24`) — well before Kaspa's nominal `D = 2.0 s` (`2Dλ = 40`) design point, where GHOSTDAG still finishes at `250.89 b/s`. Highest observed under this setup at `D = 0.2 s` was `1,733.03 b/s`.
 
 ### 4.2 Official Criterion Benchmarks (`dagknight_benches`, Evidence A)
 Measuring `DagknightExecutor::dagknight` on the repository's own captured tie-breaking fixtures:
@@ -109,8 +121,9 @@ Measuring `DagknightExecutor::dagknight` on the repository's own captured tie-br
 
 ### 4.3 Live Multi-Node Loopback Behavior (Evidence A)
 - **Baseline sync, IBD, and crash recovery**: 2–3 loopback nodes converge cleanly; fresh-node IBD of 430 blocks completed in `16.274 s` (including startup/poll); `SIGKILL` crash recovery on L2 restored exact RocksDB state and sink in `6.081 s`.
-- **Live DAGKnight vs GHOSTDAG divergence observed**: In a 3-way split without a >50% majority side, live `kaspad` debug logs recorded `RankSearcher` settling on non-dyadic integer `m = 42`, `voting_deficit = 2,983,956 = 6 * 497,326 = floor(sqrt(42)) * cg_work`, `dk::tiebreak: m = 42 | g(m) = 6 | ell = 21`, both sides returning `witness score 47` (no suffix witness), and tiebreak falling back to smallest NCA hash — selecting a tip with **lower `blueScore` (62 vs 72) and lower `blueWork` (`0x1d67e24` vs `0x22260f0`)**, directly proving live DAGKnight divergence from GHOSTDAG.
-- **Pruning in `simpa --test-pruning`**: Passed cleanly at `BPS = 1, D = 0.5 s, n = 1200` (`1.643 s`, 167 blocks pruned, 3 pruning points, all sanity checks passed). Panicked at `BPS = 10, D = 0.5 s, n = 1500` in `pruning_proof/mod.rs:280:109` (`InsufficientDaaWindowSize(20)`), because `simpa --test-pruning` clamps `difficulty_window_size` to 32 and `pruning_depth` to 450 without scaling the 10-BPS sample rate.
+- **Live DAGKnight vs GHOSTDAG divergence observed (both virtual sink & stored level-0 merge block)**: In Run 02 (virtual sink, `m = 42`, `blueScore 62` vs `72`) and cleanly reproduced in Run 07 (lossless 3-way split `base = 11`, `+13/+10/+11`, `m = 11`, `g(11) = 3`, `ell = 5`), a **real mined level-0 merge block (`blueScore 45`, `3` direct parents)** stored identically on all 3 nodes persisted `selectedParent` with `blueScore = 21` (`blueWork = 0x9f5c46`) over a direct parent with `blueScore = 24` (`blueWork = 0xb62050`).
+- **Live 3-node TX load (`rothschild`, Run 04)**: `3,668` blocks, exact 3-node sync, `14,669 dk::sp:`, `820` conflicts, `4,947 dk::tiebreak:`, peak `1,261 txs / 10 s`, `mempoolSize = 0`.
+- **Live 10-BPS short-depth pruning & pruned IBD (Run 05) + `simpa --test-pruning` resolution (Run 06)**: Running `simpa-gd` (GHOSTDAG control) hit the exact same `InsufficientDaaWindowSize(20)` panic at `pruning_proof/mod.rs:280:109`, proving it is a `simpa --test-pruning` parameter-clamping artifact (`simpa/src/main.rs:391-403`), **not** a DAGKnight bug. On live 10-BPS `kaspad` with consistent scaled DAA (`difficulty_window_size = 32`, `difficulty_sample_rate = 2`, `pruning_depth = 450`), `L1` pruned `192` blocks + SMT with zero panics and fresh `L2` completed pruned IBD (`868`-header proof, `598` UTXOs, SMT, `612` post-pruning blocks) in `0.363 s` pure IBD.
 
 ---
 

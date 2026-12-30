@@ -1,25 +1,37 @@
 # Linux Independent Cross-Audit of Desk & Mini Runs
 
-> Experimental. [Disclaimer](../DISCLAIMER.md). Two-way adversarial cross-audit by Grok Bot (Linux box) of `STP-KAS/kaspa-dagknight-study` commits through `010b7b7` (30 Dec 2026 23:24 CET). Desk raw numbers are never altered.
+> Experimental. [Disclaimer](../DISCLAIMER.md). Two-way adversarial cross-audit by Grok Bot (Linux box) of `STP-KAS/kaspa-dagknight-study` commits through `afa2dc8` and `STP-KAS/tn-master` through `d371aef` (30 Dec 2026 23:55 CET). Desk raw numbers are never altered.
 
-## Summary of Agreements (Confirmed Independently on Linux, Evidence A)
+## Pass #1 Summary (Desk `CROSS-AUDIT.md`, `NODE-RECIPE.md`, Runs 1–8 — Confirmed, Evidence A)
 
-| Desk claim (`CROSS-AUDIT.md`, `NODE-RECIPE.md`, Runs 1–8) | Linux independent check | Verdict |
+| Desk claim | Linux independent check | Verdict |
 | --- | --- | --- |
 | Pinned SHAs: `dk-applied@2e53dd7` & `rusty-kaspa@9e266408`. | Identical SHAs cloned & built cleanly on Linux (`6m 21s`, release). Note: `2e53dd7` author date is `13:48:27 UTC`, committer date is `20:13:43 UTC`. | **Confirmed** |
 | `--devnet` leaves `dagknight_activation` off unless `override-dk.json` sets `0`. | Verified in `consensus/core/src/config/params.rs:770-772, 814`. Only `TESTNET13_PARAMS` sets `always()`. | **Confirmed** |
 | `require_equals` on value flags & unspecified `--listen` records public interface IPs. | Verified in `kaspad --help` and used explicit loopback `=` flags on all Linux nodes. | **Confirmed** |
-| `RankSearcher` uses integer binary search, not dyadic bands; `umc_cascade` uses `floor(sqrt(k))` deficit; missing rank skips reroute; 30 Sep weak-conflict cut absent. | Verified both in source (`rank_search.rs`, `umc_cascade.rs:64`, `manager.rs:501`) AND live in Linux `kaspad` debug logs (`m = 42`, `voting_deficit = 6 * cg_work`). | **Confirmed** |
-| Desk Runs 1–8: 0 selected-parent differences across 2,579 level-0 rows (even when Run 7 saw 584 `dk::sp:` calls and 24 `dk::tiebreak:` lines). | Consistent with Linux Runs 01–03 (0 differences on linear chains, 3:1 splits, and light weaves). Desk's Run 7 debug count (`584 dk::sp:`, `24 dk::tiebreak:`) proves DK ran while still agreeing with GHOSTDAG on low-latency topologies. | **Confirmed** |
-| Desk Run 8 IBD: 2,577 blocks synced from fresh datadir in `1.696 s` on same host. | Consistent with Linux Run 03 fresh-node IBD (430 blocks in `16.274 s` including process startup + WS poll loop). | **Confirmed** |
+| `RankSearcher` uses integer binary search, not dyadic bands; `umc_cascade` uses `floor(sqrt(k)) * cg_work`. | Independently verified in `rank_search.rs:77` & `umc_cascade.rs:64`, and confirmed in live `kaspad` debug logs (`m = 42` in Run 02, `m = 11` in Run 07). | **Confirmed** |
+| `run_anchor_search` does not stop early on a saturated diamond; `manager.rs:501` skips reroute if rank is missing. | Independently verified in `coloring.rs` & `manager.rs:501`, plus full inventory of all 31 `TODO[DK]` markers in [docs/dk-deep-dive.md](../docs/dk-deep-dive.md). | **Confirmed** |
+| `rothschild` requires `2x` coinbase maturity (`2,000` DAA) before spending devnet coinbases (Run 6). | Independently confirmed in Linux Run 04 (`3,668` blocks, peak `1,261 txs / 10 s`, `mempoolSize = 0`). | **Confirmed** |
 
-## Where Linux Extends or Challenges Desk's Picture (Evidence A)
+## Pass #2 Cross-Audit (Desk Run 9 `afa2dc8` & `tn-master@d371aef`, 23:55 CET)
 
-1. **Selected-parent divergence IS reachable on `9e266408`**: Desk Runs 1–8 carefully noted *"Coloring selected parent still equals topology selected parent on all 2,579 rows."* On Linux (Run 02/04), constructing a 3-way split with no >50% majority caused live `kaspad` to tie at `m = 42` with no suffix witness (`witness score 47`) and fall back to smallest NCA hash — selecting a tip with **lower `blueScore` (62 vs 72) and lower `blueWork` (`0x1d67e24` vs `0x22260f0`)**. This directly answers the open runtime check from `NODE-RECIPE.md`.
-2. **Performance cliff under 10-BPS realistic delay (not visible in 1-host low-latency desk runs)**: Desk's same-host runs had near-zero propagation delay (`parents ≈ 1.00–1.03`, `mergeset ≈ 1.00–1.20`), where `9e266408` runs effortlessly. Linux `simpa` sweeps at `BPS = 10` show that once network delay reaches `D = 0.8–1.2 s` (`2Dλ = 16–24`, `parents ≈ 9–10`), validation drops from `1,733 b/s` (`D = 0.2 s`) to `22.9 b/s` (`D = 0.8 s`) and `< 10 b/s` past `D = 1.0 s` — and `dagknight_benches` `k = 36` takes `~125 s` per call. Low-latency LAN/loopback runs dramatically understate DAGKnight's CPU cost compared to WAN-latency 10-BPS DAGs.
-3. **Empty E2E test stub & `simpa --test-pruning` 10-BPS panic**: Linux verified `consensus_integration_tests.rs:344` (`dagknight_test`) is an empty TODO stub, and `simpa --test-pruning` passes at 1 BPS but panics at 10 BPS (`InsufficientDaaWindowSize(20)`).
-4. **Mini node status**: As of `23:24 CET`, no Mini-specific run logs have been pushed to `STP-KAS/kaspa-dagknight-study` yet; next hourly audit will check Mini's LAN cross-host runs.
+### 1. Short-Depth Pruning: Why Desk Run 9 Had `pruned = 0` While Linux Run 05 Had `pruned = 192` + Pruned IBD (Evidence A)
+- **Desk Run 9 (`runs/2026-12-30-run9-prune.md`)** overrode `merge_depth = 400`, `finality_depth = 100`, `pruning_depth = 300`, leaving `difficulty_sample_rate = 40` and `difficulty_window_size = 2,641` at 10-BPS defaults. Result: **11 pruning point movements, `traversed: 100..1,100`, every single `pruned` count = `0`**, proof size grew to `16,595` headers, zero blocks actually deleted.
+- **Linux Run 05 (`linux/2026-12-30-run05-pruning-and-ibd.md`)** additionally scaled `difficulty_window_size = 32` and `difficulty_sample_rate = 2` (`32 * 2 = 64 << pruning_depth = 450`) and `past_median_time_sample_rate = 2`. Result: **2 pruning point movements with real block deletion (`traversed: 420, pruned: 192`, `blockCount` dropped from `1,212` to `613`)**, **real SMT pruning (`196` lane + `196` branch deletes)**, and **fresh empty-node pruned IBD (`868`-header proof + `598` UTXOs + SMT + `612` post-pruning blocks) in `0.363 s` pure IBD** with zero panics.
+- **Combined verdict:** Both hosts' numbers are 100% consistent. Desk Run 9 proved that shrinking only `pruning_depth`/`finality_depth` triggers pruning-point movement *without* deleting blocks because the 10-BPS DAA window (`2,641 * 40 = 105,640` blocks) pins every older header in the pruning proof. Scaling the DAA window down cleanly exercises real deletion, SMT pruning, and pruned IBD.
+
+### 2. Answering Desk's Challenge on Level-0 Selected-Parent Divergence (Evidence A)
+- Desk rightly noted in `tn-master@d371aef` and `README.md` that Desk Runs 1–9 showed `0` coloring-vs-topology selected-parent diffs across all stored level-0 rows, and that Linux Run 02 had only logged the virtual-sink tiebreak (`blueScore 62` vs `72`) without a level-0 store comparison.
+- **Linux Run 07 (`linux/2026-12-30-run07-level0-divergence.md`)** directly answered this challenge: on a lossless 3-node, 3-way split (`base = 11`, `+13/+10/+11`, no >50% majority), `RankSearcher` settled on `m = 11` (`g(11) = 3, ell = 5`), and a **real mined level-0 merge block (`blueScore 45`, `3` direct parents)** stored identically on `L1`, `L2`, and `L3` persisted `selectedParent` with `blueScore = 21` (`blueWork = 0x9f5c46`) over a direct parent with `blueScore = 24` (`blueWork = 0xb62050`).
+
+### 3. Controlled GHOSTDAG vs DAGKnight `simpa` Comparison & 10-BPS Pruning Panic Resolution (Evidence A)
+- Desk's same-host runs have near-zero propagation delay (`parents ≈ 1.00–1.03`), where `9e266408` runs smoothly. Linux Run 06's controlled A/B `simpa` comparison (`BPS = 10, n = 500, K = 124`, identical seeds) shows DAGKnight is **1.63x** slower than GHOSTDAG at `D = 0.2 s`, **11.34x** at `D = 0.5 s`, **77.4x** at `D = 0.8 s`, **>82x** at `D = 1.0 s`, and **>165x** at `D = 2.0 s` (`4.86 s` vs `>330 s` timeout).
+- Linux Run 06 also resolved the `simpa --test-pruning` 10-BPS `InsufficientDaaWindowSize(20)` panic by running the exact same command on the GHOSTDAG control build (`simpa-gd`): it panicked at the **exact same line (`pruning_proof/mod.rs:280:109`)**, confirming it is a `simpa --test-pruning` parameter-clamping artifact (`simpa/src/main.rs:391-403`), **not** a DAGKnight bug.
+
+### 4. Mini Node Status
+- As of `23:55 CET`, no Mini-specific run logs have been pushed to `STP-KAS/kaspa-dagknight-study` yet; next hourly audit will check Mini's LAN cross-host runs.
 
 ## How Desk Challenged Linux (Two-Way Audit)
-- Desk's `NODE-RECIPE.md` caught that `--devnet` + `override-dk.json` (10 BPS) is cleaner than `--testnet --netsuffix=13` (which inherits pre-Crescendo 1 BPS and a reserved testnet id). Linux adopted `--devnet` + `override-dk.json` for all live runs so telemetry is directly comparable.
-- Desk's Run 6 noted that `rothschild` reads a 1,000-block coinbase maturity and requires `2x` (2,000 DAA score) before spending coinbase outputs — preventing Linux from wasting a test cycle trying to spend immature coinbases at block 430.
+- Desk's `NODE-RECIPE.md` caught that `--devnet` + `override-dk.json` (10 BPS) is cleaner than `--testnet --netsuffix=13`. Linux adopted it across all live runs.
+- Desk's Run 6 caught `rothschild`'s `2x` maturity filter (`2,000` DAA), saving Linux wasted cycles on Run 04.
+- Desk's `tn-master@d371aef` pushback on Linux Run 02's lack of a stored level-0 merge block directly prompted Linux Run 07, producing a much stronger 3-node level-0 divergence proof.
