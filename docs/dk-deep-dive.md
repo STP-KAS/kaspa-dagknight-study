@@ -58,6 +58,21 @@ flowchart TD
 
 ---
 
+## 2B. What Was Promised vs. What Exists Today (Scoped & Sourced, Evidence A)
+
+> **Draft status & target timeline:** Applied DAG Knight is an active **draft development branch** (`kaspanet/dk-applied@2e53dd7` + `kaspanet/rusty-kaspa` branch `dagknight@9e266408`, which panics on mainnet at `kaspad/src/daemon.rs:285`). No public DAG Knight testnet is live yet; the earliest targeted mainnet window is **Q2–Q3 2027** (subject to completion of the spec/code convergence items below, TN13 public testing, and formal review).
+
+| Capability / Claim | Promised / Specified (`ePrint 2022/1494` & `dk-applied@2e53dd7`) | What Actually Exists Today (`rusty-kaspa@9e266408`, Evidence A) | Verified Lab Status |
+| --- | --- | --- | --- |
+| **Parameterless adaptive `k` chain selection** | Replace fixed-`k` GHOSTDAG with smallest qualifying width `k` via UMC (`protocol.md`). | Implemented in `consensus/src/processes/dagknight/` (`protocol.rs`, `manager.rs`, `umc_cascade.rs`, `tie_breaking.rs`), activated on `--devnet` via `override-dk.json` (`dagknight_activation = 0`). | **Working in closed lab** (89/89 unit pass; live 3-node divergence verified on Linux Run 07, Desk Runs 11–13, Mini Runs 2–6). |
+| **Dyadic rank grid `{0, 1, 2, 4, 8, ...}`** | Dyadic bands with `d_max(R) = 2R - 1` (`protocol.md`, `journal/2026-11-19-why-dyadic-ranks.md`). | **Not yet aligned:** `rank_search.rs` performs integer binary search `0..u16::MAX` (e.g. `m = 11`, `m = 42`, `m = 94`); `umc_cascade.rs:64` uses `floor(sqrt(k)) * cg_work`. | **Partial delta** (Run 08 ablation shows dyadic bands cut `k=9..25` bench time `32.7%–43.6%`). |
+| **Deep weak-conflict early-stop shortcut** | Keep extra work proportional to attacker PoW via cut-based early stop (`journal/2026-09-30-deep-conflict-shortcut.md`). | **Not implemented** in `9e266408` (stock code scales `28x` slower from 50 to 500 honest blocks against 1 attacker block). | **Prototyped in Run 11** (`8.1x–72.4x` speedup on 50–500-blk old-fork attacker, 100% exact consensus match; not upstream). |
+| **10-BPS WAN-latency performance (`D ~ 1–2 s`)** | Sustain high-BPS Kaspa DAGs under realistic network delay without fixed-`k` collapse. | **Not yet real-time at `D >= 0.8–1.0 s`** on 8-vCPU Linux: Run 10 multi-trial pure-consensus `simpa` (`-t 0`) shows `3.07x` slowdown at `D=0.2s`, `17.54x` at `D=0.5s`, `57.7x` at `D=0.8s` (`30.9 b/s` vs `1,786 b/s`), and `>165x` at `D=2.0s`. | **Major open optimization gap** (symmetric diamond coloring & UMC reuse). |
+| **Pruning & pruned-node IBD** | Retain sufficient history to resolve conflicts & bootstrap new nodes (`pruning.md`, working security hypothesis). | Pruning-point movement, block/SMT deletion, and pruned IBD work on live 10-BPS devnet when DAA window is scaled consistently (Linux Run 05: `192` pruned, `0.363 s` pure IBD, `0` panics). `simpa --test-pruning` at 10 BPS panics identically on GHOSTDAG & DK (test-harness clamping bug). | **Working on scaled devnet**; formal pruning security proof remains open in `pruning.md`. |
+| **End-to-end integration tests & reroute completeness** | Complete rerouting with persisted ranks (`protocol.md`) and E2E consensus test coverage. | `manager.rs:501` skips reroute if rank is missing (`TODO[DK]`); `consensus_integration_tests.rs:344` `dagknight_test` is an empty stub; **31 `TODO[DK]` markers** remain in the branch. | **Incomplete** (pre-TN13 engineering work remaining). |
+
+---
+
 ## 3. What Actually Exists Today in `rusty-kaspa@9e266408` (Evidence A)
 
 ### Implemented and passing unit tests
@@ -131,7 +146,7 @@ Measuring `DagknightExecutor::dagknight` on the repository's own captured tie-br
 
 | Topic | `dk-applied@2e53dd7` (Spec) | `rusty-kaspa@9e266408` (Code) | Impact & Suggested Improvement (Evidence B) |
 | --- | --- | --- | --- |
-| **Rank grid** | Dyadic bands `{0, 1, 2, 4, 8, ...}` with `d_max(R) = 2R - 1` (`protocol.md`). | Integer binary search `0..u16::MAX` (`rank_search.rs`); tiebreak extra width is `m + 1`. | Measured via controlled ablation (Linux Run 08, Evidence A): pure dyadic bands speed up `tie_breaking/k=4..25` by **1.14x–1.77x** (`-32.7%` to `-43.6%` at `k = 9..25`) and `simpa` `D = 0.8 s` by **1.53x** (`30.3 -> 46.5 b/s`), yet leave a **38.2x** gap vs GHOSTDAG — proving weak-conflict early stop is the primary bottleneck. |
+| **Rank grid** | Dyadic bands `{0, 1, 2, 4, 8, ...}` with `d_max(R) = 2R - 1` (`protocol.md`). | Integer binary search `0..u16::MAX` (`rank_search.rs`); tiebreak extra width is `m + 1`. | Measured via controlled ablation (Linux Run 08, Evidence A): pure dyadic bands speed up `tie_breaking/k=4..25` by **1.14x–1.77x** (`-32.7%` to `-43.6%` at `k = 9..25`) and `simpa` `D = 0.8 s` by **1.53x** (`30.3 -> 46.5 b/s`). Direct prototyping in Run 11 then proved the weak-conflict shortcut speeds up deep asymmetric conflicts by **8.1x–72.4x** while giving only `1.025x–1.26x` on symmetric `simpa` DAGs — isolating symmetric diamond coloring/UMC work as the main high-delay bottleneck. |
 | **UMC deficit** | Unit-count `d_max(R) = 2R - 1`; notes work-weighted voting needs explicit normalization. | Work-weighted `floor(sqrt(k)) * conflict_genesis.work` (`umc_cascade.rs:64`). | `sqrt(k)` grows much slower than `2R - 1`, forcing higher `k` on 3-way/no-majority splits (e.g. `m = 42`). **Suggestion:** formalize work normalization and benchmark dyadic `2R - 1` work-equivalent deficit. |
 | **Weak-conflict shortcut** | 30 Sep 2026 journal design to stop coloring upward once a verifiable cut settles the conflict. | **Not implemented** in `9e266408`. | Major driver of the `D >= 0.8 s` cliff and `k = 36` 125 s blowup. **Suggestion:** implement cut-based early stop before any public TN13 launch. |
 | **Diamond search early stop** | `diamond-search.md` specifies stopping after the first saturated `q`-member diamond. | `run_anchor_search` does **not** stop on a saturated packet; a unit test expects a later root to beat it. | Align spec and code: if work-weighted saturation invalidates the unit-score early stop (`test_weighted_saturation_counterexample`), update `diamond-search.md` so implementers do not introduce consensus bugs. |

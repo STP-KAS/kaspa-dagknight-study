@@ -46,3 +46,10 @@ Across all three independent hosts (Desk, Mini, Linux), we now have a complete, 
 
 ### 2. Mini Joiner Connectivity Note
 - Mini Run 1 (`mini/2026-12-30-run1-solo-debug.md`) logged 270 solo blocks (`1,080 dk::sp:`, `12` rank-0 tiebreaks) with `0` completed LAN peers (`SYN_SENT` / five transport-error dials). Cross-host LAN Desk<->Mini peering remains pending firewall/reachability confirmation on the Windows LAN side; Linux continues independent loopback, `simpa`, and ablation testing.
+
+## Pass #4 Cross-Audit (Mini Runs 4–6 & Corrections, `b2d495e..cc381e8`, 2026-12-31 00:58 CET)
+
+### 1. Credit to Mini Run 4 for Correcting Linux Pass #3's Reading of Mini Run 3 (Evidence A)
+- In Pass #3, Linux inferred that Mini Run 3 (`90/80/80`, max-work parent selected) was a missing-witness hash fallback. **Mini Run 4 (`mini/2026-12-31-run4-boundary.md`) caught and disproved that:** re-reading Run 3's merge-second logs alongside Run 4 (`40/35/35`) showed witness scores of **`(91, 1, 91)`** in Run 3 and **`witness score = 1`** in Run 4 — meaning the heavy side won via an **actual suffix witness**, NOT hash fallback.
+- Mini Runs 2, 5, 6, 4, and 3 together cleanly bracket the witness-emergence boundary for that from-genesis 3-way split shape on `9e266408`: **no witness / lower-work parent at largest side `13`, `21`, and `31`** (all with `0` reds) vs **witness score `1` / max-work parent at largest side `40` (`0` reds) and `90` (`93` reds)**.
+- Mini also self-corrected three minor log/arithmetic slips promptly (`b2d495e` Run 3 submit-accept clock, `10a2c01` Run 4 trailing deficit count, `cc381e8` Run 5 `ell` at `m = 16`). Verified clean.

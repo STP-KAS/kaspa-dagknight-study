@@ -1,0 +1,421 @@
+diff --git a/consensus/src/processes/dagknight/mod.rs b/consensus/src/processes/dagknight/mod.rs
+index 91dd4c7..d2e97d6 100644
+--- a/consensus/src/processes/dagknight/mod.rs
++++ b/consensus/src/processes/dagknight/mod.rs
+@@ -20,6 +20,7 @@ pub mod umc_baseline;
+ pub mod umc_cascade;
+ pub mod umc_cascade_persistence;
+ pub mod umc_voting;
++pub mod weak_conflict_shortcut;
+ 
+ pub struct GroupMetadata {
+     /// The subgroup's next chain ancestor above the conflict genesis (its NCA).
+diff --git a/consensus/src/processes/dagknight/protocol.rs b/consensus/src/processes/dagknight/protocol.rs
+index ee48476..554db95 100644
+--- a/consensus/src/processes/dagknight/protocol.rs
++++ b/consensus/src/processes/dagknight/protocol.rs
+@@ -31,6 +31,7 @@ use crate::{
+             umc_cascade::SegmentTreeUmcVoter,
+             umc_cascade_persistence::{UmcCascadeStore, UmcCascadeStoreReader},
+             umc_voting::CascadeResult,
++            weak_conflict_shortcut::{can_possibly_qualify_at_width, collect_zone_blocks, try_weak_conflict_k0_shortcut},
+         },
+         reachability::relations::FutureIntersectRelations,
+     },
+@@ -317,6 +318,22 @@ impl<
+         agreeing_subgroups: &HashMap<Hash, Arc<Vec<Hash>>>,
+         all_tips: &[Hash],
+     ) -> (KType, Vec<GroupMetadata>) {
++        // Experimental weak-conflict k=0 early-stop shortcut (dk-applied 2026-09-30).
++        {
++            let relations_store = self.relations_store.read();
++            if let Some(shortcut) = try_weak_conflict_k0_shortcut(
++                conflict_genesis,
++                agreeing_subgroups,
++                all_tips,
++                &*self.headers_store,
++                &*relations_store,
++                &self.reachability_service,
++                &*self.rank_store,
++            ) {
++                return shortcut;
++            }
++        }
++
+         let mut groups: Vec<GroupMetadata> = agreeing_subgroups
+             .iter()
+             .map(|(&nca, subgroup)| GroupMetadata { nca, subgroup: subgroup.clone(), k: KType::MAX })
+@@ -370,7 +387,34 @@ impl<
+             .collect();
+         // All subgroups made it into the tiebreak when no side is left wide: skip the
+         // m+1 pass (and its per-side colouring) entirely in that case
+-        if !wide_groups.is_empty() && evaluate_at(&mut wide_groups, result.rank.saturating_add(1)) {
++        // Experimental m+1 weak-side pruner (gated: only run when wide_groups non-empty and rank == 0).
++        let k_wide = result.rank.saturating_add(1);
++        if !wide_groups.is_empty() && k_wide <= 2 {
++            let cg_work = crate::processes::difficulty::calc_work(self.headers_store.get_bits(conflict_genesis).unwrap());
++            let relations_store = self.relations_store.read();
++            let zone_blocks = collect_zone_blocks(
++                conflict_genesis,
++                all_tips,
++                &*self.headers_store,
++                &*relations_store,
++                &self.reachability_service,
++            );
++            wide_groups.retain(|g| {
++                can_possibly_qualify_at_width(
++                    conflict_genesis,
++                    cg_work,
++                    g.nca,
++                    k_wide,
++                    &zone_blocks,
++                    &self.reachability_service,
++                    &*self.rank_store,
++                )
++            });
++            if wide_groups.is_empty() {
++                crate::processes::dagknight::weak_conflict_shortcut::SHORTCUT_M1_SKIPPED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++            }
++        }
++        if !wide_groups.is_empty() && evaluate_at(&mut wide_groups, k_wide) {
+             best_groups.extend(wide_groups);
+         }
+         (result.rank, best_groups)
+diff --git a/consensus/src/processes/dagknight/weak_conflict_shortcut.rs b/consensus/src/processes/dagknight/weak_conflict_shortcut.rs
+new file mode 100644
+index 0000000..dd55e17
+--- /dev/null
++++ b/consensus/src/processes/dagknight/weak_conflict_shortcut.rs
+@@ -0,0 +1,332 @@
++//! Experimental prototype of the weak-conflict early-stop shortcut
++//! (cf. kaspanet/dk-applied journal/2026-09-30-deep-conflict-shortcut.md).
++//!
++//! NOT upstream code. Written for the STP-KAS/kaspa-dagknight-study closed lab
++//! to test exact consensus equivalence and measure speedup against rusty-kaspa@9e266408.
++
++use std::collections::HashMap;
++use std::sync::Arc;
++use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
++
++pub static ENABLE_SHORTCUT: AtomicBool = AtomicBool::new(true);
++
++use kaspa_consensus_core::{BlueWorkType, KType};
++use kaspa_hashes::Hash;
++
++use crate::model::services::reachability::{MTReachabilityService, ReachabilityService};
++use crate::model::stores::{
++    dagknight_rank::RankStoreReader,
++    headers::HeaderStoreReader,
++    reachability::ReachabilityStoreReader,
++    relations::RelationsStoreReader,
++};
++use crate::processes::{
++    dagknight::{GroupMetadata, topology_iterator::TopologyIterator},
++    difficulty::calc_work,
++    reachability::relations::FutureIntersectRelations,
++};
++
++pub static SHORTCUT_CALLS: AtomicU64 = AtomicU64::new(0);
++pub static SHORTCUT_K0_HITS: AtomicU64 = AtomicU64::new(0);
++pub static SHORTCUT_M1_SKIPPED: AtomicU64 = AtomicU64::new(0);
++
++/// Collects all blocks strictly inside the conflict zone future(cg) ∩ past(all_tips),
++/// excluding `conflict_genesis` itself.
++pub fn collect_zone_blocks<O, D, R>(
++    conflict_genesis: Hash,
++    all_tips: &[Hash],
++    headers_store: &O,
++    relations_store: &D,
++    reachability_service: &MTReachabilityService<R>,
++) -> Vec<(Hash, BlueWorkType)>
++where
++    O: HeaderStoreReader,
++    D: RelationsStoreReader + Clone,
++    R: ReachabilityStoreReader + Clone,
++{
++    let relations_service = FutureIntersectRelations::new(
++        relations_store.clone(),
++        reachability_service.clone(),
++        conflict_genesis,
++    );
++    TopologyIterator::new(&[conflict_genesis], all_tips, headers_store, &relations_service, reachability_service)
++        .filter(|&b| b != conflict_genesis)
++        .map(|b| (b, calc_work(headers_store.get_bits(b).unwrap())))
++        .collect()
++}
++
++/// Returns `false` ONLY when it is mathematically impossible for side `nca` to qualify
++/// at width `k` (exact upper bound on `virtual_score(nca, k)`).
++pub fn can_possibly_qualify_at_width<R, P>(
++    conflict_genesis: Hash,
++    cg_work: BlueWorkType,
++    nca: Hash,
++    k: KType,
++    zone_blocks: &[(Hash, BlueWorkType)],
++    reachability_service: &MTReachabilityService<R>,
++    rank_store: &P,
++) -> bool
++where
++    R: ReachabilityStoreReader + Clone,
++    P: RankStoreReader,
++{
++    let mut work_d = BlueWorkType::ZERO;
++    let mut work_a = BlueWorkType::ZERO;
++    let mut a_works: Vec<BlueWorkType> = Vec::new();
++
++    for &(b, w) in zone_blocks {
++        if reachability_service.is_dag_ancestor_of(nca, b) {
++            if k > 0 && rank_store.get_rank(b, conflict_genesis).unwrap().is_some_and(|r| k > r) {
++                return true;
++            }
++            work_d = work_d + w;
++        } else {
++            work_a = work_a + w;
++            if k > 0 {
++                a_works.push(w);
++            }
++        }
++    }
++
++    let mut top_k_a = BlueWorkType::ZERO;
++    if k > 0 && !a_works.is_empty() {
++        let take = usize::from(k).min(a_works.len());
++        let nth = a_works.len() - take;
++        a_works.select_nth_unstable(nth);
++        for &w in &a_works[nth..] {
++            top_k_a = top_k_a + w;
++        }
++    }
++
++    let deficit = cg_work * u64::from(k.isqrt());
++    let max_positive = work_d + (top_k_a * 2u64) + deficit;
++    max_positive >= work_a
++}
++
++/// Experimental O(1)-gated cut-based `k = 0` weak-conflict early-stop shortcut.
++///
++/// Uses an O(1) `blue_score` asymmetry gate so symmetric high-delay conflicts pay zero
++/// `TopologyIterator` overhead, while deep asymmetric conflicts (e.g. an attacker mining
++/// 1-few blocks on an old fork against a strong honest chain) skip `fill_zone_data` at
++/// both `k = 0` and `k = 1` completely.
++pub fn try_weak_conflict_k0_shortcut<O, D, R, P>(
++    conflict_genesis: Hash,
++    agreeing_subgroups: &HashMap<Hash, Arc<Vec<Hash>>>,
++    all_tips: &[Hash],
++    headers_store: &O,
++    relations_store: &D,
++    reachability_service: &MTReachabilityService<R>,
++    rank_store: &P,
++) -> Option<(KType, Vec<GroupMetadata>)>
++where
++    O: HeaderStoreReader,
++    D: RelationsStoreReader + Clone,
++    R: ReachabilityStoreReader + Clone,
++    P: RankStoreReader,
++{
++    if !ENABLE_SHORTCUT.load(Ordering::Relaxed) { return None; }
++    SHORTCUT_CALLS.fetch_add(1, Ordering::Relaxed);
++    if agreeing_subgroups.len() < 2 {
++        return None;
++    }
++
++    // O(1) asymmetry gate: compare max blue_score above conflict_genesis per side.
++    let cg_blue_score = headers_store.get_blue_score(conflict_genesis).ok()?;
++    let mut best_nca = None;
++    let mut max_depth: u64 = 0;
++    let mut second_depth: u64 = 0;
++
++    for (&nca, subgroup) in agreeing_subgroups {
++        let mut side_max: u64 = 0;
++        for &tip in subgroup.iter() {
++            let d = headers_store.get_blue_score(tip).unwrap_or(cg_blue_score).saturating_sub(cg_blue_score);
++            if d > side_max {
++                side_max = d;
++            }
++        }
++        if side_max > max_depth {
++            second_depth = max_depth;
++            max_depth = side_max;
++            best_nca = Some(nca);
++        } else if side_max > second_depth {
++            second_depth = side_max;
++        }
++    }
++
++    // Require clear asymmetry (at least 4 blocks ahead and >2x the runner-up depth)
++    // before paying for a zone traversal.
++    if max_depth < second_depth.saturating_mul(2).saturating_add(4) {
++        return None;
++    }
++
++    let strong_nca = best_nca?;
++    let strong_subgroup = agreeing_subgroups.get(&strong_nca)?;
++    let cg_work = calc_work(headers_store.get_bits(conflict_genesis).unwrap());
++    let zone_blocks = collect_zone_blocks(conflict_genesis, all_tips, headers_store, relations_store, reachability_service);
++    if zone_blocks.is_empty() {
++        return None;
++    }
++
++    // Collect non-S blocks and ensure none is a DAG descendant of strong_nca.
++    let mut non_s_work = BlueWorkType::ZERO;
++    for &(b, w) in &zone_blocks {
++        if !reachability_service.is_chain_ancestor_of(strong_nca, b) {
++            if reachability_service.is_dag_ancestor_of(strong_nca, b) {
++                return None;
++            }
++            non_s_work = non_s_work + w;
++        }
++    }
++
++    // Verify S has a valid k = 0 chain with chain_work >= non_s_work.
++    let mut s_qualifies_k0 = false;
++    for &tip in strong_subgroup.iter() {
++        let mut chain_work = BlueWorkType::ZERO;
++        for cb in reachability_service.default_backward_chain_iterator(tip) {
++            if cb == conflict_genesis {
++                break;
++            }
++            chain_work = chain_work + calc_work(headers_store.get_bits(cb).unwrap());
++            if chain_work >= non_s_work {
++                s_qualifies_k0 = true;
++                break;
++            }
++        }
++        if s_qualifies_k0 {
++            break;
++        }
++    }
++    if !s_qualifies_k0 {
++        return None;
++    }
++
++    // Verify EVERY other side W != S is provably disqualified at BOTH k = 0 and k = 1.
++    for (&nca, _) in agreeing_subgroups {
++        if nca == strong_nca {
++            continue;
++        }
++        if can_possibly_qualify_at_width(conflict_genesis, cg_work, nca, 0, &zone_blocks, reachability_service, rank_store)
++            || can_possibly_qualify_at_width(conflict_genesis, cg_work, nca, 1, &zone_blocks, reachability_service, rank_store)
++        {
++            return None;
++        }
++    }
++
++    SHORTCUT_K0_HITS.fetch_add(1, Ordering::Relaxed);
++    Some((0, vec![GroupMetadata { nca: strong_nca, subgroup: strong_subgroup.clone(), k: 0 }]))
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::time::Instant;
++    use parking_lot::RwLock;
++    use kaspa_consensus_core::blockhash::ORIGIN;
++    use kaspa_consensus_core::header::Header;
++    use crate::model::stores::{
++        conflict_zone_coloring::MemoryConflictZoneColoringStore,
++        dagknight_rank::MemoryRankStore,
++        headers::MemoryHeaderStore,
++        reachability::MemoryReachabilityStore,
++        relations::MemoryRelationsStore,
++    };
++    use crate::processes::dagknight::{
++        DagknightCounters,
++        protocol::DagknightExecutor,
++        umc_cascade_persistence::MemoryUmcCascadeStore,
++    };
++    use crate::processes::reachability::tests::{DagBlock, DagBuilder};
++
++    /// Deep-conflict old-fork attacker benchmark + exact equivalence check:
++    /// Honest chain of depth D (50, 100, 250, 500) vs 1 attacker block on genesis.
++    #[test]
++    fn bench_deep_weak_conflict_attacker_equivalence() {
++        for &honest_len in &[50usize, 100, 250, 500] {
++            let mut reachability = MemoryReachabilityStore::new();
++            let mut relations = MemoryRelationsStore::new();
++            let headers = Arc::new(MemoryHeaderStore::new());
++            let rank_store = Arc::new(MemoryRankStore::new());
++
++            let genesis = Hash::from_u64_word(1);
++            let mut builder = DagBuilder::new(&mut reachability, &mut relations);
++            builder.init();
++            builder.add_block(DagBlock::new(genesis, vec![ORIGIN]));
++            let mut g_hdr = Header::from_precomputed_hash(genesis, vec![]);
++            g_hdr.bits = 0x207fffff;
++            g_hdr.blue_score = 0;
++            headers.insert(Arc::new(g_hdr));
++
++            let mut prev = genesis;
++            for i in 1..=honest_len {
++                let h = Hash::from_u64_word(100 + i as u64);
++                builder.add_block(DagBlock::new(h, vec![prev]));
++                let mut hdr = Header::from_precomputed_hash(h, vec![prev]);
++                hdr.bits = 0x207fffff;
++                hdr.blue_score = i as u64;
++                headers.insert(Arc::new(hdr));
++                prev = h;
++            }
++            let honest_tip = prev;
++
++            // Attacker mines 1 block directly on genesis (old-fork weak conflict)
++            let attacker = Hash::from_u64_word(999999);
++            builder.add_block(DagBlock::new(attacker, vec![genesis]));
++            let mut a_hdr = Header::from_precomputed_hash(attacker, vec![genesis]);
++            a_hdr.bits = 0x207fffff;
++            a_hdr.blue_score = 1;
++            headers.insert(Arc::new(a_hdr));
++
++            let reach_svc = MTReachabilityService::new(Arc::new(RwLock::new(reachability)));
++            let rel_arc = Arc::new(RwLock::new(relations));
++
++            // 1. Shortcut ON
++            let exec_sc = DagknightExecutor {
++                genesis_hash: genesis,
++                coloring_store: Arc::new(MemoryConflictZoneColoringStore::new(std::cell::RefCell::new(HashMap::new()))),
++                rank_store: rank_store.clone(),
++                headers_store: headers.clone(),
++                reachability_service: reach_svc.clone(),
++                relations_store: rel_arc.clone(),
++                counters: Arc::new(DagknightCounters::new()),
++                umc_persistence_store: Arc::new(MemoryUmcCascadeStore::new()),
++            };
++            ENABLE_SHORTCUT.store(true, Ordering::Relaxed);
++            SHORTCUT_K0_HITS.store(0, Ordering::Relaxed);
++            let t0 = Instant::now();
++            let dk_sc = exec_sc.dagknight(&[honest_tip, attacker]);
++            let dt_sc = t0.elapsed();
++            let hits = SHORTCUT_K0_HITS.load(Ordering::Relaxed);
++            assert_eq!(dk_sc.selected_parent, honest_tip);
++            assert_eq!(hits, 1, "shortcut must fire on deep 1-block attacker");
++
++            // 2. Stock (Shortcut OFF) on fresh stores
++            let exec_st = DagknightExecutor {
++                genesis_hash: genesis,
++                coloring_store: Arc::new(MemoryConflictZoneColoringStore::new(std::cell::RefCell::new(HashMap::new()))),
++                rank_store: rank_store.clone(),
++                headers_store: headers.clone(),
++                reachability_service: reach_svc.clone(),
++                relations_store: rel_arc.clone(),
++                counters: Arc::new(DagknightCounters::new()),
++                umc_persistence_store: Arc::new(MemoryUmcCascadeStore::new()),
++            };
++            ENABLE_SHORTCUT.store(false, Ordering::Relaxed);
++            let t1 = Instant::now();
++            let dk_st = exec_st.dagknight(&[honest_tip, attacker]);
++            let dt_st = t1.elapsed();
++            ENABLE_SHORTCUT.store(true, Ordering::Relaxed);
++
++            assert_eq!(dk_sc.selected_parent, dk_st.selected_parent);
++            assert_eq!(dk_sc.conflict_ordered_parents, dk_st.conflict_ordered_parents);
++            assert_eq!(dk_sc.winning_ranks, dk_st.winning_ranks);
++
++            println!(
++                "DEEP_ATTACK_BENCH honest_len={} | stock={:?} | shortcut={:?} | speedup={:.2}x | exact_match=true",
++                honest_len,
++                dt_st,
++                dt_sc,
++                dt_st.as_secs_f64() / dt_sc.as_secs_f64().max(1e-9),
++            );
++        }
++    }
++}

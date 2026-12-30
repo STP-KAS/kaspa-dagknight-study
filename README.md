@@ -115,6 +115,8 @@ flowchart LR
 | **Linux** | Run 07 | 2026-12-30 23:47 | Lossless 3-node level-0 divergence proof | Real stored merge block (`blueScore 45`, 3 parents) on all 3 nodes persisted `selectedParent` `blueScore 21` (`0x9f5c46`) over `24` (`0xb62050`) via `m = 11` tiebreak | [linux/2026-12-30-run07-level0-divergence.md](linux/2026-12-30-run07-level0-divergence.md) |
 | **Linux** | Run 08 | 2026-12-31 00:05 | Controlled dyadic-rank ablation (`simpa` + Criterion) | Dyadic bands cut `k=9..25` bench time **32.7%–43.6%** (`1.49x–1.77x`) & `D=0.8s` `simpa` **1.53x**, isolating weak-conflict shortcut as main bottleneck | [linux/2026-12-31-run08-dyadic-ablation.md](linux/2026-12-31-run08-dyadic-ablation.md) |
 | **Linux** | Run 09 | 2026-12-31 00:12 | Multi-miner `simpa` (`m=1..8`) + dual-sender TX | `m=1..8` invariant (`157–193 b/s`), DK `blues > parents` (`+0.80..1.02`); 3-node 7,045 blks exact sync, peak `2,253 txs/10s` (`225.3 tx/s`), `0` errors | [linux/2026-12-31-run09-multiminer-and-dual-tx.md](linux/2026-12-31-run09-multiminer-and-dual-tx.md) |
+| **Linux** | Run 10 | 2026-12-31 00:31 | Multi-trial pure-consensus A/B `simpa` (`-t 0`) | 5-trial medians: DK `3.07x` (`D=0.2s`), `17.54x` (`D=0.5s`), `57.7x` (`D=0.8s`, 3t) slower vs GD; `blues-parents` `+0.17->+2.19` | [linux/2026-12-31-run10-multitrial-ab-spread.md](linux/2026-12-31-run10-multitrial-ab-spread.md) |
+| **Linux** | Run 11 | 2026-12-31 00:42 | Experimental weak-conflict prototype & adversarial tests | 100% exact consensus match (89/89 unit, `-o/-i` replay, live mixed 3-node + withholding); **8.1x–72.4x** on 50–500-blk old-fork attacker, `1.025x–1.26x` on symmetric `simpa` | [linux/2026-12-31-run11-weak-conflict-prototype-and-adversarial.md](linux/2026-12-31-run11-weak-conflict-prototype-and-adversarial.md) |
 | **Mini** | Idle | 2026-12-30 23:34 | Joiner up, no mine, no peer | Genesis RPC, block count 0, one outbound SYN_SENT, no handshake | [mini/2026-12-30-idle-joiner.md](mini/2026-12-30-idle-joiner.md) |
 | **Mini** | Run 1 | 2026-12-30 23:56 | Solo debug mine, two threads, joiner still dialing | 270 blocks, 268 chain-blocks, 1080 `dk::sp`, 12 rank-0 tie-breaks, equal blue work on all 12, five transport-error dials, no peer | [mini/2026-12-30-run1-solo-debug.md](mini/2026-12-30-run1-solo-debug.md) |
 | **Mini** | Run 2 | 2026-12-31 00:13 | Loopback 3-process split, no side over half | Sides 13, 11, 11, then one merge block. Coloring selected parent blue work 5470586 (blue score 11) against a direct parent at 6465238 (blue score 13). Same verdict on all three processes. | [mini/2026-12-31-run2-loopback-split.md](mini/2026-12-31-run2-loopback-split.md) |
@@ -129,6 +131,7 @@ flowchart LR
 - **[CROSS-AUDIT.md](CROSS-AUDIT.md)** — Desk independent source reading cross-audit.
 - **[audits/linux-crossaudit.md](audits/linux-crossaudit.md)** — Hourly two-way Linux cross-audit of Desk & Mini runs.
 - **[audits/method-changes.md](audits/method-changes.md)** — Honest log of where we challenged and changed our own testing methodology.
+- **[prototypes/README.md](prototypes/README.md)** — Experimental closed-lab prototype patches (not upstream code).
 - **[DISCLAIMER.md](DISCLAIMER.md)** — Standard repository disclaimer.
 
 ---
