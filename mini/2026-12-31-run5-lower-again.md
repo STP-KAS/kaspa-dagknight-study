@@ -66,7 +66,7 @@ These are not the stored merge block. The 00:35:09 copies are not the same list 
 | dialer B | no `m = 16` line. At 00:35:09, three copies with both sides at rank 19 and score 22, and three copies with ranks 19 and 20, both scores 22. The seventh `m = 19` line is the 00:35:12 line above. |
 | dialer C | `m = 16`, `g = 4`, `ell = 8`, sides 2, three copies. F of 19. Both scores 19. Winning rank 16. Winner index 0 on two copies and 1 on one. |
 
-`floor(sqrt(16))` is 4, and 4 squared is 16, so the dyadic width is also 4. `floor(16/2)` is 8. Logged `g(16)` and `ell` match that width. Dialer C's `m = 16` scores equal the reference length. The listener's `m = 16` has a witness at score 1. Those are not the same event.
+`floor(sqrt(16))` is 4, and 4 squared is 16, so the dyadic width is also 4. `floor(16/2)` is 8. Logged `g(16)` is 4, which matches that dyadic width. Logged `ell` is 8, which is `floor(16/2)`. `max(4, 8)` is 8, so the dyadic `ell` is 8 as well. Dialer C's `m = 16` scores equal the reference length. The listener's `m = 16` has a witness at score 1. Those are not the same event.
 
 Full-log counts:
 
