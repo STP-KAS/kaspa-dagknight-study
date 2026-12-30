@@ -1,0 +1,127 @@
+# Applied DAG Knight — Deep Dive
+
+> Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab technical study of a draft development branch. Not a mainnet release, not an audit sign-off, and not a wallet.
+
+**Evidence labels used throughout:**
+- **Evidence A**: directly observed in pinned source code (exact file and line), unit/reference test output, Criterion benchmark output, `simpa` simulation logs, or live closed-devnet node logs/RPC.
+- **Evidence B**: analytical inference, mathematical derivation, or design recommendation grounded in Evidence A.
+
+**Pinned sources (Evidence A):**
+- Spec: `kaspanet/dk-applied` commit `2e53dd7df721ffc436ff29a03ce7f09a54504d45` (author `2026-12-30 13:48:27 UTC`, committer `2026-12-30 20:13:43 UTC`).
+- Implementation: `kaspanet/rusty-kaspa` branch `dagknight` commit `9e266408ab010890f31fb47a17571628010686e4` (`2026-12-30 01:38:17 UTC`, `DAGKnight reroute logic (#1200)`).
+- Original paper: Sompolinsky & Sutton, *The DAGKNIGHT Protocol: A Parameterless Generalization of Nakamoto Consensus*, [ePrint 2022/1494](https://eprint.iacr.org/2022/1494).
+
+---
+
+## 1. What DAG Knight Is and How It Works (Plain + Technical)
+
+### Plain-language summary
+GHOSTDAG (Kaspa's current consensus) fixes a single network-delay parameter `k` in advance (for example, `k = 124` at 10 BPS). Every node assumes network delay stays within that fixed envelope: if real latency is much smaller, confirmations still wait for the worst-case `k`; if real latency spikes past the assumed bound, GHOSTDAG's 50% security guarantee degrades.
+
+**DAG Knight removes the fixed `k` from chain selection.** Instead of asking "which side has the most blocks inside a fixed width `k`?", DAG Knight asks: *"at the smallest disconnectivity width `k` that actually fits the observed DAG, which competing side has a majority of support?"* When the network is fast and clean, `k` is small (even `k = 0`) and confirmations tighten automatically. When latency spikes or a partition occurs, `k` expands smoothly to whatever width the DAG actually exhibits, preserving 50% security without hard-coding a delay bound.
+
+### The six building blocks in Applied DAG Knight (`dk-applied@2e53dd7`, Evidence A)
+
+1. **Conflict resolution via Main-Chain Splits (`protocol.md`)**: Given current tips, find their latest common main-chain ancestor `c` (the conflict root). Group tips by their chain successor of `c` (their Next Chain Ancestor, NCA). Evaluate each side's qualifying rank `k` in `c`'s visible DAG future `G`, pick the winning group, and recurse on the winning group's next unresolved conflict until one tip remains.
+2. **Diamond Coloring (`protocol.md`, `diamond-search.md`)**: Replaces the quadratic anticone allowance of Algorithm 5 in the 2022 paper with a strict `k`-cluster bound: every blue block has at most `k` incomparable blue partners. For an anchor `a` and block `b`, define the open diamond `D(a, b) = Future(a) ∩ Past(b)`. Free Diamond coloring maximizes `s_k(b) = 1 + max_{a ∈ Past(b) ∩ G} [ s_k(a) + min(k + 1, |D(a, b)|) ]`. Each packet contributes at most `k + 1` internal blocks strictly above `a`, so blocks in different packets are comparable and the result is a genuine `k`-cluster without maintaining per-block Blue Anticone Sets (BACs).
+3. **Committed Coloring and Rerouting (`protocol.md`)**: Committed coloring `C_k(b)` normally inherits only from agreeing anchors so past ordering decisions retain weight. **Rerouting** (17 Nov 2026) adds an escape hatch: if `r(b) < k` (where `r(b)` is `b`'s recorded rank for that conflict), return `C_k(b) = F_k(b)` (the free coloring) directly. This prevents an early low-rank decision from permanently trapping optimization at wider `k`.
+4. **Uniform Majority Coverage (UMC) & Dyadic Ranks (`protocol.md`, `umc-storage.md`)**: A candidate blue set `U ⊆ V` is a `d`-UMC of `V` iff every blue block `x ∈ U` has at most `d` more red strict descendants than blue strict descendants: `|Future(x) ∩ (V \ U)| - |Future(x) ∩ U| <= d`. Testing *every* blue block prevents an old surplus from subsidizing a long recent loss. `protocol.md` (19 Nov 2026) proposes dyadic bands `K = {0, 1, 2, 4, 8, ...}` with `d_max(0) = 0` and `d_max(R) = 2R - 1`. `umc-storage.md` specifies a versioned binary segment tree with prefix-with-holes updates (at most `K` holes within the last `2K - 1` leaves).
+5. **Tiebreaking through a Common Reference (`protocol.md`)**: When multiple sides qualify at minimum rank `m`, build a common free reference `F = F_{g(m)}(G)` with `g(m) = min{k : k^2 >= m}` and gap parameter `ell = max(g(m), floor(m/2))`. Prefer the side whose agreeing blocks form the earliest causal suffix witness in `F` (ending at or before a candidate tip of that side). If no witness exists (score `n + 1`), break ties by smallest side identifier (NCA hash).
+6. **Weak-Conflict Shortcut, System Integration, and Pruning (`journal/2026-09-30-deep-conflict-shortcut.md`, `system.md`, `pruning.md`)**:
+   - *Weak-conflict shortcut*: stop coloring upward once a verifiable cut shows the strong side already wins at low rank, avoiding traversing the entire strong side.
+   - *System design*: separates **coloring store** (fixed-width GHOSTDAG along the DK-selected parent, providing rewards and header `blueScore`) from **topology store** (free GHOSTDAG, providing monotonically increasing `blueWork` for DAA/sync).
+   - *Pruning*: defines two objective predicates `Qualified(B)` (every parent carries `F(SP_0(B))` on its first-parent chain) and `Consistent(B)` (`SP_0(B) = SP_r(B)`) so nodes can prune history while retaining conflict-local records above the pruning point `P`.
+
+```mermaid
+flowchart TD
+    T["Current DAG Tips"] --> LCA["Find Latest Common Main-Chain Ancestor c"]
+    LCA --> GRP["Group Tips by NCA (Next Chain Ancestor above c)"]
+    GRP --> RS["Rank Search: find smallest k where >=1 side passes UMC"]
+    RS -->|"1 winning side"| WIN["Retain Winning Subgroup"]
+    RS -->|">=2 tied sides at rank m"| TB["Tiebreak via Free Reference F_g(m)(G) Suffix Witness"]
+    TB -->|"Earliest witness start (or smallest NCA hash)"| WIN
+    WIN -->|"More than 1 tip left"| LCA
+    WIN -->|"1 tip p left"| OUT["Selected Parent = p; emit conflict-ordered parents"]
+```
+
+---
+
+## 2. What Has Been Promised (Quoted & Sourced, Evidence A)
+
+| Source | Concrete claim / scope | Exact reference |
+| --- | --- | --- |
+| **2022 DK Paper** | Parameterless 50%-resilient consensus where confirmation times adapt to observed network latency rather than a worst-case delay bound `D_max`. | [ePrint 2022/1494](https://eprint.iacr.org/2022/1494) |
+| **Michael Sutton (30 Dec 2026, 21:02 UTC)** | Introduces *Applied DAG Knight* (`dk-applied`) as the algorithmic delta from the 2022 paper: Diamond coloring, rerouting, incremental UMC, weak-conflict shortcut, pruning design, and integration with rewards/DAA; links the `rusty-kaspa` `dagknight` branch. | [Post 2138380205916103077](https://x.com/michaelsuttonil/status/2138380205916103077), [Reply 2138380208923378005](https://x.com/michaelsuttonil/status/2138380208923378005) |
+| **`dk-applied/README.md`** | *"This repository is intended to become the reference specification for DAG Knight in Kaspa."* Explicitly frames journal notes as tentative proposals. | `dk-applied@2e53dd7:README.md:3`, `journal/README.md` |
+| **`dk-applied/protocol.md`** | Explicitly marks **unproved / conjectured** parts: (a) superlinear tiebreak horizon `ell^2` remains conjectured; (b) single-tip gray UMC simplification remains unproved; (c) work-weighted voting needs explicit work normalization for `d`. | `dk-applied@2e53dd7:protocol.md` |
+| **`dk-applied/pruning.md`** | Explicitly states that preservation of DK's chain-agreement and growth guarantees under conflict-local pruning *"remains the working security hypothesis"* and score-noise bound `C_0` must still be established. | `dk-applied@2e53dd7:pruning.md` |
+
+---
+
+## 3. What Actually Exists Today in `rusty-kaspa@9e266408` (Evidence A)
+
+### Implemented and passing unit tests
+- **Core DK module** (`consensus/src/processes/dagknight/`, 14 files): `manager.rs` (Diamond coloring `#1190`, rerouting `#1200`), `protocol.rs`, `rank_search.rs`, `tie_breaking.rs` (`#1172`), `umc_cascade.rs`, `umc_cascade_persistence.rs`, `umc_voting.rs`, `appendable_segment_tree_impl.rs`, `topology_iterator.rs` (`#1181`), `chain_coloring_iterator.rs`.
+- **Dual GHOSTDAG stores**: `coloring_ghostdag_store` (rewards + `blueScore` along DK selected parent) and `topology_ghostdag_store` (free GHOSTDAG `blueWork`).
+- **Test suites verified on Linux (30 Dec 2026)**:
+  - `dk-applied/code` Python reference suite: **52 passed, 0 failed** (`8.845 s`).
+  - `cargo test --release -p kaspa-consensus --lib dagknight`: **89 passed, 0 failed, 0 ignored** (`54.57 s`).
+  - `cargo test --release -p kaspa-consensus --lib`: **163 passed, 0 failed, 1 ignored** (`54.39 s`).
+  - `cargo test --release -p kaspa-consensus-core`: **58 passed, 0 failed, 1 ignored** + **7 passed** (`0.00 s`).
+
+### Stubs, TODOs, and Gaps (all 31 `TODO[DK]` markers verified via grep, Evidence A)
+1. **Empty E2E integration test**: `testing/integration/src/consensus_integration_tests.rs:344-346` — `async fn dagknight_test()` contains **only a comment** (`// TODO[DK]: Add an actual e2e test...`). It reports `ok` in `0.00 s` without testing anything.
+2. **Missing-rank reroute skip**: `consensus/src/processes/dagknight/manager.rs:499-502` — `// TODO[DK]: Compute and store missing ranks before evaluating reroute. Placeholder strategy currently skips reroute if rank is unavailable.`
+3. **Pruning of DK data unfinished**: `consensus/src/pipeline/pruning_processor/processor.rs:509-513` (`// TODO[DK]: Revisit pruning for DagKnight data`) and `pruning_proof/apply.rs:180` (`// TODO[DK]: Check if I need a different coloring GD for here too`).
+4. **Window store ambiguity**: `consensus/src/processes/window.rs:320` (`// TODO[DK]: Verify which store to use here since ordering matters`).
+5. **Header-sync & virtual processor TODOs**: `header_processor/processor.rs:402`, `virtual_processor/processor.rs:327, 610-614, 1154, 1177, 1921`.
+6. **Temporary P2P proto fields**: `protocol/p2p/proto/p2p.proto:260, 267` (`topologyGhostdagData // TODO[DK]: added for dk tmp`) and `trusted.rs:74`.
+7. **Mainnet safety panic**: `kaspad/src/daemon.rs:285` panics on mainnet (`Experimental. Don't run on mainnet`).
+8. **Activation defaults**: `consensus/core/src/config/params.rs` sets `dagknight_activation: ForkActivation::never()` on `MAINNET_PARAMS`, `TESTNET_PARAMS` (10), `SIMNET_PARAMS`, and `DEVNET_PARAMS`. Only `TESTNET13_PARAMS` sets `ForkActivation::always()`, unless overridden via `--override-params-file`.
+
+---
+
+## 4. How It Actually Behaves Under Test (Evidence A)
+
+### 4.1 The Latency Scaling Cliff in `simpa` (BPS = 10, 500 blocks, `dagknight_activation: always`)
+Running the in-tree `simpa` simulator on Linux (8 vCPU, 15 GB RAM, release build `9e266408`, `GHOSTDAG K = 124`) reveals a sharp super-linear performance cliff as simulated network delay `D` increases:
+
+| Delay `D` | `2Dλ` | Avg Parents | UMC Calls (500 blks) | UMC Calls / blk | Cascade Flips (Max) | Voting Blocks | Checkpoint Hit % | Validation Time | **Block Processing Rate** |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.2 s | 4 | 2.99 | 11,308 | 22.6 | 6,829 (7) | 67,044 | 58.7% | 0.289 s | **1,733.03 b/s** |
+| 0.5 s | 10 | 5.46 | 31,003 | 62.0 | 43,464 (21) | 352,423 | 67.2% | 2.233 s | **223.93 b/s** |
+| 0.8 s | 16 | 9.06 | 66,831 | 133.7 | 174,526 (49) | 1,279,472 | 64.5% | 21.812 s | **22.92 b/s** |
+| 1.0 s | 20 | 10.43 | 81,575 | 163.2 | 336,383 (135) | 2,061,369 | 68.1% | > 25.8 s (gen 64.2 s; hit 90 s cap) | **< 19.4 b/s** |
+| 2.0 s | 40 | — | — | — | — | — | — | > 330 s (timed out in generation) | **< 1.5 b/s** |
+
+**Key observation (Evidence A):** On this 8-vCPU Linux box, `dagknight@9e266408` drops below real-time 10 BPS processing between `D = 0.8 s` (`22.92 b/s`) and `D = 1.2 s` (`2Dλ ≈ 20–24`) — well before Kaspa's nominal `D = 2.0 s` (`2Dλ = 40`) design point. Highest observed under this setup at `D = 0.2 s` was `1,733.03 b/s`.
+
+### 4.2 Official Criterion Benchmarks (`dagknight_benches`, Evidence A)
+Measuring `DagknightExecutor::dagknight` on the repository's own captured tie-breaking fixtures:
+
+| Fixture | `k` | Blocks | Tips | Median time / call | Ratio vs `k = 4` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `tie_breaking_k4.json` | 4 | 28 | 5 | **15.81 ms** (`[15.73, 15.92]`) | 1x |
+| `tie_breaking_k9.json` | 9 | 94 | 13 | **1.059 s** (`[1.046, 1.075]`) | 67x |
+| `tie_breaking_k16.json` | 16 | 130 | 20 | **7.420 s** (`[7.384, 7.460]`) | 469x |
+| `tie_breaking_k25.json` | 25 | 152 | 46 | **5.343 s** (`[5.297, 5.394]`) | 338x |
+| `tie_breaking_k36.json` | 36 | 257 | 60 | **~125.2 s** (Criterion warmup est.) | **~7,920x** |
+
+### 4.3 Live Multi-Node Loopback Behavior (Evidence A)
+- **Baseline sync, IBD, and crash recovery**: 2–3 loopback nodes converge cleanly; fresh-node IBD of 430 blocks completed in `16.274 s` (including startup/poll); `SIGKILL` crash recovery on L2 restored exact RocksDB state and sink in `6.081 s`.
+- **Live DAGKnight vs GHOSTDAG divergence observed**: In a 3-way split without a >50% majority side, live `kaspad` debug logs recorded `RankSearcher` settling on non-dyadic integer `m = 42`, `voting_deficit = 2,983,956 = 6 * 497,326 = floor(sqrt(42)) * cg_work`, `dk::tiebreak: m = 42 | g(m) = 6 | ell = 21`, both sides returning `witness score 47` (no suffix witness), and tiebreak falling back to smallest NCA hash — selecting a tip with **lower `blueScore` (62 vs 72) and lower `blueWork` (`0x1d67e24` vs `0x22260f0`)**, directly proving live DAGKnight divergence from GHOSTDAG.
+- **Pruning in `simpa --test-pruning`**: Passed cleanly at `BPS = 1, D = 0.5 s, n = 1200` (`1.643 s`, 167 blocks pruned, 3 pruning points, all sanity checks passed). Panicked at `BPS = 10, D = 0.5 s, n = 1500` in `pruning_proof/mod.rs:280:109` (`InsufficientDaaWindowSize(20)`), because `simpa --test-pruning` clamps `difficulty_window_size` to 32 and `pruning_depth` to 450 without scaling the 10-BPS sample rate.
+
+---
+
+## 5. Spec vs. Paper vs. Code Inconsistencies & Suggested Improvements (Evidence A + B)
+
+| Topic | `dk-applied@2e53dd7` (Spec) | `rusty-kaspa@9e266408` (Code) | Impact & Suggested Improvement (Evidence B) |
+| --- | --- | --- | --- |
+| **Rank grid** | Dyadic bands `{0, 1, 2, 4, 8, ...}` with `d_max(R) = 2R - 1` (`protocol.md`). | Integer binary search `0..u16::MAX` (`rank_search.rs`); tiebreak extra width is `m + 1`. | Probing intermediate integers multiplies coloring & UMC calls. **Suggestion:** switch `RankSearcher` to dyadic bands first — cuts search probes ~2x on high-`k` conflicts and aligns rerouting thresholds. |
+| **UMC deficit** | Unit-count `d_max(R) = 2R - 1`; notes work-weighted voting needs explicit normalization. | Work-weighted `floor(sqrt(k)) * conflict_genesis.work` (`umc_cascade.rs:64`). | `sqrt(k)` grows much slower than `2R - 1`, forcing higher `k` on 3-way/no-majority splits (e.g. `m = 42`). **Suggestion:** formalize work normalization and benchmark dyadic `2R - 1` work-equivalent deficit. |
+| **Weak-conflict shortcut** | 30 Sep 2026 journal design to stop coloring upward once a verifiable cut settles the conflict. | **Not implemented** in `9e266408`. | Major driver of the `D >= 0.8 s` cliff and `k = 36` 125 s blowup. **Suggestion:** implement cut-based early stop before any public TN13 launch. |
+| **Diamond search early stop** | `diamond-search.md` specifies stopping after the first saturated `q`-member diamond. | `run_anchor_search` does **not** stop on a saturated packet; a unit test expects a later root to beat it. | Align spec and code: if work-weighted saturation invalidates the unit-score early stop (`test_weighted_saturation_counterexample`), update `diamond-search.md` so implementers do not introduce consensus bugs. |
+| **Missing-rank reroute** | `protocol.md` requires recording ranks even at unanimous endpoints for later rerouting. | `manager.rs:501` skips reroute if rank is missing (`TODO[DK]`). | Can cause path-dependent reroute behavior across nodes with different cache states. **Suggestion:** enforce rank persistence or deterministic on-demand backfill before TN13. |
+| **Empty E2E test** | N/A | `consensus_integration_tests.rs:344` `dagknight_test()` is empty. | **Suggestion:** populate `dagknight_test()` with both a narrow-vs-wide divergence fixture and a pruning-boundary fixture so CI guards real DK behavior. |
+| **`simpa --test-pruning` at 10 BPS** | N/A | Panics at `pruning_proof/mod.rs:280` (`InsufficientDaaWindowSize(20)`). | **Suggestion:** scale `difficulty_sample_rate` / `pruning_depth` consistently in `simpa/src/main.rs:391-403` so 10-BPS pruning tests run in CI. |

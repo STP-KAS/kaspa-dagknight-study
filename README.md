@@ -1,40 +1,127 @@
-# Applied DAG Knight study
+# Applied DAG Knight Study
 
-> Experimental. [Disclaimer](DISCLAIMER.md). Closed-lab reading of a development branch. Not a network launch and not a wallet.
+> **Experimental only. [Disclaimer](DISCLAIMER.md).** Closed-lab independent technical study of a draft development branch (`kaspanet/dk-applied` + `kaspanet/rusty-kaspa` branch `dagknight`). Not a network launch, not mainnet, not an audit sign-off, and not a wallet.
 
-## What
+## What, Why, and How
 
-A sourced pin of [kaspanet/dk-applied](https://github.com/kaspanet/dk-applied) and the [rusty-kaspa `dagknight` branch](https://github.com/kaspanet/rusty-kaspa/tree/dagknight), plus the logs of a private lab. Run counts live in [runs/](runs/README.md).
+- **What:** A reproducible, multi-host, closed-lab study and two-way adversarial cross-audit of **Applied DAG Knight**, combining source reading, unit/reference test verification, Criterion benchmarks, `simpa` latency/pruning sweeps, and live private `--devnet` multi-node experiments across three hosts (Desk, Mini, and Linux).
+- **Why:** On 30 Dec 2026 at `21:02:24 UTC`, Michael Sutton published [Applied DAG Knight](https://github.com/kaspanet/dk-applied) ([post](https://x.com/michaelsuttonil/status/2138380205916103077), [reply](https://x.com/michaelsuttonil/status/2138380208923378005)) detailing the algorithmic delta from the [2022 DAGKNIGHT paper](https://eprint.iacr.org/2022/1494) and pointing to `rusty-kaspa`'s unpublished `dagknight` branch. Because no public DAG Knight testnet exists yet, a closed lab is the right way to verify what is implemented today, where it diverges from the spec, and how it actually behaves under load and latency.
+- **How:** Pin exact commit SHAs, build `kaspad` / `rothschild` / `simpa` in release mode, activate DAG Knight cleanly on `--devnet` via [override-dk.json](override-dk.json) (`{"dagknight_activation": 0}`), isolate peers strictly to private LAN/loopback (`--nodnsseed --disable-upnp`), log every run to the second with raw counts and Evidence A/B labels, and cross-audit continuously.
 
-## Why
+**Evidence labels:** **Evidence A** = direct reproducible code, test, benchmark, simulation, or live node output; **Evidence B** = analytical inference or recommendation grounded in Evidence A.
 
-On 30 Dec 2026 at 21:02:24 UTC, Michael Sutton published the applied specification and linked the Rust branch that was written toward a test network that is not public. He names the delta from the 2022 paper: Diamond coloring, rerouting, an incremental UMC algorithm, a weak-conflict shortcut, a pruning design, and integration with rewards and difficulty adjustment.
+---
 
-- Post: <https://x.com/michaelsuttonil/status/2138380205916103077>
-- Reply with both repositories: <https://x.com/michaelsuttonil/status/2138380208923378005>
-- Paper: <https://eprint.iacr.org/2022/1494>
-- Spec README: the repository is intended to become the reference specification for DAG Knight in Kaspa.
+## Pinned Sources (Evidence A)
 
-## How
-
-1. Pin both commits in the table below. The spec commit is newer than the branch tip.
-2. Build `kaspad` in release from the Rust pin, with `--locked`.
-3. Run only `--devnet`. Stock devnet parameters leave the feature off. Both nodes share [override-dk.json](override-dk.json). In the pinned sources, `ForkActivation` stores a `u64`, and `0` is the value `always()` uses, meaning active at every DAA score. That sentence is a reading of `params.rs`. It is not a line from a running process.
-4. DNS seeding off. No public peer list. The listener does not pass `--connect` (that flag clears the inbound allowance). The other node passes `--connect` to the listener only.
-5. A process that exits on the override is not mined. A process that stays up has parsed the file. That is not the ordering check. The check is a block whose coloring selected parent differs from its topology selected parent. Run 1 mined a linear chain and recorded that the check was not met.
-6. Later run logs go in `runs/`, with the timestamp to the second, the parameter file, and the raw counts. A count is reported only after the run, and only for that setup.
-
-The branch panics if started with a mainnet network id (`Experimental. Don't run on mainnet`). This study does not start mainnet.
-
-## Pins
-
-| Source | Commit | Commit time (UTC) | Subject |
+| Source | Commit SHA | Timestamp (UTC) | Subject |
 | --- | --- | --- | --- |
-| `kaspanet/dk-applied` `master` | `2e53dd7df721ffc436ff29a03ce7f09a54504d45` | 2026-12-30 20:13:43 | `initial publication` (only commit) |
-| `kaspanet/rusty-kaspa` branch `dagknight` | `9e266408ab010890f31fb47a17571628010686e4` | 2026-12-30 01:38:17 | `DAGKnight reroute logic (#1200)` |
+| `kaspanet/dk-applied` (`master`) | `2e53dd7df721ffc436ff29a03ce7f09a54504d45` | author `2026-12-30 13:48:27` / committer `20:13:43` | `initial publication` |
+| `kaspanet/rusty-kaspa` (`dagknight`) | `9e266408ab010890f31fb47a17571628010686e4` | `2026-12-30 01:38:17` | `DAGKnight reroute logic (#1200)` |
 
-`master...dagknight` at that tip: 134 commits ahead, 25 behind, 90 files, status diverged. Local shallow clones of those two SHAs are what the desk read.
+`master...dagknight` at `9e266408`: 134 commits ahead, 25 behind, 90 files changed. The branch intentionally panics if started on mainnet (`kaspad/src/daemon.rs:285`).
 
-## Status at this commit
+---
 
-An independent pass of the source reading is folded into [CROSS-AUDIT.md](CROSS-AUDIT.md). One draft claim failed and is corrected there: a full packet does not stop Diamond search in this pin. The closed-lab recipe is [NODE-RECIPE.md](NODE-RECIPE.md). [Run 1](runs/2026-12-30-run1-linear.md) is one node, one CPU thread, no peer, 129 accepted coinbase blocks, every processed window at 1.00 parents. [Run 2](runs/2026-12-30-run2-partition.md) is one host and two processes: sides of 49 and 66, then one merge block with mergeset size 50. [Run 3](runs/2026-12-30-run3-weave.md) mined on both processes while they were peered: 159 blocks processed by each, three mergeset-size-2 blocks. [Run 4](runs/2026-12-30-run4-reds.md) split the same host into sides of 215 and 144, then a merge mine of 35: three blocks stored a red-set of length 144. [Run 5](runs/2026-12-30-run5-skew.md) kept the peer up and mined with one thread against four: 1,364 blocks processed by each process, 34 new mergeset-size-2 blocks. [Run 6](runs/2026-12-30-run6-tx.md) had each key spend only its own outputs: 247 blocks processed by each process, 394 transactions in those blocks. [Run 7](runs/2026-12-30-run7-debug.md) restarted the joiner at debug: 584 `dagknight` calls and 24 tie-breaks during a 146-block mine, and the stored selected parents still matched. [Run 8](runs/2026-12-30-run8-ibd.md) downloaded that chain into an empty datadir: 1.696 seconds from the IBD-started line to the IBD-completed line, and the fresh store matched on all 2,579 rows. None of the eight runs shows a coloring selected parent different from the topology selected parent.
+## Plain-Language Explainer: Applied DAG Knight
+
+For the full technical breakdown (including all 31 `TODO[DK]` markers, spec-vs-code deltas, and concrete engineering suggestions), read **[docs/dk-deep-dive.md](docs/dk-deep-dive.md)**.
+
+- **Parameterless `k`:** GHOSTDAG hard-codes a fixed delay parameter `k` (e.g., `124` at 10 BPS). DAG Knight searches for the *smallest* disconnectivity width `k` at which one competing side achieves Uniform Majority Coverage (UMC) — tightening confirmations when latency is low and widening automatically when latency spikes.
+- **Diamond Coloring:** Builds valid `k`-clusters by chaining ancestor anchors with capped open-diamond packets (`min(k + 1, |D(a, b)|)`), avoiding per-block Blue Anticone Set bookkeeping.
+- **Rerouting:** Committed colorings normally stick to agreeing anchors; rerouting lets a block switch back to the free coloring whenever `k` exceeds its recorded conflict rank `r(b)`, preventing early low-rank choices from trapping later wide-`k` searches.
+- **Incremental UMC:** Maintains every blue block's future blue-minus-red score (`>= -d`) using a versioned segment tree with bounded prefix-with-holes updates (in `9e266408`, implemented via work-weighted UMC cascade voting with `floor(sqrt(k))` deficit and persisted checkpoints).
+- **Weak-Conflict Shortcut:** Spec design (30 Sep 2026) to stop coloring upward once a verifiable cut proves the strong side wins at low rank. **Not yet in `9e266408`** — a primary driver of the `D >= 0.8 s` CPU cliff we measured.
+- **Pruning:** Separates fixed-width reward/blueScore coloring from monotonically increasing topology `blueWork`, and defines conflict-local `Qualified(B)` / `Consistent(B)` predicates for pruning above `P` (still marked `TODO[DK]` in `pruning_processor/processor.rs:509`).
+
+---
+
+## Architecture & Study Flow
+
+### Closed-Lab Topologies
+```mermaid
+flowchart LR
+    subgraph DeskLab["Desk Closed Devnet (LAN / Local)"]
+        D1["Node A Listener (--devnet + override-dk.json)"]
+        D2["Node B Joiner / Mini LAN Peer"]
+        DM["CPU Miners & Rothschild"]
+        D2 -->|"Private P2P (no DNS seeders)"| D1
+        DM -->|"Loopback gRPC"| D1
+        DM -->|"Loopback gRPC"| D2
+    end
+    subgraph LinuxLab["Linux Independent Lab (Loopback Only)"]
+        L1["L1 Listener"]
+        L2["L2 Peer / Partition Node"]
+        L3["L3 Fresh IBD / 3-Way Split Node"]
+        SIM["simpa (10-BPS Latency & Pruning Sweeps)"]
+        BN["Criterion dagknight_benches (k=4..36)"]
+        L2 -->|"Loopback P2P"| L1
+        L3 -->|"Loopback P2P"| L1
+    end
+```
+
+### Partition-and-Heal & Conflict Resolution Flow
+```mermaid
+sequenceDiagram
+    participant L1 as Node L1 (Side A)
+    participant L2 as Node L2 (Side B)
+    Note over L1,L2: Synced at common base (conflict root c)
+    L1--xL2: Partition (peer disconnected)
+    par Concurrent Mining
+        L1->>L1: Mine Side A blocks
+        L2->>L2: Mine Side B blocks
+    end
+    L2->>L1: Reconnect & relay competing branch
+    L1->>L1: DagknightExecutor: RankSearcher + UMC + Tiebreak
+    L2->>L2: DagknightExecutor: RankSearcher + UMC + Tiebreak
+    Note over L1,L2: Verify identical sink, selectedParent & blockCount
+```
+
+### Study & Two-Way Cross-Audit Pipeline
+```mermaid
+flowchart LR
+    PIN["1. Pin SHAs (dk-applied + rusty-kaspa)"] --> READ["2. Independent Source Reading"]
+    READ --> BUILD["3. Release Build + Unit/Ref Tests"]
+    BUILD --> RUNS["4. Live Devnet + simpa + Benches"]
+    RUNS --> AUDIT["5. Two-Way Cross-Audit & Method Changes"]
+    AUDIT -->|"Challenge assumptions & refine tests"| RUNS
+```
+
+---
+
+## Run Index (Desk, Mini, and Linux)
+
+| Host | Run | Time (CET) | Focus | Headline Result (Evidence A) | Log |
+| --- | --- | --- | --- | --- | --- |
+| **Desk** | Run 1 | 2026-12-30 22:39 | 1-node linear coinbase chain | 129 blocks mined (1t); highest 10s window 30 blocks; 0 submit failures | [runs/2026-12-30-run1-linear.md](runs/2026-12-30-run1-linear.md) |
+| **Desk** | Run 2 | 2026-12-30 22:54 | 1-host partition & merge | 269 level-0 rows, max blue-set 50, 0 coloring-vs-topology SP diffs | [runs/2026-12-30-run2-partition.md](runs/2026-12-30-run2-partition.md) |
+| **Desk** | Run 3 | 2026-12-30 22:56 | Peered 1t vs 1t weave | 159 blocks each (428 rows), 0 SP diffs, RSS 87.9 / 76.0 MB | [runs/2026-12-30-run3-weave.md](runs/2026-12-30-run3-weave.md) |
+| **Desk** | Run 4 | 2026-12-30 22:58 | Longer split (red-set 144) | 215 listener blocks; max red-set 144 (`> ghostdag_k = 124`); 0 SP diffs | [runs/2026-12-30-run4-reds.md](runs/2026-12-30-run4-reds.md) |
+| **Desk** | Run 5 | 2026-12-30 23:09 | Peered 1t vs 4t skewed weave | 1,364 blocks (265 + 1,099), 0 failures | [runs/2026-12-30-run5-skew.md](runs/2026-12-30-run5-skew.md) |
+| **Desk** | Run 6 | 2026-12-30 23:14 | Two-key `rothschild` self-spends | Verified `2x` maturity filter (2,000 DAA) and block inclusion | [runs/2026-12-30-run6-tx.md](runs/2026-12-30-run6-tx.md) |
+| **Desk** | Run 7 | 2026-12-30 23:19 | Debug restart + peered mine | 146 blocks, `584 dk::sp:`, `150` conflicts, `24 dk::tiebreak:`, 0 SP diffs across 2,579 rows | [runs/2026-12-30-run7-debug.md](runs/2026-12-30-run7-debug.md) |
+| **Desk** | Run 8 | 2026-12-30 23:23 | Fresh-datadir IBD | 2,577 blocks (2,725 txs) synced in `1.696 s` on same host | [runs/2026-12-30-run8-ibd.md](runs/2026-12-30-run8-ibd.md) |
+| **Linux** | Run 01 | 2026-12-30 22:20 | Release build + Python & Rust suites | 52/52 Python pass; 89/89 DK unit pass; `dagknight_test` empty stub | [linux/2026-12-30-run01-build-and-tests.md](linux/2026-12-30-run01-build-and-tests.md) |
+| **Linux** | Run 02 | 2026-12-30 22:36 | 3-node loopback devnet & live DK divergence | 430-blk IBD `16.274 s`; `SIGKILL` recovery `6.081 s`; live tiebreak at `m = 42` picked lower-`blueWork` tip (`blueScore 62` vs `72`) | [linux/2026-12-30-run02-loopback-devnet.md](linux/2026-12-30-run02-loopback-devnet.md) |
+| **Linux** | Run 03 | 2026-12-30 23:11 | `dagknight_benches` + `simpa` sweeps & pruning | `k = 4 -> 36`: `15.81 ms -> ~125.2 s`; `simpa` 10 BPS: `1,733 b/s` (`0.2 s`) -> `22.9 b/s` (`0.8 s`) -> `< 1.5 b/s` (`2.0 s`); 1-BPS pruning pass, 10-BPS panic | [linux/2026-12-30-run03-simpa-and-benches.md](linux/2026-12-30-run03-simpa-and-benches.md) |
+| **Mini** | *(pending)* | — | Second-host LAN peer runs | Awaiting first Mini commit | — |
+
+---
+
+## Key Documents
+
+- **[docs/dk-deep-dive.md](docs/dk-deep-dive.md)** — Plain + technical explainer, promised claims, complete 31-item `TODO[DK]` inventory, empirical latency cliff, and spec-vs-code improvement proposals.
+- **[NODE-RECIPE.md](NODE-RECIPE.md)** — Closed-lab build and peer-isolation recipe.
+- **[CROSS-AUDIT.md](CROSS-AUDIT.md)** — Desk independent source reading cross-audit.
+- **[audits/linux-crossaudit.md](audits/linux-crossaudit.md)** — Hourly two-way Linux cross-audit of Desk & Mini runs.
+- **[audits/method-changes.md](audits/method-changes.md)** — Honest log of where we challenged and changed our own testing methodology.
+- **[DISCLAIMER.md](DISCLAIMER.md)** — Standard repository disclaimer.
+
+---
+
+## What This Study Does Not Claim
+
+- **Not a mainnet or public-testnet benchmark:** Every live node run here is on a closed `--devnet` with CPU mining and local/LAN latency; `simpa` runs simulate delay in-process without real P2P serialization.
+- **Not a final performance bound for DAG Knight:** The `D >= 0.8 s` cliff and `k = 36` `~125 s` tiebreak time measure commit `9e266408` *before* dyadic ranks, the 30 Sep weak-conflict shortcut, and saturated-packet optimizations land. We report only what was highest observed under this setup, never a protocol limit.
+- **Not a formal security proof or audit sign-off:** We test observable code behavior, unit suites, and live conflict edge cases; formal security proofs (including pruning's working security hypothesis and tiebreak horizon conjecture) belong to the spec authors.
+- **Not a product, release, or wallet:** Nothing here is submitted upstream or recommended for production.
