@@ -117,6 +117,7 @@ flowchart LR
 | **Mini** | Idle | 2026-12-30 23:34 | Joiner up, no mine, no peer | Genesis RPC, block count 0, one outbound SYN_SENT, no handshake | [mini/2026-12-30-idle-joiner.md](mini/2026-12-30-idle-joiner.md) |
 | **Mini** | Run 1 | 2026-12-30 23:56 | Solo debug mine, two threads, joiner still dialing | 270 blocks, 268 chain-blocks, 1080 `dk::sp`, 12 rank-0 tie-breaks, equal blue work on all 12, five transport-error dials, no peer | [mini/2026-12-30-run1-solo-debug.md](mini/2026-12-30-run1-solo-debug.md) |
 | **Mini** | Run 2 | 2026-12-31 00:13 | Loopback 3-process split, no side over half | Sides 13, 11, 11, then one merge block. Coloring selected parent blue work 5470586 (blue score 11) against a direct parent at 6465238 (blue score 13). Same verdict on all three processes. | [mini/2026-12-31-run2-loopback-split.md](mini/2026-12-31-run2-loopback-split.md) |
+| **Mini** | Run 3 | 2026-12-31 00:17 | Longer loopback split, same shape, reds present | Sides 90, 80, 80. Merge block blue score 158, red list 93, blue list 68. Coloring selected parent is the max-work parent, blue score 90, blue work 44759340. | [mini/2026-12-31-run3-longer-split.md](mini/2026-12-31-run3-longer-split.md) |
 
 ---
 
@@ -145,3 +146,5 @@ Desk run 11 mined 57 blocks on the run 10 trio after reconnect. All three proces
 Mini run 1 is one process on the joiner, two miner threads, no completed peer. 270 blocks, 12 rank-0 tie-breaks, equal blue work on every event. It does not read the coloring store against the topology store.
 
 Mini run 2 is three loopback processes on the joiner host. Sides of 13, 11, and 11, then one merge block of blue score 36. Its coloring selected parent has blue work 5470586. Another direct parent has blue work 6465238. All three processes returned that shape. The red list length on that block is 0. This is not the Linux run 07 block and not the desk's eight equal-work rows.
+
+Mini run 3 repeats the three-way shape at sides 90, 80, and 80. The largest side is still under the other two combined. The one merge block stored a red list of 93 and a blue list of 68, and its coloring selected parent was the max-work parent (blue score 90, blue work 44759340). A short chain and a longer chain with the same shape did not select the same way.
