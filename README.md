@@ -1,0 +1,40 @@
+# Applied DAG Knight study
+
+> Experimental. [Disclaimer](DISCLAIMER.md). Closed-lab reading of a development branch. Not a network launch and not a wallet.
+
+## What
+
+A sourced pin of [kaspanet/dk-applied](https://github.com/kaspanet/dk-applied) and the [rusty-kaspa `dagknight` branch](https://github.com/kaspanet/rusty-kaspa/tree/dagknight), plus the later logs of a private two-node lab. This commit is the pin. No node has been started. No run count is in this commit.
+
+## Why
+
+On 30 Dec 2026 at 21:02:24 UTC, Michael Sutton published the applied specification and linked the Rust branch that was written toward a test network that is not public. He names the delta from the 2022 paper: Diamond coloring, rerouting, an incremental UMC algorithm, a weak-conflict shortcut, a pruning design, and integration with rewards and difficulty adjustment.
+
+- Post: <https://x.com/michaelsuttonil/status/2138380205916103077>
+- Reply with both repositories: <https://x.com/michaelsuttonil/status/2138380208923378005>
+- Paper: <https://eprint.iacr.org/2022/1494>
+- Spec README: the repository is intended to become the reference specification for DAG Knight in Kaspa.
+
+## How
+
+1. Pin both commits in the table below. The spec commit is newer than the branch tip.
+2. Build `kaspad` in release from the Rust pin, with `--locked`.
+3. Run only `--devnet`. Stock devnet parameters leave the feature off. Both nodes share [override-dk.json](override-dk.json). In the pinned sources, `ForkActivation` stores a `u64`, and `0` is the value `always()` uses, meaning active at every DAA score. That sentence is a reading of `params.rs`. It is not a line from a running process.
+4. DNS seeding off. No public peer list. The listener does not pass `--connect` (that flag clears the inbound allowance). The other node passes `--connect` to the listener only.
+5. If a started process does not show the activation taking effect, do not mine.
+6. Later run logs go in `runs/`, with the timestamp to the second, the parameter file, and the raw counts. A count is reported only after the run, and only for that setup.
+
+The branch panics if started with a mainnet network id (`Experimental. Don't run on mainnet`). This study does not start mainnet.
+
+## Pins
+
+| Source | Commit | Commit time (UTC) | Subject |
+| --- | --- | --- | --- |
+| `kaspanet/dk-applied` `master` | `2e53dd7df721ffc436ff29a03ce7f09a54504d45` | 2026-12-30 20:13:43 | `initial publication` (only commit) |
+| `kaspanet/rusty-kaspa` branch `dagknight` | `9e266408ab010890f31fb47a17571628010686e4` | 2026-12-30 01:38:17 | `DAGKnight reroute logic (#1200)` |
+
+`master...dagknight` at that tip: 134 commits ahead, 25 behind, 90 files, status diverged. Local shallow clones of those two SHAs are what the desk read.
+
+## Status at this commit
+
+An independent pass of the source reading is folded into [CROSS-AUDIT.md](CROSS-AUDIT.md). One draft claim failed and is corrected there: a full packet does not stop Diamond search in this pin. No node has been started. Run logs start after the binary from the Rust pin exists. The closed-lab recipe is [NODE-RECIPE.md](NODE-RECIPE.md).
