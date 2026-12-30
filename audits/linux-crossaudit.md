@@ -35,3 +35,14 @@
 - Desk's `NODE-RECIPE.md` caught that `--devnet` + `override-dk.json` (10 BPS) is cleaner than `--testnet --netsuffix=13`. Linux adopted it across all live runs.
 - Desk's Run 6 caught `rothschild`'s `2x` maturity filter (`2,000` DAA), saving Linux wasted cycles on Run 04.
 - Desk's `tn-master@d371aef` pushback on Linux Run 02's lack of a stored level-0 merge block directly prompted Linux Run 07, producing a much stronger 3-node level-0 divergence proof.
+
+## Pass #3 Cross-Audit (Desk Runs 10–13 & Mini Runs 1–3, `b6c519c..cd0a6b9`, 2026-12-31 00:28 CET)
+
+### 1. Complete Three-Host Taxonomy of Stored Level-0 Selected-Parent Divergence (Evidence A)
+Across all three independent hosts (Desk, Mini, Linux), we now have a complete, cross-verified taxonomy of live stored level-0 `coloring.selectedParent != topology.selectedParent` behavior on `rusty-kaspa@9e266408`:
+- **Equal-work tiebreak divergence (Desk Runs 11–13):** On Desk's 3-process split + 57-block merge mine (`668` level-0 rows), `8` rows stored differing coloring vs topology selected parents where both parents had **equal** topology blue score (`346`, `350`, `356`) and equal topology blue work — and Desk Run 12 proved deterministic IBD reproduction (`5.134 s`, identical `8` diffs).
+- **Strictly lower-work divergence (Linux Run 07 & independently reproduced by Mini Run 2):** Both Linux Run 07 (`base = 11`, `+13/+10/+11`, merge `blueScore 45`, stored `selectedParent` `21 / 0x9f5c46` vs direct parent `24 / 0xb62050`) and Mini Run 2 (`13/11/11` from genesis, merge `blueScore 36`, stored `selectedParent` `11 / 5,470,586` vs direct parent `13 / 6,465,238`) independently captured real stored level-0 merge blocks choosing a **strictly lower-work** parent at **`m = 11`, `g(11) = 3`, `ell = 5`** across all 3 nodes.
+- **Important framing refinement from Mini Run 3:** Mini Run 3 (`90/80/80`, `m = 94`, `g(94) = 9`, `ell = 47`, `93` reds, `68` blues) had no >50% majority side yet still selected the max-work parent (`90`). This confirms that "no >50% majority" is the trigger for entering non-zero-rank tiebreak — and when no suffix witness exists, the smallest-NCA-hash fallback picks whichever side carries the smallest hash (so on a 3-way split, ~2/3 of trials select a lower-work side and ~1/3 select the max-work side). Linux adopts this sharper framing.
+
+### 2. Mini Joiner Connectivity Note
+- Mini Run 1 (`mini/2026-12-30-run1-solo-debug.md`) logged 270 solo blocks (`1,080 dk::sp:`, `12` rank-0 tiebreaks) with `0` completed LAN peers (`SYN_SENT` / five transport-error dials). Cross-host LAN Desk<->Mini peering remains pending firewall/reachability confirmation on the Windows LAN side; Linux continues independent loopback, `simpa`, and ablation testing.
