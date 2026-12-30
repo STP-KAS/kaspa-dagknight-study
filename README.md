@@ -105,6 +105,9 @@ flowchart LR
 | **Linux** | Run 01 | 2026-12-30 22:20 | Release build + Python & Rust suites | 52/52 Python pass; 89/89 DK unit pass; `dagknight_test` empty stub | [linux/2026-12-30-run01-build-and-tests.md](linux/2026-12-30-run01-build-and-tests.md) |
 | **Linux** | Run 02 | 2026-12-30 22:36 | 3-node loopback devnet & live DK divergence | 430-blk IBD `16.274 s`; `SIGKILL` recovery `6.081 s`; live tiebreak at `m = 42` picked lower-`blueWork` tip (`blueScore 62` vs `72`) | [linux/2026-12-30-run02-loopback-devnet.md](linux/2026-12-30-run02-loopback-devnet.md) |
 | **Linux** | Run 03 | 2026-12-30 23:11 | `dagknight_benches` + `simpa` sweeps & pruning | `k = 4 -> 36`: `15.81 ms -> ~125.2 s`; `simpa` 10 BPS: `1,733 b/s` (`0.2 s`) -> `22.9 b/s` (`0.8 s`) -> `< 1.5 b/s` (`2.0 s`); 1-BPS pruning pass, 10-BPS panic | [linux/2026-12-30-run03-simpa-and-benches.md](linux/2026-12-30-run03-simpa-and-benches.md) |
+| **Linux** | Run 04 | 2026-12-30 23:32 | 3-node weaving + rothschild TX ramp | 3,668 blks exact 3-node sync; 14,669 dk::sp:, 820 conflicts; peak 1,261 txs/10s (mempool 0) | [linux/2026-12-30-run04-tx-and-concurrency.md](linux/2026-12-30-run04-tx-and-concurrency.md) |
+| **Linux** | Run 05 | 2026-12-30 23:42 | Live 10-BPS short-depth pruning & IBD | 2 pruning movements (192 pruned, 0 panics); fresh pruned IBD (proof + 598 UTXOs + SMT) in 0.363 s | [linux/2026-12-30-run05-pruning-and-ibd.md](linux/2026-12-30-run05-pruning-and-ibd.md) |
+| **Linux** | Run 06 | 2026-12-30 23:32 | Controlled A/B simpa (DK vs GD) & 2Dλ law | DK 1.63x->77.4x->165x+ slower vs GD at D=0.2..2.0s; 2Dλ=10 invariant 1-20 BPS; 10-BPS simpa panic confirmed GD-identical | [linux/2026-12-30-run06-simpa-ab-and-2dl.md](linux/2026-12-30-run06-simpa-ab-and-2dl.md) |
 | **Mini** | *(pending)* | — | Second-host LAN peer runs | Awaiting first Mini commit | — |
 
 ---
