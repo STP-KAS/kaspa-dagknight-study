@@ -31,6 +31,7 @@ Flag: `--override-params-file` pointing at that file. In the pinned sources this
 - `--nodnsseed`
 - `--disable-upnp`
 - This pin sets `require_equals` on the value flags. Write `--listen=<address>`, `--rpclisten=<address>`, `--outpeers=0`, `--maxinpeers=<n>`, `--loglevel=info`, and `--override-params-file=<path>`. A space after those names is rejected and the process exits before it listens.
+- Bind `--listen` to this host's private LAN address. On this pin an unspecified listen address makes `routable_addresses_from_net_interfaces` record every publicly routable interface address into the local store, and those records use the network's default peer port rather than the port passed to `--listen`. `--nodnsseed` and `--disable-upnp` do not stop that scan.
 - The listener does not pass `--connect`. It sets `--outpeers=0` and a small `--maxinpeers` equal to the number of explicit peers.
 - Also set the two wRPC listen flags to loopback, so the process does not keep the devnet default sockets on a wider interface.
 - The joining node passes `--connect` to the listener only. It does not pass `--addpeer` to anyone else, and it does not use DNS seeders.
