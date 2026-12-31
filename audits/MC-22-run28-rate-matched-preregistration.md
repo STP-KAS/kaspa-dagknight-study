@@ -77,3 +77,12 @@ Run 28 separates **effective block rate** (roughly `2 * D * lambda`) from **CPU 
 - **Disk floor:** keep free space on `/workspace` above `15 GB`; prune node datadirs after each trial.
 - **Early stop:** if stopped before completing a phase, keep DK and GD counts balanced within each delay and report any shortfall honestly.
 - **Isolation & cleanup:** local loopback devnet on the Linux host only; stop every Run 28 process (nodes, miners, proxy, driver) upon completion and verify with `ps`.
+
+---
+
+## Amendment 1 (2026-12-31 21:48 CET — method note on skip-PoW Poisson miner and startup stagger)
+
+- **Calibration outcome & method change (Phase A):** Pre-trial calibration on cores `6-7` confirmed that `kaspa-miner -t 2` saturated at `2.59 blocks/s` (worse than `-t 1`'s `~5.0 blocks/s` due to 6-thread contention on 2 cores). Phase A therefore uses `override-params-file` with `"skip_proof_of_work": true` and 3 symmetric Poisson RPC block-submitters (`poisson_miner.mjs`, `2.48 blocks/s` nominal per node -> `~7.2–7.6 blocks/s` achieved) pinned to cores `6-7`.
+- **Interpretation caveat:** Using `skip_proof_of_work: true` with synthetic Poisson miners is a **real method change from Runs 24–26** (where nodes validated real PoW and CPU miners saturated their cores). Phase A therefore tests **effective block rate (`~7.2 blocks/s`) with miner CPU load removed**, not a strictly like-for-like PoW rate match. Results will be framed accordingly in the Run 28 report.
+- **Phase B comparability:** When Phase B runs, the `pinned` layout (`0-1`, `2-3`, `4-5`, proxy on `6`) will be throttled to `~5.0 blocks/s` in a documented, comparable manner (preserving or explicitly characterizing per-node CPU load during calibration before trials).
+- **Startup stagger fix:** Trial 1 (`split-7.2:DK:1`) started partitioned (`peers_at_start = [0,0,0]`) because simultaneous node launch triggered `kaspad`'s 30 s reconnect timer and subsequent divergent-IBD `invalid merkle root` disconnects, causing `bps = 5.31` (`rate_ok = false`). Per MC-22, trial 1 is recorded as excluded and scheduled for rerun (`trial 11`), and a 1.5 s stagger between launching `n1`, `n2`, `n3` was added so all subsequent trials start meshed.
