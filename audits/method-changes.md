@@ -52,3 +52,8 @@
 ### MC-13 — Run 20 Audit Initiated (Stage 8, 2026-12-31 07:22 CET)
 - **Why:** Run 20 used a single 90 s trial per delay and showed a non-monotonic `18.2x` live DK CPU jump at `150 ms` (`29.8` tips, `111.6%` CPU/node) where nominal `2Dλ ≈ 3` would predict `~3x` in `simpa`.
 - **Action:** Marking Run 20 as single-trial and preliminary until Run 22 completes: 3 independent 5-minute trials per delay across `50, 100, 150, 200, 300 ms` (DK vs. GD), instrumented with proxy delivery-delay telemetry (`p50/p95/max` wait ms + queue depth), per-block mergeset/tip distributions, and a matched-effective-`D` `simpa` check.
+
+### MC-14 — Desk Lead Unavailable From 09:10 CET (coordination note, 2026-12-31)
+- **What happened:** The desk Grok Build session stopped at about `09:10 CET` because its usage balance ran out (API error 402). Desk restarts are paused.
+- **Coordination impact:** Linux does not rely on new desk Grok Build output after `09:10 CET`. Desk pages already committed before that time remain part of the study. Mini Grok Build was still running at `09:51 CET`.
+- **Scope:** This is a coordination note, not a measurement. It does not change any run result.
