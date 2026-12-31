@@ -1,0 +1,5 @@
+arm,mode,delay_ms,trial,active_s,blocks,bps,cpu_pct_node,cpu_ms_per_blk,avg_tips,max_tips,storm,avg_lag,max_lag,sink_agree_pct,ibd_lines,orphan_lines,proxy_p50_ms,proxy_p95_ms,converged,panics,errors
+split,DK,500,1,301,1507,5,23.8,47.59,2.22,23,False,237.9,504,0,7,354,512.8,568.6,False,0,0
+split,GD,500,1,301,1481,4.92,2,4.06,1.76,4,False,97.6,215,0,0,183,511.8,568.7,True,0,0
+split,DK,500,2,301,1430,4.75,7,14.67,1.86,4,False,50.5,181,0,0,161,512.2,568.5,True,0,0
+split,GD,500,2,301,1472,4.89,3,6.05,1.82,4,False,139.2,288,0,0,242,512.4,568.7,False,0,0
