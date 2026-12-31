@@ -68,3 +68,11 @@
 
 - **Evidence A (31 Dec 2026, Linux container):** 1,000,000 calls to `time.monotonic_ns()` in Python took **81.7 ns/call** (including Python bytecode loop overhead; native Rust `Instant::now()` via vDSO is strictly faster). Even at that conservative upper bound, 126,804 start/stop timer calls across Run 12's 63,402 `virtual_anchor` invocations at `D = 0.8 s` add at most **10.36 ms** out of `25,112 ms` (**0.0413%**).
 - **Result:** vDSO clock overhead did **not** materially distort Run 12's `virtual_anchor` attribution (`64.2%–74.1%`). A full instrumented-vs-uninstrumented wall-clock A/B on a saved `-i` DAG remains the gold-standard check if we ever profile finer-grained inner loops.
+
+## 9. Stage 9 self-challenge of Run 24 (tip-storm investigation)
+
+- **What we did:** Repeated the Run 22 mesh at 150 ms with each node and its miner pinned to two dedicated cores, and unpinned as the control (5 trials per engine and arm). Then ran pinned trials at 300 ms and 500 ms (5 trials per engine each). See [`linux/2026-12-31-run24-tipstorm-contention.md`](../linux/2026-12-31-run24-tipstorm-contention.md).
+- **Is "laggy" independent of the outcome?** Only partly. The threshold (average block-count spread above 100) was chosen after seeing the data. Block-count lag and tip storms are different outcomes: pinned GD at 500 ms had high lag and low tips, and a pinned DK storm at 300 ms had low lag and high tips.
+- **Could pinning affect DK and GD unequally?** Possibly. Each node and its miner share two cores, while each node runs about 21 threads. If DK needs more parallel CPU, the cap could slow DK more. At 150 ms, pinned DK was quieter than unpinned DK, so the cap did not create the 150 ms lag. At 300 and 500 ms there is no unpinned arm, so delay and the core cap are not separated.
+- **Is the pinned GD baseline comparable?** At 150 ms, yes on tips: both GD arms stayed near 2 average tips. At 500 ms, pinned GD had high block-count lag, so it is a lag-regime baseline.
+- **What the method challenge changed:** It stopped us from treating shared-core contention as the cause of tip storms. Storms occurred with dedicated cores: 2 of 5 pinned DK trials at 300 ms and 5 of 5 at 500 ms. Contention remains associated with the lag regime at 150 ms, where all 5 unpinned DK trials had average lag above 100 and none of the 5 pinned DK trials did.

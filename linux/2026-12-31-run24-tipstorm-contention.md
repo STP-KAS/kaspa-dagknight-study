@@ -47,7 +47,7 @@ Ratio of median CPU ms/block, unpinned DK / unpinned GD: `92.13 / 4.17 = 22.1x` 
 - Because the sustained tip storm did not recur, this does not prove that contention caused the Run 22 storms.
 
 
-## Pinned repeat at 300 ms (3 trials per engine, preliminary)
+## Pinned repeat at 300 ms (5 trials per engine, preliminary)
 
 | Engine | Trial | BPS | CPU ms/block | Avg tips | Max tips | Avg lag | Storm |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -57,16 +57,20 @@ Ratio of median CPU ms/block, unpinned DK / unpinned GD: `92.13 / 4.17 = 22.1x` 
 | GD | 1 | 7.69 | 2.79 | 1.79 | 4 | 20.2 | no |
 | GD | 2 | 7.69 | 3.27 | 1.84 | 4 | 36.6 | no |
 | GD | 3 | 7.41 | 2.86 | 1.85 | 4 | 22.3 | no |
+| DK | 4 | 2.67 | 357.19 | 68.19 | 125 | 39.3 | yes |
+| DK | 5 | 7.69 | 11.09 | 1.94 | 13 | 21.9 | no |
+| GD | 4 | 7.22 | 3.10 | 1.78 | 4 | 11.6 | no |
+| GD | 5 | 7.74 | 2.69 | 1.81 | 5 | 24.5 | no |
 
 - DK trial 2 at 300 ms is a sustained tip storm (average tips 65.75, CPU 435 ms/block, 2.38 blocks/s) and it happened with dedicated cores. Shared-core contention is therefore not necessary for a DK tip storm.
 - Affinity for that trial was read back as nodes and miners on cores 0-1, 2-3 and 4-5, and the proxy on core 6.
 - Onset in that trial: before the tip rise, node 1 logged repeated orphan lines with missing roots and parents 1.00 for about 20 s. At 12:38:43 it unorphaned 129 blocks. The 2 s series shows block-count lag rising to about 125–180 between about 44 s and 66 s, and node 1 tips rising from 7 at about 50 s to 11–12 by about 60 s. Tips then climbed on all three nodes, past 100 per node, while block-count lag fell back to about 20–40. No IBD line and no merkle-root reject was logged in that trial.
 - DK trial 3 had a tip episode (max tips 62, average tips 5.78) that did not last the whole window.
-- GD stayed quiet in all 3 pinned 300 ms trials (max tips 4).
-- 1 of 3 pinned DK trials at 300 ms was a sustained storm. This is preliminary.
+- GD stayed quiet in all 5 pinned 300 ms trials (max tips 4–5).
+- 2 of 5 pinned DK trials at 300 ms were sustained storms (trials 2 and 4). 0 of 5 pinned GD trials were. This is preliminary.
 
 
-## Pinned repeat at 500 ms (3 trials per engine, preliminary)
+## Pinned repeat at 500 ms (5 trials per engine, preliminary)
 
 | Engine | Trial | BPS | CPU ms/block | Avg tips | Max tips | Avg lag | Storm |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -76,8 +80,12 @@ Ratio of median CPU ms/block, unpinned DK / unpinned GD: `92.13 / 4.17 = 22.1x` 
 | GD | 1 | 7.50 | 6.88 | 1.66 | 3 | 262 | no |
 | GD | 2 | 7.56 | 7.50 | 1.76 | 8 | 236.2 | no |
 | GD | 3 | 7.50 | 6.52 | 1.65 | 4 | 294.9 | no |
+| DK | 4 | 3.62 | 216.17 | 30.40 | 103 | 149.4 | yes |
+| DK | 5 | 3.36 | 248.84 | 33.14 | 105 | 149.4 | yes |
+| GD | 4 | 7.19 | 6.96 | 1.70 | 6 | 262.8 | no |
+| GD | 5 | 7.44 | 6.94 | 1.68 | 4 | 294.4 | no |
 
-- All 3 pinned DK trials at 500 ms met the storm definition (average tips above 10). None of the 3 pinned GD trials did (max tips 3–8).
+- All 5 pinned DK trials at 500 ms met the storm definition (average tips 19.45–37.77). None of the 5 pinned GD trials did (max tips 3–8).
 - The pinned GD trials at 500 ms still had high average block-count lag (236–295), with tips near 2. Block-count lag alone is therefore not the same thing as a tip storm.
 - Proxy median delivery delay was 516.6–520.0 ms, close to the 500 ms setting.
 - Run 20's single 500 ms trial reported DK 4.17x GD. These pinned repeats are a different regime: DK average tips 19–38. They do not confirm Run 20's 4.17x as a stable ratio.
@@ -95,8 +103,16 @@ Ratio of median CPU ms/block, unpinned DK / unpinned GD: `92.13 / 4.17 = 22.1x` 
 - In the 300 ms storm, node 1 had logged repeated orphan lines with missing roots and parents 1.00 before it unorphaned 129 blocks, shortly before tips rose.
 - After onset, the storms differ: the 300 ms storm kept block-count lag low (about 20–40) while tips grew past 100, while 500 ms DK trial 1 kept lag high (about 300–650) during the storm.
 
+## Self-challenge of the Run 24 method
+
+- **Is "laggy" defined independently of the outcome?** Only partly. "Laggy" means average block-count spread between nodes above 100. That threshold was chosen after looking at the trials, not before. It is also not the storm definition, which is average tips above 10. The two come apart: pinned GD at 500 ms had average lag 236–295 with tips near 2, and the pinned DK storm at 300 ms had average lag 37.7 with average tips 65.75. The raw average lag is in the CSV, so a reader can use another threshold.
+- **Could pinning change DK and GD unequally?** Yes, possibly. Each node shares two cores with its own miner, and each `kaspad` had about 21 threads. If DK needs more parallel CPU than GD, the two-core cap could slow DK more than GD. At 150 ms the pinned DK trials were quieter than the unpinned DK trials, so the cap did not by itself produce the 150 ms lag. At 300 and 500 ms there is no unpinned control, so the pinned storms there cannot be separated from the two-core cap.
+- **Is the pinned GD baseline comparable?** At 150 ms, pinned GD (median 2.68 ms/block, 5 trials) and unpinned GD (median 4.17 ms/block, 5 trials) were both quiet on tips, so the GD baseline is similar across arms at 150 ms. At 500 ms, pinned GD had high block-count lag but low tips, so its CPU per block (median 6.94 ms) is a lag-regime baseline, not a quiet one.
+- **Storm frequency.** At 150 ms, 0 of 10 Run 24 DK trials stormed. At pinned 300 ms, 2 of 5 DK trials stormed. At pinned 500 ms, 5 of 5 DK trials stormed. Five trials per cell is still small.
+
 ## Still open
 
-- Cause of the sustained Run 22 tip storm, which did not recur here.
-- Cause of the `invalid merkle root` IBD failures.
-- Two more pinned trials per engine at 300 ms and at 500 ms, if they finish before the process stop.
+- Cause of the sustained tip storm. It did not recur at 150 ms in Run 24, but it did recur in pinned DK trials at 300 ms (2 of 5) and 500 ms (5 of 5).
+
+- Whether the pinned storms at 300 and 500 ms are caused by the delay itself, by the two-core cap per node plus miner, or by both. No unpinned control was run at 300 or 500 ms in Run 24.
+- Cause of the `invalid merkle root` IBD failures in unpinned trials.
