@@ -22,6 +22,8 @@ These lines are the sink-search comparison in `sink_search_algorithm_v2`. They a
 
 142 lines log `ne: false`. Zero lines log `ne: true`. Zero lines log the parent-change retry. Zero lines log an invalid UTXO candidate. Zero lines log a finality violation. On each run the `ne: false` count equals the selected-candidate count and the split-point count. 33 of the ordered-parent lines are the empty list. The other 109 open a list.
 
+An independent read, recorded here at 2026-12-31 05:05:40 +01:00, returned nine counts: 33, 0, 0, 0, 0, 142, 142, 33, and 109. Those are the one-line `parents_no_sp` plus `ne: false` lines, the `ne: true` lines, the parent-change lines, the invalid-UTXO lines, the finality lines, the selected-candidate lines, the split-point lines, the empty ordered-parent lines, and the opened lists. The one-line flag count is 33 because an empty set is printed on one line. The other 109 flags sit on the closing line of a multiline record. 33 + 109 = 142. A direct split of the `ne: false` lines agrees: 33 contain `parents_no_sp` and 109 do not.
+
 ## What this does not say
 
 It does not say the retry branch is absent from the pin. The branch is in the code, and these logs did not take it. It does not say a later run will log the same flag. It does not name a parent. A side of length 32 is still unmeasured. Free physical memory at 05:00:18 was 1231 MB, so that mine stays waiting. Desk run 44, a second dial at walk tip 255 with no IBD line and a fresh store of 37 coloring rows, was not repeated here.
