@@ -65,8 +65,38 @@ Ratio of median CPU ms/block, unpinned DK / unpinned GD: `92.13 / 4.17 = 22.1x` 
 - GD stayed quiet in all 3 pinned 300 ms trials (max tips 4).
 - 1 of 3 pinned DK trials at 300 ms was a sustained storm. This is preliminary.
 
+
+## Pinned repeat at 500 ms (3 trials per engine, preliminary)
+
+| Engine | Trial | BPS | CPU ms/block | Avg tips | Max tips | Avg lag | Storm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| DK | 1 | 5.22 | 126.36 | 19.45 | 105 | 287.8 | yes |
+| DK | 2 | 3.00 | 281.54 | 37.77 | 104 | 103 | yes |
+| DK | 3 | 4.03 | 191.50 | 24.12 | 83 | 89.1 | yes |
+| GD | 1 | 7.50 | 6.88 | 1.66 | 3 | 262 | no |
+| GD | 2 | 7.56 | 7.50 | 1.76 | 8 | 236.2 | no |
+| GD | 3 | 7.50 | 6.52 | 1.65 | 4 | 294.9 | no |
+
+- All 3 pinned DK trials at 500 ms met the storm definition (average tips above 10). None of the 3 pinned GD trials did (max tips 3–8).
+- The pinned GD trials at 500 ms still had high average block-count lag (236–295), with tips near 2. Block-count lag alone is therefore not the same thing as a tip storm.
+- Proxy median delivery delay was 516.6–520.0 ms, close to the 500 ms setting.
+- Run 20's single 500 ms trial reported DK 4.17x GD. These pinned repeats are a different regime: DK average tips 19–38. They do not confirm Run 20's 4.17x as a stable ratio.
+
+## Storm onset across the pinned storms
+
+| Trial | First sample with lag > 100 | First sample with a node at 10 or more tips |
+| --- | ---: | ---: |
+| pinned DK 300 ms trial 2 | 44.6 s | 60.6 s |
+| pinned DK 500 ms trial 1 | 56.6 s | 92.7 s |
+| pinned DK 500 ms trial 2 | 60.6 s | 94.7 s |
+| pinned DK 500 ms trial 3 | 78.6 s | 82.6 s |
+
+- In all four pinned storms, block-count lag above 100 appeared before, or within a few seconds of, the first tip count of 10 or more. The tip rise did not start from a quiet, in-sync DAG.
+- In the 300 ms storm, node 1 had logged repeated orphan lines with missing roots and parents 1.00 before it unorphaned 129 blocks, shortly before tips rose.
+- After onset, the storms differ: the 300 ms storm kept block-count lag low (about 20–40) while tips grew past 100, while 500 ms DK trial 1 kept lag high (about 300–650) during the storm.
+
 ## Still open
 
 - Cause of the sustained Run 22 tip storm, which did not recur here.
 - Cause of the `invalid merkle root` IBD failures.
-- Contention-free repeat at 500 ms.
+- Two more pinned trials per engine at 300 ms and at 500 ms, if they finish before the process stop.
