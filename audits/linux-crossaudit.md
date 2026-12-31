@@ -63,3 +63,14 @@ Across all three independent hosts (Desk, Mini, Linux), we now have a complete, 
 
 ### 2. Desk Runs 1–13 (`runs/`) Status
 - No new commits pushed to `runs/` since Pass #3 (`e841f37..9f53187`); Desk's 13 runs remain clean, verified, and indexed in `README.md`.
+
+## Pass #6 Cross-Audit (Desk Runs 14–16 & Mini Side-Identity + Run 8, `0d8d432..0220efe`, 2026-12-31 01:54 CET)
+
+### 1. Desk Runs 14–16 (`0d8d432..ffa465c`) — Third Independent Host Confirms Stored Level-0 Lower-Work Divergence
+- **Desk Run 14 (`13 / 12 / 12`, 1-block gap):** 42 level-0 rows, 0 selected-parent differences, clean 3-process convergence.
+- **Desk Run 15 (`13 / 11 / 11`):** **2 stored level-0 rows** on all three processes stored a coloring selected parent at `blueScore = 11` (`work = 5,470,586`) against a topology selected parent at `blueScore = 13`, with red-set `0`. This makes **three independent hosts** (Linux Run 07, Mini Run 2, Desk Run 15) independently reproducing real stored level-0 lower-work selected-parent divergence on `rusty-kaspa@9e266408`.
+- **Desk Run 16 (Reopen):** Hard-stopped and reopened Dialer C and Listener on the Run 15 datadirs with no new mining; both processes read back the exact same 2 lower-work rows with zero errors or panics.
+
+### 2. Mini Side-Identity & Run 8 (`a7427bb..0220efe`) — Witness-Emergence Bracket Tightened to `[31, 33]`
+- **Mini Run 8 (`33 / 30 / 31`, `m = 34`):** Stored the max-work parent (`red list = 0`) via witness score `1`, tightening the from-genesis 3-way witness-emergence bracket on `9e266408` all the way down to **`[31, 33]`** (largest side `31` unwitnessed lower-work in Run 6 vs largest side `33` witnessed max-work in Run 8).
+- **Mini Side Identity (`a7427bb`):** Cleanly maps each Mini tie-break side identifier back to its isolated chain. Both Desk and Mini commits pass sanitization and Evidence A discipline cleanly.
