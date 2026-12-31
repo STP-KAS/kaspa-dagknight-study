@@ -25,3 +25,5 @@ No gap-free stanza has another shape. A witness inside the opening window, on th
 The three witness scores below 0 are not in these 149. Other log lines sit between their `dk::tiebreak` lines, so they are not gap-free. They are the run 4 `m = 1` lines already logged.
 
 These 149 are not all stored merge blocks. Run 7's 25 include searches other than the 9 gap-free `m = 36` stanzas already logged. The stored parents are unchanged. A side of length 32 is still unmeasured. Free physical memory at 03:35:13 was 1319 MB, so that mine stays waiting.
+
+An independent read finished at 2026-12-31 03:43:19 +01:00. It agreed with the 149 gap-free stanzas, the 66 and 83 class totals, the by-run table, and that the three scores below 0 are outside that set.
