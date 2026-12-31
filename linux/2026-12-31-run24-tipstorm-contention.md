@@ -46,8 +46,27 @@ Ratio of median CPU ms/block, unpinned DK / unpinned GD: `92.13 / 4.17 = 22.1x` 
 - Shared-core contention on this host is therefore a strong contributor to the DK lag and the DK CPU inflation seen at 150 ms when processes share cores. GD was less affected but not immune: 2 of 5 unpinned GD trials were laggy.
 - Because the sustained tip storm did not recur, this does not prove that contention caused the Run 22 storms.
 
+
+## Pinned repeat at 300 ms (3 trials per engine, preliminary)
+
+| Engine | Trial | BPS | CPU ms/block | Avg tips | Max tips | Avg lag | Storm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| DK | 1 | 7.88 | 15.52 | 2.04 | 12 | 41.8 | no |
+| DK | 2 | 2.38 | 435.06 | 65.75 | 120 | 37.7 | yes |
+| DK | 3 | 7.23 | 40.56 | 5.78 | 62 | 87.2 | no |
+| GD | 1 | 7.69 | 2.79 | 1.79 | 4 | 20.2 | no |
+| GD | 2 | 7.69 | 3.27 | 1.84 | 4 | 36.6 | no |
+| GD | 3 | 7.41 | 2.86 | 1.85 | 4 | 22.3 | no |
+
+- DK trial 2 at 300 ms is a sustained tip storm (average tips 65.75, CPU 435 ms/block, 2.38 blocks/s) and it happened with dedicated cores. Shared-core contention is therefore not necessary for a DK tip storm.
+- Affinity for that trial was read back as nodes and miners on cores 0-1, 2-3 and 4-5, and the proxy on core 6.
+- Onset in that trial: before the tip rise, node 1 logged repeated orphan lines with missing roots and parents 1.00 for about 20 s. At 12:38:43 it unorphaned 129 blocks. The 2 s series shows block-count lag rising to about 125–180 between about 44 s and 66 s, and node 1 tips rising from 7 at about 50 s to 11–12 by about 60 s. Tips then climbed on all three nodes, past 100 per node, while block-count lag fell back to about 20–40. No IBD line and no merkle-root reject was logged in that trial.
+- DK trial 3 had a tip episode (max tips 62, average tips 5.78) that did not last the whole window.
+- GD stayed quiet in all 3 pinned 300 ms trials (max tips 4).
+- 1 of 3 pinned DK trials at 300 ms was a sustained storm. This is preliminary.
+
 ## Still open
 
 - Cause of the sustained Run 22 tip storm, which did not recur here.
 - Cause of the `invalid merkle root` IBD failures.
-- Contention-free repeats at 300 ms and 500 ms.
+- Contention-free repeat at 500 ms.
