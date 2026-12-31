@@ -1,48 +1,53 @@
-# Linux Run 24 — Tip-storm investigation, intermediate: CPU pinning at 150 ms
+# Linux Run 24 — Tip-storm investigation: CPU pinning versus shared cores at 150 ms
 
-> Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab devnet on the Linux host, `rusty-kaspa@9e266408`. Not mainnet, not public TN14. Evidence A. **Intermediate and preliminary**: this page covers the trials finished by 11:59 CET. The target is 5 trials per engine and arm.
+> Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab devnet on the Linux host, `rusty-kaspa@9e266408`. Not mainnet, not public TN14. Evidence A. Preliminary: 5 trials per engine and arm.
 
 ## Method
 
 - Same 3-node mesh, 150 ms one-way FIFO delay with ±15% jitter, and three 1-thread miners as Run 22. 300 s active window.
-- **Pinned arm:** each node and its own miner are pinned with `taskset` to two dedicated cores (cores 0-1, 2-3, 4-5). The delay proxy is pinned to core 6. Affinity was read back from `/proc` and matched.
-- **Unpinned arm:** the same script with no pinning, so all processes share the 8 cores.
+- **Pinned arm:** each node and its own miner are pinned with `taskset` to two dedicated cores (0-1, 2-3, 4-5). The delay proxy is pinned to core 6. Affinity was read back from `/proc` and matched.
+- **Unpinned arm:** the same script with no pinning, so all processes share the 8 cores. This matches the Run 22 host arrangement.
 - Node and miner logs are kept, and tips, block counts and per-process CPU are sampled every 2 s.
 - Storm definition carried over from Run 22: average tips above 10 over the window.
 - Raw CSV: [`2026-12-31-run24-tipstorm-contention.csv`](2026-12-31-run24-tipstorm-contention.csv).
 
-## Trials so far
+## Results (5 trials per engine and arm, 20 trials, 0 panics, 0 errors)
 
-| Arm | Engine | Trial | BPS | CPU ms/block | Avg tips | Max tips | Avg lag | IBD lines |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| pinned | DK | 1 | 8.05 | 10.76 | 2.02 | 20 | 27 | 11 |
-| pinned | DK | 2 | 7.69 | 4.25 | 1.84 | 7 | 8.7 | 0 |
-| pinned | DK | 3 | 7.92 | 6.71 | 1.88 | 10 | 7.7 | 0 |
-| pinned | DK | 4 | 7.53 | 5.65 | 1.81 | 11 | 4.3 | 0 |
-| pinned | GD | 1 | 7.72 | 2.40 | 1.87 | 4 | 7.3 | 0 |
-| pinned | GD | 2 | 7.37 | 2.64 | 1.80 | 4 | 5.1 | 0 |
-| pinned | GD | 3 | 7.35 | 2.86 | 1.74 | 4 | 6.9 | 3 |
-| pinned | GD | 4 | 7.73 | 2.68 | 1.79 | 5 | 8.1 | 0 |
-| unpinned | DK | 1 | 7.14 | 92.16 | 3.99 | 41 | 101 | 14 |
-| unpinned | DK | 2 | 5.52 | 43.63 | 1.45 | 15 | 242 | 30 |
-| unpinned | DK | 3 | 5.95 | 19.19 | 1.38 | 12 | 408.8 | 52 |
-| unpinned | DK | 4 | 5.40 | 92.13 | 1.98 | 22 | 348 | 14 |
-| unpinned | GD | 1 | 7.64 | 3.87 | 1.72 | 4 | 14.1 | 19 |
-| unpinned | GD | 2 | 7.83 | 4.14 | 1.73 | 3 | 16.2 | 15 |
-| unpinned | GD | 3 | 7.91 | 4.17 | 1.80 | 4 | 2.6 | 0 |
+| Arm | Engine | Trials | Median CPU ms/block | CPU ms/block per trial | Median avg tips | Avg tips per trial | Median avg lag | Trials with avg lag > 100 | Storms (avg tips > 10) |
+| --- | --- | ---: | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| pinned | DK | 5 | 6.71 | 10.76, 4.25, 6.71, 5.65, 6.81 | 1.88 | 2.02, 1.84, 1.88, 1.81, 1.88 | 8.1 | 0 | 0 |
+| pinned | GD | 5 | 2.68 | 2.40, 2.64, 2.86, 2.68, 3.00 | 1.79 | 1.87, 1.80, 1.74, 1.79, 1.73 | 7.3 | 0 | 0 |
+| unpinned | DK | 5 | 92.13 | 92.16, 43.63, 19.19, 92.13, 180.91 | 1.98 | 3.99, 1.45, 1.38, 1.98, 8.19 | 348 | 5 | 0 |
+| unpinned | GD | 5 | 4.17 | 3.87, 4.14, 4.17, 50.65, 59.75 | 1.72 | 1.72, 1.73, 1.80, 1.49, 1.69 | 16.2 | 2 | 0 |
 
-0 panics and 0 errors in all 15 trials. No trial so far met the Run 22 storm definition (average tips above 10).
+Ratio of median CPU ms/block, pinned DK / pinned GD: `6.71 / 2.68 = 2.50x` (5 + 5 trials).
+Ratio of median CPU ms/block, unpinned DK / unpinned GD: `92.13 / 4.17 = 22.1x` (5 + 5 trials). This ratio is dominated by the lag regime, not by a steady consensus cost.
+
+## Storm onset
+
+- No Run 24 trial reached average tips above 10, so the sustained Run 22 tip storm did not recur in these 20 trials. Storm frequency at 150 ms therefore cannot be estimated from Run 24 alone. Combining Run 22 (1 of 3 DK trials at 150 ms) with Run 24 (0 of 10 DK trials at 150 ms, pinned and unpinned) gives 1 of 13 DK trials, which is too few to estimate a rate.
+- The closest episode was unpinned DK trial 5 (average tips 8.19, max tips 58, CPU 180.91 ms/block). Its 2 s series shows the order of events:
+  1. From about 30 s, one node fell behind. Block-count lag grew steadily from about 87 to about 360 by 139 s, while tips stayed at 1–2.
+  2. At about 142 s, the lagging node's CPU jumped to several seconds per 2 s sample (catch-up), and its tips began to rise (7, then 10, 18, 22).
+  3. Tips then spread to a second node and peaked at 58 on one node between about 175 s and 280 s, while lag stayed above 400.
+- Unpinned DK trial 1 shows the same order: lag rose first (from about 34 s), and the tip rise followed during catch-up CPU bursts of up to about 10.8 s per 2 s sample.
+- So in these episodes the tip rise follows a period of block-count lag and coincides with catch-up processing. It does not start from a quiet, in-sync DAG.
+- Run 22's sustained storm trials had low average lag (for example DK 150 ms trial 3: average lag 22.2, average tips 82.1). The Run 24 episodes are lag episodes with a tip rise, and they are not shown to be the same regime as the Run 22 storms. Run 22 logs were deleted, so their onset cannot be checked directly.
+
+## Log observation: invalid merkle root during IBD
+
+- Several unpinned trials logged `invalid merkle root` rejects and IBD disconnects: unpinned DK trials 2–5 had 14, 24, 23 and 26 such lines; unpinned GD trials 1, 2, 4 and 5 had 3, 6, 12 and 21. Pinned trials had 0, except pinned DK trial 1 with 3.
+- These lines appear during IBD on trials that also had high block-count lag. Whether they are a consequence of the lag, a proxy interaction, or something else is not established. They are recorded here as an observation, not a diagnosis.
 
 ## Preliminary reading
 
-- Pinned DK trials stayed quiet: average tips 1.81–2.02, average lag 4.3–27, CPU 4.25–10.76 ms/block (4 trials).
-- Unpinned DK trials had much higher block-count lag (average lag 101–409) and higher CPU per block (19.19–92.16 ms/block) (4 trials). One of them, trial 1, had a tip episode: max tips 41, and 26% of 2 s samples had a node with at least 10 tips.
-- GD stayed quiet in both arms (max tips 3–5).
-- So far, removing cross-process CPU contention removes the DK lag and the DK tip episode seen when processes share cores. This does not yet show that the sustained Run 22 storms were caused by contention, because no sustained storm has occurred in either arm of Run 24.
+- Giving each node dedicated cores removed the DK lag regime at 150 ms: 0 of 5 pinned DK trials had average lag above 100, versus 5 of 5 unpinned DK trials.
+- Pinned DK CPU per block (median 6.71 ms) is far below unpinned DK (median 92.13 ms) and in the same range as the quiet Run 22 DK trials.
+- Shared-core contention on this host is therefore a strong contributor to the DK lag and the DK CPU inflation seen at 150 ms when processes share cores. GD was less affected but not immune: 2 of 5 unpinned GD trials were laggy.
+- Because the sustained tip storm did not recur, this does not prove that contention caused the Run 22 storms.
 
 ## Still open
 
-- Finish 5 trials per engine and arm.
-- Storm onset: in unpinned DK trial 1, repeated orphan lines with missing roots and IBD preceded the tip rise, and node CPU reached about 10 s per 2 s sample during catch-up. This is one episode and is preliminary.
-- Storm frequency at 150 ms.
+- Cause of the sustained Run 22 tip storm, which did not recur here.
+- Cause of the `invalid merkle root` IBD failures.
 - Contention-free repeats at 300 ms and 500 ms.
