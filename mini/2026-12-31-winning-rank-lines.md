@@ -48,6 +48,37 @@ The returned-rank page's 378 searches, which are a pairing of probe lines and no
 
 An independent read, written up at 2026-12-31 05:42:16 +01:00, agreed with 378 winning-rank lines, that histogram, 0 lines that contain `winning rank` without `Dagknight conflict `, the per-file match, the by-run totals 39, 55, 36, 39, 54, 71, 45, and 39, 180 `m =` lines, that histogram, 0 other `m =` lines, the by-run totals 15, 22, 18, 21, 30, 38, 21, and 15, and the 24 per-file pairs.
 
+## Per-file `m =` counts
+
+Counted at 2026-12-31 05:52:02 +01:00. On each of the 24 files, at every integer, the `m =` count is at most the returned-rank count from the oldest-open pairing. The differences sum to 198, which is 378 minus 180. They sit only at five integers: 180 at 0, 6 at 1, 3 at 4, 6 at 9, and 3 at 25.
+
+| Run | Process | Returned-rank count minus the `m =` count |
+| ---: | ---: | --- |
+| 2 | 1 | 0, nine |
+| 2 | 2 | 0, nine |
+| 2 | 3 | 0, three; 9, three |
+| 3 | 1 | 0, six |
+| 3 | 2 | 0, twelve |
+| 3 | 3 | 0, fifteen |
+| 4 | 1 | 0, three |
+| 4 | 2 | 0, nine |
+| 4 | 3 | 0, six |
+| 5 | 1 | 0, six |
+| 5 | 2 | 0, nine |
+| 5 | 3 | 0, three |
+| 6 | 1 | 0, six |
+| 6 | 2 | 0, nine |
+| 6 | 3 | 0, nine |
+| 7 | 1 | 0, nine; 1, three |
+| 7 | 2 | 0, twelve; 25, three |
+| 7 | 3 | 0, three; 9, three |
+| 8 | 1 | 0, three; 1, three |
+| 8 | 2 | 0, nine |
+| 8 | 3 | 0, six; 4, three |
+| 9 | 1 | 0, six |
+| 9 | 2 | 0, nine |
+| 9 | 3 | 0, nine |
+
 ## What this does not say
 
-It does not match a winning-rank line to a search, or an `m =` line to a search. Equal counts are not that match. It does not say the 12 winning ranks of 40 are the 12 searches that returned 39. The winning-rank page's 343 is a count of stretches that had an attached line, not this line count. It does not say a logged winning rank of 27 is two above a returned rank. A side of length 32 is still unmeasured. Free physical memory at 05:34 was 1075 MB, so that mine stays waiting.
+It does not match a winning-rank line to a search, or an `m =` line to a search. Equal counts are not that match. The 198 is a difference of counts, not 198 identified searches. It does not say the 12 winning ranks of 40 are the 12 searches that returned 39. The winning-rank page's 343 is a count of stretches that had an attached line, not this line count. It does not say a logged winning rank of 27 is two above a returned rank. A side of length 32 is still unmeasured. Free physical memory at 05:34 was 1075 MB, so that mine stays waiting.
