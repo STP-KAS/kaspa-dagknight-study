@@ -35,3 +35,7 @@
 ## MC-09 (2026-12-31 02:44 CET): Detached long runs, and telemetry that matches the log format
 - **What we caught:** Two earlier soak attempts died when the controlling session was interrupted, and the metrics script's tx/s columns stayed `0.0` because it searched for an `Accepted ... transactions` pattern that this build does not print. The node instead prints `Tx throughput stats: ... u-tps`.
 - **How we changed method:** Long soaks are started with `setsid nohup`, and their telemetry is written under `/workspace/dk-study/`. Throughput for Run 15 is taken from the node's own `Tx throughput stats` lines, and the zero columns in `metrics.csv` are not used as a rate.
+
+## MC-10 (2026-12-31 03:21 CET): Reorg timing must exclude node restart
+- **What we caught:** Run 16 rejoined a partitioned node by restarting it. The time until both sinks matched stayed near 10.65 s at every side length, so the clock mostly measured startup.
+- **How we changed method:** A rejoin clock is only reported as reorg time if the node stays up and the peer connection is the thing that changes. Run 16 reports convergence and orphan counts, and says the timing is not reorg latency.
