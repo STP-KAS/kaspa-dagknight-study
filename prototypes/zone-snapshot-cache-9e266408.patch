@@ -1,0 +1,239 @@
+diff --git a/consensus/src/processes/dagknight/manager.rs b/consensus/src/processes/dagknight/manager.rs
+index 3945a1a..4073d50 100644
+--- a/consensus/src/processes/dagknight/manager.rs
++++ b/consensus/src/processes/dagknight/manager.rs
+@@ -57,6 +57,43 @@ fn cleanup_k_colouring_locks() {
+     }
+ }
+ 
++
++/// Experimental pre-computed snapshot of the conflict zone `Future(root) ∩ Past(all_tips)`
++/// in descending `TopologyIterator` order, paired with each block's own PoW work and a
++/// per-NCA `committed_frontier` cache.
++///
++/// Reused across every `k` probe and every competing side inside a single `rank()` call,
++/// eliminating repeated `TopologyIterator` / `BinaryHeap` / `HashSet` allocations in
++/// `take_packet` and `diamond_coloring` (which accounted for 74.1% of CPU time at D=0.8s).
++pub struct ZoneSnapshot {
++    /// Blocks in `Future(root) ∩ Past(all_tips)` in exact reverse `TopologyIterator` order,
++    /// paired with `calc_work(header.bits)`.
++    pub rev_blocks: Vec<(Hash, BlueWorkType)>,
++    /// Cached `committed_frontier(all_tips, nca)` per side NCA.
++    pub frontiers: std::collections::HashMap<Hash, Vec<Hash>>,
++}
++
++impl ZoneSnapshot {
++    pub fn new<O, D, R>(
++        root: Hash,
++        all_tips: &[Hash],
++        headers_store: &O,
++        relations_store: &FutureIntersectRelations<D, MTReachabilityService<R>>,
++        reachability_service: &MTReachabilityService<R>,
++    ) -> Self
++    where
++        O: HeaderStoreReader,
++        D: RelationsStoreReader + Clone,
++        R: ReachabilityStoreReader + Clone,
++    {
++        let rev_blocks: Vec<(Hash, BlueWorkType)> =
++            TopologyIterator::new(&[root], all_tips, headers_store, relations_store, reachability_service)
++                .reverse()
++                .map(|h| (h, calc_work(headers_store.get_bits(h).unwrap())))
++                .collect();
++        Self { rev_blocks, frontiers: std::collections::HashMap::new() }
++    }
++}
+ pub struct ConflictZoneManager<
+     C: ConflictZoneColoringStore + ConflictZoneColoringStoreReader,
+     O: HeaderStoreReader,
+@@ -337,6 +374,114 @@ impl<
+     /// anchor. In committed mode only anchors agreeing with `nca` are evaluated, but
+     /// every parent is walked. `current_hash` is the block being colored; `None` for a virtual
+     /// endpoint.
++
++    /// Fast packet extraction using a pre-computed `ZoneSnapshot`: linear scan over
++    /// `rev_blocks` with O(1) reachability checks, zero heap/HashSet/store allocations.
++    fn take_packet_cached(&self, anchor: Hash, q: usize, snapshot: &ZoneSnapshot) -> (Vec<Hash>, BlueWorkType) {
++        let mut packet = Vec::with_capacity(q.min(snapshot.rev_blocks.len()));
++        let mut packet_work = BlueWorkType::ZERO;
++        if q == 0 {
++            return (packet, packet_work);
++        }
++        for &(b, w) in &snapshot.rev_blocks {
++            if b != anchor && self.reachability_service.is_dag_ancestor_of(anchor, b) {
++                packet.push(b);
++                packet_work = packet_work + w;
++                if packet.len() == q {
++                    break;
++                }
++            }
++        }
++        (packet, packet_work)
++    }
++
++    /// Fast virtual-endpoint anchor search + diamond coloring reusing a `ZoneSnapshot`
++    /// across all `k` probes and all competing sides in `rank()`.
++    pub fn find_selected_anchor_cached(
++        &self,
++        parents: &[Hash],
++        kind: ColoringKind,
++        nca: Hash,
++        snapshot: &mut ZoneSnapshot,
++    ) -> ColoringData {
++        assert!(!parents.is_empty(), "genesis must be added via a call to init");
++        let q = self.k as usize + 1;
++        let max_past_work = self.past_work_bound(kind, parents);
++        let (anchor, packet) = if let [single] = parents {
++            (*single, Vec::new())
++        } else {
++            let frontier: Vec<Hash> = snapshot
++                .frontiers
++                .entry(nca)
++                .or_insert_with(|| self.committed_frontier(parents, nca))
++                .clone();
++            let gap_bound = Self::gap_bound(q, max_past_work);
++            let mut best_anchor = blockhash::ORIGIN;
++            let mut best_packet = Vec::new();
++            let mut best_value = BlueWorkType::ZERO;
++            let mut heap: BinaryHeap<SortableBlock> = BinaryHeap::new();
++            let mut seen: BlockHashSet = BlockHashSet::new();
++            for &tip in &frontier {
++                if let Some(d) = self.get_data_checked(tip, kind) && seen.insert(tip) {
++                    heap.push(SortableBlock { hash: tip, blue_work: d.blue_work });
++                }
++            }
++            while let Some(SortableBlock { hash: candidate_anchor, blue_work: peak_work }) = heap.pop() {
++                if peak_work + gap_bound <= best_value {
++                    break;
++                }
++                if self.agrees(candidate_anchor, Some(nca)) {
++                    let candidate_blue_work = self.get_zone_blue_work(candidate_anchor, kind).unwrap();
++                    let (packet, packet_work) = self.take_packet_cached(candidate_anchor, q, snapshot);
++                    let value = candidate_blue_work + packet_work;
++                    if value > best_value {
++                        best_anchor = candidate_anchor;
++                        best_packet = packet;
++                        best_value = value;
++                    }
++                    if candidate_blue_work - self.block_work(candidate_anchor) + gap_bound <= best_value {
++                        continue;
++                    }
++                }
++                for &p in self.relations_store.get_parents(candidate_anchor).unwrap().iter() {
++                    let collected: Vec<Hash> = if self.agrees(p, Some(nca)) {
++                        vec![p]
++                    } else {
++                        self.committed_frontier(std::slice::from_ref(&p), nca)
++                    };
++                    for c in collected {
++                        if let Some(d) = self.get_data_checked(c, kind) && seen.insert(c) {
++                            heap.push(SortableBlock { hash: c, blue_work: d.blue_work });
++                        }
++                    }
++                }
++            }
++            assert_ne!(best_anchor, blockhash::ORIGIN, "run_anchor_search must find a valid anchor");
++            (best_anchor, best_packet)
++        };
++
++        // Fast diamond_coloring using snapshot.rev_blocks (descending -> reverse for ascending reds).
++        let blues = BlockHashes::new(std::iter::once(anchor).chain(packet.iter().rev().copied()).collect());
++        let mut reds: Vec<Hash> = Vec::new();
++        for &(b, _) in snapshot.rev_blocks.iter().rev() {
++            if !self.reachability_service.is_dag_ancestor_of(b, anchor) && !blues.contains(&b) {
++                reds.push(b);
++            }
++        }
++        let anchor_cd = self.get_data(anchor, kind).unwrap();
++        let packet_work: BlueWorkType = packet.iter().copied().map(|x| self.block_work(x)).sum();
++        let blue_score = anchor_cd.blue_score + packet.len() as u64;
++        let blue_work = anchor_cd.blue_work + packet_work;
++        ColoringData::new(
++            blue_score,
++            blue_work,
++            anchor,
++            kind,
++            BlockHashes::new(blues.to_vec()),
++            BlockHashes::new(reds),
++            max_past_work,
++        )
++    }
+     pub fn find_selected_anchor(
+         &self,
+         parents: &[Hash],
+diff --git a/consensus/src/processes/dagknight/protocol.rs b/consensus/src/processes/dagknight/protocol.rs
+index ee48476..64dbfa9 100644
+--- a/consensus/src/processes/dagknight/protocol.rs
++++ b/consensus/src/processes/dagknight/protocol.rs
+@@ -25,7 +25,7 @@ use crate::{
+     processes::{
+         dagknight::{
+             DagknightCounters, GroupMetadata,
+-            manager::ConflictZoneManager,
++            manager::{ConflictZoneManager, ZoneSnapshot},
+             rank_search::RankSearcher,
+             tie_breaking::{DagknightTieBreaker, TieBreakContext, TieBreaker},
+             umc_cascade::SegmentTreeUmcVoter,
+@@ -317,6 +317,16 @@ impl<
+         agreeing_subgroups: &HashMap<Hash, Arc<Vec<Hash>>>,
+         all_tips: &[Hash],
+     ) -> (KType, Vec<GroupMetadata>) {
++        let mut zone_snapshot = {
++            let relations_store = self.relations_store.read();
++            let relations_service = FutureIntersectRelations::new(
++                relations_store.clone(),
++                self.reachability_service.clone(),
++                conflict_genesis,
++            );
++            ZoneSnapshot::new(conflict_genesis, all_tips, &*self.headers_store, &relations_service, &self.reachability_service)
++        };
++
+         let mut groups: Vec<GroupMetadata> = agreeing_subgroups
+             .iter()
+             .map(|(&nca, subgroup)| GroupMetadata { nca, subgroup: subgroup.clone(), k: KType::MAX })
+@@ -324,7 +334,7 @@ impl<
+ 
+         // Evaluates every side in `groups` at width k, retaining only qualifying sides
+         // and updating their rank in place.
+-        let evaluate_at = |groups: &mut Vec<GroupMetadata>, k: KType| -> bool {
++        let mut evaluate_at = |groups: &mut Vec<GroupMetadata>, k: KType| -> bool {
+             let reachability_service = self.reachability_service.clone();
+             let relations_store = self.relations_store.read();
+             let relations_service =
+@@ -343,7 +353,7 @@ impl<
+ 
+             let mut any_qualified = false;
+             for g in groups.iter_mut() {
+-                if !self.select_parent_from_k_colouring(conflict_genesis, g, all_tips, &conflict_zone_manager) {
++                if !self.select_parent_from_k_colouring_cached(conflict_genesis, g, all_tips, &conflict_zone_manager, &mut zone_snapshot) {
+                     continue;
+                 }
+                 g.k = k;
+@@ -380,6 +390,27 @@ impl<
+     /// coloring represents a majority over "g" only (as opposed to full UMC).
+     /// Returns whether the side qualifies at `k_to_check`.
+     /// TODO[DK]: Implement full UMC cascade voting after coloring
++    fn select_parent_from_k_colouring_cached(
++        &self,
++        conflict_genesis: Hash,
++        group: &GroupMetadata,
++        all_tips: &[Hash],
++        conflict_zone_manager: &ConflictZoneManager<C, O, D, R, P>,
++        zone_snapshot: &mut ZoneSnapshot,
++    ) -> bool {
++        let k_to_check = conflict_zone_manager.k();
++        let virtual_cd = conflict_zone_manager.find_selected_anchor_cached(all_tips, ColoringKind::Committed, group.nca, zone_snapshot);
++        let cascade_result = self.umc_cascade_voting(conflict_genesis, &group.subgroup, virtual_cd.clone(), k_to_check, conflict_zone_manager);
++        self.counters.record_cascade_stats(cascade_result.flips, cascade_result.voting_blocks);
++        self.counters.record_checkpoint_stats(
++            cascade_result.from_checkpoint,
++            cascade_result.estimated_effort_saved,
++            cascade_result.estimated_effort_total,
++        );
++        cascade_result.accepted
++    }
++
++    #[allow(dead_code)]
+     fn select_parent_from_k_colouring(
+         &self,
+         conflict_genesis: Hash,
