@@ -124,6 +124,7 @@ flowchart LR
 | **Mini** | Run 4 | 2026-12-31 00:21 | Same shape, empty red list, witness score 1 | Sides 40, 35, 35. Merge block blue score 111, red list 0, blue list 71. Coloring selected parent is the max-work parent, blue score 40, blue work 19893040. Search `m = 39`, winning rank 40. | [mini/2026-12-31-run4-boundary.md](mini/2026-12-31-run4-boundary.md) |
 | **Mini** | Run 5 | 2026-12-31 00:34 | Same shape, listener target 20 stopped at 21 | Sides 21, 18, 18. Merge block blue score 58, red list 0. Coloring selected parent blue score 18, blue work 8951868, under a parent at 10443846. Winning rank 19. | [mini/2026-12-31-run5-lower-again.md](mini/2026-12-31-run5-lower-again.md) |
 | **Mini** | Run 6 | 2026-12-31 00:38 | Same shape, listener target 30 stopped at 31 | Sides 31, 26, 26. Merge block blue score 84, red list 0. Coloring selected parent blue score 26, blue work 12930476, under a parent at 15417106. Winning rank 29. | [mini/2026-12-31-run6-side-31.md](mini/2026-12-31-run6-side-31.md) |
+| **Mini** | Run 7 | 2026-12-31 00:45 | Same shape, three sibling tips, max-work parent | Sides 36, 32, 32. Selected chain grew by 1 while block count went 100 to 103. Each tip blue score 101, red list 0. Coloring selected parent blue score 36, blue work 17903736. Witness scores 37, 37, and 1. Winning rank 36. | [mini/2026-12-31-run7-side-36.md](mini/2026-12-31-run7-side-36.md) |
 
 ---
 

@@ -52,6 +52,8 @@ A later read of the listener database, after the three processes had been stoppe
 
 On each process, in that second: `m = 11`, `g(m) = 3`, `ell = 5`, `sides = 2`, reference F of 14 blocks, horizon 14, winning rank 11, then one selected-candidate line.
 
+All four `m = 11` copies on each process, three at 00:13:36 and one at 00:13:39, have side ranks 11 and 12 and witness scores 14 and 14. Score 14 equals that reference length. On this pin that is the initial value for a side that is never witnessed. Equal scores then pick the smaller side hash. This page does not compare those hashes. Dialer B's three `m = 10` copies, all at 00:13:36, have ranks 10 and 11 and both scores 14.
+
 The same second's k trace steps through 0, 1, 2, 4, 8, 16, then 12, 10, 11, 12. The logged voting deficit at k = 11 is 1491978, which is 497326 × 3. `floor(sqrt(11))` is 3. The logged `g(11) = 3` is that floor. It is not the smallest dyadic width whose square is at least 11, which is 4. `ell = 5` is `max(3, floor(11/2))`.
 
 Earlier in the heal second the three logs are not the same list. Full-log tie-break m-lines, including the 00:13:39 line:
