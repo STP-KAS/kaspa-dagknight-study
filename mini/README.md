@@ -42,3 +42,4 @@ This folder is the joiner host. A count here is not a desk count and not a Linux
 | [2026-12-31 trio r13](2026-12-31-trio-r13.md) | 06:09 mine | One host. Isolated block counts 31, 28, and 27. Healed sink equal at block counts 86, 59, and 86. Highest virtual-parent blue score 31. |
 | [2026-12-31 trio lower work](2026-12-31-trio-lower-work.md) | 06:14 mine | One host. Isolated block counts 33, 27, and 27. Sink comparison false after the wait. Next block selected blue score 27 against a parent at 33. |
 | [2026-12-31 trio score 20](2026-12-31-trio-score-20.md) | 06:18 mine | One host. Isolated block counts 31, 30, and 20. Equal sink at block count 81. Next block selected blue score 20 against a parent at 31. |
+| [2026-12-31 trio score 20 repeat](2026-12-31-trio-score-20-repeat.md) | 06:27:07 mine | One host. Isolated block counts 30, 30, and 20. Equal sink at block count 80. Next block selected blue score 20 against a parent at 30. |
