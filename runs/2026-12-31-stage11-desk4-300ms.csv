@@ -1,3 +1,6 @@
 arm,mode,delay_ms,trial,active_s,started,blocks,bps,blocks_found,found_bps,blocks_submitted,submitted_bps,route_full_rejects,cpu_pct_node,cpu_ms_per_blk,avg_tips,max_tips,storm,avg_lag,max_lag,sink_agree_pct,avg_parents,avg_mergeset,proxy_p50_ms,proxy_p95_ms,proxy_max_ms,ibd_lines,orphan_lines,converged,settle_ms,panics,errors
 desk4,DK,300,1,300,2026-12-31T20:07:08.111Z,2561,8.53,2561,8.53,2560,8.52,0,4.8,5.63,1.82,4,false,29.3,142,0,1.5,1.96,306.1,341,345,0,102,true,1642,0,0
 desk4,GD,300,1,302,2026-12-31T20:12:26.206Z,2472,8.18,2472,8.18,2472,8.18,0,2.4,2.99,1.92,4,false,5.8,16,0,1.84,2.68,305.3,341,345,0,28,true,1636,0,0
+desk4,DK,300,2,302,2026-12-31T20:17:46.279Z,2544,8.42,2544,8.42,2544,8.42,0,3.7,4.4,1.93,4,false,6.1,19,0,1.98,3.05,304.6,340.8,345,0,26,true,556,0,0
+desk4,GD,300,2,302,2026-12-31T20:23:05.195Z,2496,8.26,2496,8.26,2496,8.26,0,2.9,3.46,1.88,4,false,5.5,15,1,1.91,2.77,305.4,341,345,0,28,true,2080,0,0
+desk4,DK,300,3,300,2026-12-31T20:28:25.680Z,2500,8.32,2500,8.32,2500,8.32,0,3.8,4.55,1.93,4,false,5.3,14,0,1.95,3.21,305,341,345,0,30,true,2521,0,0
