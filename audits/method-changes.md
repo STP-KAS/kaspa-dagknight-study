@@ -66,3 +66,17 @@
 - **Regime:** four DK trials, and no GD trial, had average tips above 10 and CPU per block of `410–958 ms`, with average parents near 1. Run 20's 150 ms DK sample is in that direction.
 - **simpa matched delay:** at `D = 0.15 s`, 3 miners, 3 trials, simpa DK/GD median validation ratio was `3.07x`. Live storm trials have parents near 1, unlike simpa at `D = 0.50 s` (parents about 5.6–5.9, ratio `24.1x`).
 - **Wording:** Run 20 stays labelled single-trial and preliminary. The `18.2x` headline is not a stable live latency result. Why some DK trials enter a tip storm is still unresolved.
+
+### MC-16 — Stage 9 method self-critique before the tip-storm investigation (2026-12-31 10:40 CET)
+
+- **Why:** The open item after Run 22 is why some DK trials enter a tip storm (average tips above 10, parents near 1, CPU per block 410–958 ms) and GD trials do not. Before running more trials, the Run 22 method itself was challenged.
+- **What could make the Run 22 setup misleading:**
+  1. **Shared host.** Three `kaspad` nodes, three 1-thread miners, one Node.js delay proxy and the harness share 8 vCPUs with no pinning. DK validation is slower per block, so DK nodes are more exposed to scheduler delay. Contention could start or amplify a storm, or it could be unrelated.
+  2. **Logs were deleted.** Run 22 removed each trial's node logs after counting panics, errors, IBD and orphan lines. Storm onset cannot be reconstructed from Run 22, so onset needs new trials that keep logs and sample tips more often than every 10 s.
+  3. **Miner template source.** Each miner asks its own node for templates and runs with `--mine-when-not-synced`, and nodes run with `--enable-unsynced-mining`. A node that is slow to update its virtual state can hand its miner a stale or single-parent template, which would produce parents near 1. This is a candidate cause, not yet measured.
+  4. **Short windows and few trials.** Five minutes and 3 trials per point can catch a storm or miss it. Storm frequency is not estimated.
+  5. **Realized block rate differs by regime.** Storm trials ran at 1.7–3.0 blocks/s, quiet trials near 6–8. CPU per block mixes consensus cost with regime, and the nominal `2Dλ` is not the realized one.
+  6. **Userspace proxy.** The proxy is a single-threaded Node.js process. Its measured delivery delay matched the setting, but its own scheduling delay under host load was not separated from node processing delay.
+  7. **Interleaving.** DK and GD ran back to back, so paired ratios compare trials that landed in different regimes.
+- **Smallest separating test:** keep the Run 22 mesh, delay (150 ms), miners and window, and change one thing: pin each node with its own miner to two dedicated cores, the proxy to one core, and the harness to one core. Run the same instrumented script unpinned as the control. Keep node and miner logs and sample tips, block counts and per-process CPU every 2 s. If DK storms disappear when pinned and still occur unpinned, contention is implicated. If DK storms occur while pinned, contention is not necessary for them. Then read the kept logs and the 2 s series around the first rise in tips.
+- **Status:** preliminary by design; trial counts are small.
