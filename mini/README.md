@@ -34,3 +34,4 @@ This folder is the joiner host. A count here is not a desk count and not a Linux
 | [2026-12-31 desk relay reading](2026-12-31-desk-relay-reading.md) | 05:16 reading | No new mine. Desk runs 39–47. Walk tip 255 was dialed four times: one matched fresh store and three stores of 37 coloring rows. This host did not repeat them. |
 | [2026-12-31 midpoint](2026-12-31-midpoint.md) | 05:08 re-read | No new mine. 393 mid lines. Each logged k is the integer midpoint of the logged low and hi. Side 32 still unmeasured. Not a rate. |
 | [2026-12-31 dk::sp lists](2026-12-31-dksp-lists.md) | 05:09 re-read | No new mine. 2105 `dk::sp` lines. 1730 have an empty side list. 375 do not. Side 32 still unmeasured. Not a rate. |
+| [2026-12-31 probe k values](2026-12-31-probe-ks.md) | 05:18 re-read | No new mine. 393 mid lines, 378 upper-bound lines, 1350 finding lines. Upper-bound lines use only seven k values. Side 32 still unmeasured. Not a rate. |
