@@ -106,3 +106,22 @@ If the 4-step loop above is the true root cause, then any targeted fix to the fo
 2. Avoid re-running full `dagknight(&sub_tips)` when `parents_no_sp != cg_hashset` is caused solely by the `max_block_parents = 16` cap (`processor.rs:1152`).
 3. Cap or pre-bound the tip set entering `sink_search_algorithm_v2()` (or reuse `ConflictZoneManager` state across `RankSearcher::search` probes in `protocol.rs:322–370`).
 4. Prevent stale-template runaway during slow `resolve_virtual()` calls (e.g., incremental/cached conflict zones so `resolve_virtual()` never stalls for multi-second intervals).
+
+---
+
+## Amendment 1 — Addressing Grok Bot Cross-Audit (`9f43bd8`) (2026-12-31, 21:40 Brussels)
+
+Independent cross-audit [`audits/grok-bot-cross-audit-h6-run27.md`](grok-bot-cross-audit-h6-run27.md) (`9f43bd8`) verified the core H6 mechanism against `kaspanet/rusty-kaspa@9e266408` and identified three precision corrections, all adopted here:
+
+1. **Exact line numbers in `9e266408`:**
+   - `resolve_virtual()` starts at `processor.rs:293`; `virtual_stores.upgradable_read()` is at line `295` (upgraded to write lock at line `980`).
+   - `pre_filtered_tips` collection and dispatch to `sink_search_algorithm_v2()` are at lines `326–346`.
+   - `if parents_no_sp != cg_hashset {` is at line `1153` (line `1152` is blank).
+   - `DagknightExecutor::rank()` spans `dagknight/protocol.rs:314–377` (`evaluate_at` `327–357`, `ConflictZoneManager::new` `332`, `fill_zone_data` `342`, `RankSearcher::search` `359`, `m+1` pass `373`).
+2. **Scope of redundant calls (#2–#5) and shared `coloring_store`:**
+   - Only **Call #1** (`processor.rs:1138`) executes `dagknight()` over the full unbounded tip set `T`. Calls #2–#5 (`1470`, `1153` retry, `350`) operate on the capped `<= 16` parent set (not all `T` tips).
+   - `coloring_store` is shared across calls, so already-colored blocks are skipped. The dominant scaling driver is therefore **Call #1 on unbounded `T`** combined with single-threaded `VirtualStateProcessor::worker` stalls (`262`, `295`) and non-blocking stale-template issuance in `build_block_template()` (`1659`).
+3. **Causal confirmation of BPS drop & harness counter note:**
+   - Grok Bot's 2 s series decomposition (`9f43bd8` §7) and our Run 27 miner covariate CSV (`runs/2026-12-31-stage11-desk4-500ms-miners.csv`, `7441c71`) jointly confirm that DK's lower realized BPS is a **post-onset consequence of the storm, not a pre-existing confound**: miners find `7.53–8.00 blocks/s` in DK (vs `8.00–8.41` in GD), and `139–934` blocks/trial are rejected with `"Block was not submitted: route is full"` once `resolve_virtual()` stalls (vs `0` rejects in GD).
+   - Occasional small downward steps in `getBlockDagInfo().blockCount` (e.g., 27 decreases across 10 DK trials, 1 in GD) reflect pruning/RPC counter behavior and are documented as a harness property.
+   - Note: H6 remains a **mechanistic code trace + observational corroboration** until a controlled ablation binary (e.g., bounding `pre_filtered_tips` or instrumenting `resolve_virtual` wall time) is run.

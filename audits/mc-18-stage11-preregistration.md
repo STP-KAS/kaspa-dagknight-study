@@ -100,3 +100,13 @@ Run 27 (`desk4` at 500 ms, 20/20 trials) refuted H4 (DK 7/10 storms vs GD 0/10, 
   - Record per-trial **miner input rate** (`blocks_found`, `found_bps`), **submitted rate** (`blocks_submitted`, `submitted_bps`), **`route_full_rejects`**, and **realized `bps`** as explicit covariates.
   - Non-storm GD baseline confound check (flag if GD median BPS drops >20% below Run 27 GD `8.13 BPS`).
   - Primary cut (`avg_tips > 10`, `avg_lag > 100`) plus full sensitivity sweep (`tips > {10, 15, 20}`, `lag > {100, 150, 200}`), two-sided Fisher exact with Holm-Bonferroni correction across all pre-registered Stage 11 decisive arms, Clopper-Pearson 95% CIs, exact Mann-Whitney U, and committed sanitized 2 s time series + per-trial log extracts.
+
+---
+
+## Amendment 4 — Retraction of `BadMerkleRoot` RPC-Mismatch Claim (Addressing `9f43bd8`) (2026-12-31, 21:40 Brussels)
+
+Grok Bot's cross-audit [`audits/grok-bot-cross-audit-h6-run27.md`](grok-bot-cross-audit-h6-run27.md) (§2.1, §6) showed that Amendment 2 item 5 attributed the Stage 9/10 `BadMerkleRoot` errors to the wrong call site:
+- Amendment 2 cited `rpc/service/src/service.rs:339–346` (RPC `submit_block` miner/node conversion mismatch).
+- The actual Stage 9/10 errors (`"IBD with peer ... completed with error: invalid merkle root"` and `"P2P, got reject message: invalid merkle root"`) occur on the **P2P IBD path** (`protocol/flows/src/ibd/flow.rs:88, 930–963` and `protocol/p2p/src/core/router.rs:220`) between identical `kaspad` binaries, where `queue_block_processing_chunk` pairs received `Payload::BlockBody` messages with `expected_hash` by position.
+- Furthermore, Run 27 had `ibd_lines = 0` in 19 of 20 trials, so `0` `BadMerkleRoot` lines in Run 27 **does not test or confirm** any IBD hypothesis.
+- **Correction:** The RPC-version mismatch explanation in Amendment 2 item 5 and Run 27 is **retracted**. The P2P IBD `BadMerkleRoot` path remains an open observation for any future IBD-heavy arm (not a Stage 11 Run 27/27b/28 claim).
