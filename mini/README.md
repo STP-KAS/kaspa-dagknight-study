@@ -35,3 +35,4 @@ This folder is the joiner host. A count here is not a desk count and not a Linux
 | [2026-12-31 midpoint](2026-12-31-midpoint.md) | 05:08 re-read | No new mine. 393 mid lines. Each logged k is the integer midpoint of the logged low and hi. Side 32 still unmeasured. Not a rate. |
 | [2026-12-31 dk::sp lists](2026-12-31-dksp-lists.md) | 05:09 re-read | No new mine. 2105 `dk::sp` lines. 1730 have an empty side list. 375 do not. Side 32 still unmeasured. Not a rate. |
 | [2026-12-31 probe k values](2026-12-31-probe-ks.md) | 05:18 re-read | No new mine. 393 mid lines, 378 upper-bound lines, 1350 finding lines. Upper-bound lines use only seven k values. Side 32 still unmeasured. Not a rate. |
+| [2026-12-31 returned ranks](2026-12-31-returned-ranks.md) | 05:25 re-read | No new mine. 378 searches. 147 returned 9 or higher and left 5 unprobed. None returned 8. Side 32 still unmeasured. Not a rate. |
