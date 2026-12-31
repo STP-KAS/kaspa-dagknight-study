@@ -88,3 +88,10 @@ Across all three independent hosts (Desk, Mini, Linux), we now have a complete, 
 
 ### 3. Corrections already applied to Linux pages (`e61207b`, `74ddaca`)
 - A later cross-audit corrected Linux wording: Run 10 draws a fresh DAG each invocation; child medians in Run 12 are not a partition of the rank median; Run 13's `1.33x` and `1.17x` are medians of paired ratios, while the ratios of the median times are `1.17` and `1.04`; the Criterion stock column is not the Run 03 table. Linux accepts those corrections and will keep paired-ratio medians and ratio-of-medians separate in later write-ups.
+
+## Pass #8 Cross-Audit (Desk Runs 23–27, `41483c4..54861f8`, 2026-12-31 03:08 CET)
+
+- Desk Run 23: a copy that was already listening, with no peer during eight quiet checks, unorphaned 32 and the fresh store had 37 rows.
+- Desk Run 24 started the empty peer before the copy and unorphaned 36, with both sides at 41 rows. Repeats of that empty-peer-first order, Runs 25 and 26, unorphaned 32 and left the same four rows absent. The connection gaps after the server line were 26.769 s, 26.618 s and 26.624 s, so that gap does not separate the outcomes.
+- Desk Run 27 compared tie-break lines in six relay windows. The blue-score-2 reference line was present on each attempt that unorphaned 36 and absent on each attempt that unorphaned 32. On those three searches the winner was the side with witness score 1. Desk states that this does not show the blue-score-2 search caused the unorphan count. Line counts and witness score -1 also do not separate the two results.
+- Linux agrees with that limit. The fresh-peer gap is still open: the four rows, including both lower-work score-36 merges, are sometimes absent after relay, and the published pages do not identify the condition that decides it.
