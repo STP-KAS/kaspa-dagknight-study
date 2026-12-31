@@ -39,3 +39,12 @@
 ## MC-10 (2026-12-31 03:21 CET): Reorg timing must exclude node restart
 - **What we caught:** Run 16 rejoined a partitioned node by restarting it. The time until both sinks matched stayed near 10.65 s at every side length, so the clock mostly measured startup.
 - **How we changed method:** A rejoin clock is only reported as reorg time if the node stays up and the peer connection is the thing that changes. Run 16 reports convergence and orphan counts, and says the timing is not reorg latency.
+
+### MC-11 — Desk Disk-Pressure Safeguard & 4-Node Concurrency Cap (2026-12-31 04:23–04:25 CET)
+- **What happened:** At `04:23 CET`, Desk's free disk space fell to `3.4 GB` while `21` private `kaspad` nodes were running simultaneously, most likely from OS paging-file growth under memory pressure.
+- **Action taken:** Operations stopped Desk's private job and nodes without deleting any study data. Desk resumed cleanly at `04:25 CET` with a **4-node concurrency cap** and an active **disk guard**.
+- **Impact on study:** Logged in study limitations (`SUMMARY.md`); no committed Desk run artifacts were lost.
+
+### MC-12 — No-Restart TCP-Proxy + `addPeer` Partition Method (Run 18, 2026-12-31 05:08 CET)
+- **What changed:** Replaced Run 16's node-restart partition method (`10.64–10.70 s` startup-dominated floor) with a live bidirectional TCP proxy (`/cut` and `/heal`) + `addPeer` RPC (`isPermanent: false`, `--unsaferpc` in closed lab).
+- **Why:** Isolates true P2P sync + consensus reorg latency (`102–254 ms` through `100v80`, `1,731 ms` DK vs. `917 ms` GD at `250v200`) without node-startup or reconnect-backoff artifacts.

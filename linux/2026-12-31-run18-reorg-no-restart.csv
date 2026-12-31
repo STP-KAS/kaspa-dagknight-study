@@ -1,0 +1,11 @@
+mode,case,target_maj,target_min,actual_maj,actual_min,cut_distinct_sinks,converged,peer_connect_ms,converged_ms,sync_reorg_ms,majority_won,final_blocks,final_daa
+DK,20v5,20,5,20,5,true,true,52,182,130,true,45,45
+DK,50v15,50,15,50,15,true,true,52,154,102,true,110,110
+DK,100v30,100,30,101,30,true,true,51,230,178,true,241,241
+DK,100v80,100,80,100,80,true,true,26,254,228,true,421,421
+DK,250v200,250,200,236,200,true,true,51,1782,1731,true,857,857
+GD,20v5,20,5,20,5,true,true,51,153,102,true,46,46
+GD,50v15,50,15,50,15,true,true,52,205,153,true,111,111
+GD,100v30,100,30,100,30,true,true,52,255,204,true,241,241
+GD,100v80,100,80,100,80,true,true,52,289,237,true,421,421
+GD,250v200,250,200,222,200,true,true,52,969,917,true,843,843
