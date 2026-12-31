@@ -79,6 +79,8 @@ Counted at 2026-12-31 05:52:02 +01:00. On each of the 24 files, at every integer
 | 9 | 2 | 0, nine |
 | 9 | 3 | 0, nine |
 
+An independent read, written up at 2026-12-31 06:01:36 +01:00, agreed. No file failed to parse. No file had an `m =` count above the returned-rank count at any integer. The differences sum to 198 and sit only at 0 (180), 1 (6), 4 (3), 9 (6), and 25 (3).
+
 ## What this does not say
 
 It does not match a winning-rank line to a search, or an `m =` line to a search. Equal counts are not that match. The 198 is a difference of counts, not 198 identified searches. It does not say the 12 winning ranks of 40 are the 12 searches that returned 39. The winning-rank page's 343 is a count of stretches that had an attached line, not this line count. It does not say a logged winning rank of 27 is two above a returned rank. A side of length 32 is still unmeasured. Free physical memory at 05:34 was 1075 MB, so that mine stays waiting.
