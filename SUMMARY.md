@@ -1,0 +1,93 @@
+# Executive Summary — Applied DAG Knight Closed-Lab Study
+
+> **Experimental only. [Disclaimer](DISCLAIMER.md).** Closed-lab technical study across three hosts (Desk, Mini, and Linux) pinned to `kaspanet/rusty-kaspa@9e266408ab010890f31fb47a17571628010686e4` (`dagknight` branch) and `kaspanet/dk-applied@2e53dd7df721ffc436ff29a03ce7f09a54504d45`. Not mainnet, not public TN14, not an audit sign-off, and nothing was posted upstream.
+
+---
+
+## 1. What Applied DAG Knight Is
+
+GHOSTDAG requires a hard-coded security parameter `K` sized for a worst-case network delay bound (e.g., `K = 124` at `10 BPS`). **DAG Knight (DK)** removes the fixed `K` from chain selection: for every conflict, it searches for the smallest disconnectivity width `k` at which one competing side achieves **Uniform Majority Coverage (UMC)**, tightening confirmations when latency is low and widening automatically when latency spikes. The `rusty-kaspa@9e266408` draft branch implements Applied DAG Knight using **diamond coloring**, **rerouting** (switching back to free coloring when `k` exceeds recorded conflict rank `r(b)`), and **work-weighted UMC cascade voting** (`floor(sqrt(k))` deficit), while still keeping `params.ghostdag_k` for `coloring_ghostdag_store` mergeset coloring. See [`docs/dk-deep-dive.md`](docs/dk-deep-dive.md) for the full architecture and all 31 `TODO[DK]` markers.
+
+---
+
+## 2. What We Tested (Three-Host Closed Lab)
+
+- **Linux (Runs 01–19):** Clean release builds & unit tests, `simpa` delay/A-B/multi-trial/`K` sweeps, Criterion microbenchmarks, nanosecond CPU profiling + flamegraph SVGs, two consensus-preserving optimization prototypes, Python-vs-Rust reference cross-checks, paired 65-minute live 3-node loopback soaks (DK vs. GD with 4 `rothschild` senders), and no-restart TCP-proxy partition/rejoin sweeps (`DK` vs. `GD`).
+- **Desk (Runs 01–51):** Live 3-way split & fresh-peer relay experiments on `--devnet`, store-level coloring/selected-parent walks, and narrowing the fresh-peer IBD trigger and partial-store (`37`-row) boundary around walk tips `254–256`.
+- **Mini (Runs 01–09 + Forensic Log Audits):** From-genesis 3-way split bracketing (`[31, 33]` lower-work vs. max-work transition), and exhaustive census audits of `dk::tiebreak`, `g(m)` integer square root, voting deficits, rank domain, winning rank vs. returned rank, scan windows, and parent-set counts.
+
+---
+
+## 3. Headline Evidence A Results
+
+| Area | Headline Evidence A Result | Links |
+| --- | --- | --- |
+| **Correctness & Build** | Clean release build of `kaspad`, `rothschild`, `simpa`; all 38/38 `dagknight` unit tests pass; 0 panics across all live devnet runs and pruning/IBD tests. | [Run 01](linux/2026-12-30-run01-build-and-tests.md), [Run 05](linux/2026-12-30-run05-pruning-and-ibd.md) |
+| **High-Delay `simpa` Scaling (DK vs. GD)** | At low delay (`D = 0.2 s`, `2Dλ = 4`), DK tracks GD closely (`~1.05x–1.3x`). At symmetric high delay (`10 BPS`, `n = 500`, 3 trials), DK slows sharply: **`17.5x`** slower at `D = 0.5 s` (`2Dλ = 10`) and **`57.7x`** median slower at `D = 0.8 s` (`2Dλ = 16`, spread `52.6x–98.7x`). | [Run 03](linux/2026-12-30-run03-simpa-and-benches.md), [Run 06](linux/2026-12-30-run06-simpa-ab-and-2dl.md), [Run 10](linux/2026-12-31-run10-multitrial-ab-spread.md) |
+| **CPU Profile & Hotspot Attribution** | Custom nanosecond profiler (`CLOCK_MONOTONIC` upper-bound distortion `< 0.042%`) attributes **`64.2%`** (`D = 0.5 s`) to **`74.1%`** (`D = 0.8 s`) of total `DagKnightManager` time to **`virtual_anchor`** (`39.5k–63.4k` calls), with `run_anchor_search` + `diamond_coloring` inside it. | [Run 12](linux/2026-12-31-run12-cpu-profile.md), [D=0.5 SVG](linux/assets/dk-profile-d05.svg), [D=0.8 SVG](linux/assets/dk-profile-d08.svg) |
+| **Live 65-Min Loopback Soak (DK vs. GD Control)** | Identical 3-node loopback devnet, 2 CPU miners, 4 `rothschild` senders (`65 min`, `--utxoindex`): **DK (`Run 15`)** averaged **`389.85 u-tps`** (highest 10 s: `440.35`), **`8.99 blocks/s`**, final RSS `2,499/2,061/2,361 MB`, `0` panics/errors; **GD Control (`Run 17`)** averaged **`395.19 u-tps`** (-1.35% delta), **`8.86 blocks/s`**, final RSS `2,444/2,054/2,293 MB`, `0` panics/errors. At loopback RTT (`~0.1 ms`, rank 0), DK matches GD within noise. | [Run 15 (DK)](linux/2026-12-31-run15-live-soak.md), [Run 17 (GD)](linux/2026-12-31-run17-gd-control-soak.md) |
+| **No-Restart Partition & Rejoin Reorg Latency (DK vs. GD)** | Using a live TCP proxy + `addPeer` RPC (0 restarts), through `100v80` (180 divergent blocks) DK (`154–254 ms`) and GD (`153–289 ms`) are indistinguishable. At deep near-symmetric **`250v200`** (~430 divergent blocks, ~46–47% minority), DK takes **`1,731 ms`** post-handshake vs. GD's **`917 ms`** (**`1.89x`**). 0 panics/errors, 100% majority convergence. | [Run 18](linux/2026-12-31-run18-reorg-no-restart.md) |
+| **`simpa` `ghostdag_k` Sweep (`K = 2..124`, 42 runs)** | Even with `dagknight_activation = always`, `params.ghostdag_k` still governs `coloring_ghostdag_store`: below `K = 18` (`2Dλ = 10`), DK's avg mergeset reds rise identically to GD (`0.00 -> 4.81`). DK validation time remains `K`-insensitive (`1.54–2.92 s`, `~18x–27x` slower than GD at every `K`). | [Run 19](linux/2026-12-31-run19-k-sweep.md) |
+| **Python Reference vs. Rust Cross-Check** | 100% `blue_work` agreement on `diamond_coloring` when topology tie-break keys are aligned; documented exact divergences in tie-break key ordering, packet order, and UMC formulation (`dk-applied` segment-tree spec vs. Rust cascade voting). | [Run 14](linux/2026-12-31-run14-python-vs-rust-crosscheck.md) |
+| **Desk Fresh-Peer Relay & IBD Boundary (Runs 01–51)** | Mapped the fresh-peer relay gap and narrowed the walk-tip IBD transition to `[254, 256]`, including `Run 39` showing a `37`-row fresh store against a `256`-row copy with **no** IBD line. | [runs/README.md](runs/README.md) |
+| **Mini 3-Way Split Bracket & Log Census (Runs 01–09+)** | Bracketed the from-genesis 3-way lower-work vs. max-work transition between largest side `31` and `33` (side `32` still unmeasured); verified `g(m)` = integer `floor(sqrt(m))` across 180 `m=` lines, 378 winning-rank lines, and 6,102 voting-deficit probe lines. | [mini/README.md](mini/README.md) |
+
+---
+
+## 4. Two Experimental Prototypes (Consensus-Preserving)
+
+Both prototypes live under [`prototypes/`](prototypes/README.md), verified for **100% exact consensus equivalence** (all unit tests + identical `-i` `simpa` replay + mixed-binary live devnet convergence) before benchmarking:
+
+1. **Prototype 1 — Weak-Conflict Shortcut ([`weak-conflict-shortcut-9e266408.patch`](prototypes/weak-conflict-shortcut-9e266408.patch), [Run 11](linux/2026-12-31-run11-weak-conflict-prototype-and-adversarial.md)):** Short-circuits redundant rank work on weak conflicts. Preserved 100% exact consensus; delivered modest, honest gains on asymmetric/weak-conflict DAGs and near-neutral results on heavy symmetric forks.
+2. **Prototype 2 — `ZoneSnapshot` Caching ([`zone-snapshot-cache-9e266408.patch`](prototypes/zone-snapshot-cache-9e266408.patch), [Run 13](linux/2026-12-31-run13-zone-snapshot-prototype.md)):** Directly targeted Run 12's `virtual_anchor` hotspot by caching `committed_frontier` and pre-computing topological slices across repeated anchor queries. Preserved 100% exact consensus (`38/38` unit tests, identical `-i` replay, mixed-binary live devnet). On identical saved DAGs (`n = 500`, 3 seeds): **median of paired speedups `1.33x` at `D = 0.5 s` (`ratio of medians 1.17x`)** and **`1.17x` at `D = 0.8 s` (`ratio of medians 1.04x`, spread `1.01x–1.46x`)**.
+
+---
+
+## 5. What We Refuted About Our Own Earlier Guesses
+
+Challenging our own work turned out to be some of the highest-value output of this study:
+
+1. **Refuted Run 08's `O(log k)` dyadic-search hypothesis ([Run 08](linux/2026-12-31-run08-dyadic-ablation.md)):** We initially hypothesized dyadic rank search was driving high-delay slowdown; ablating it showed the real bottleneck was inside **`virtual_anchor`** (`64%–74%` of CPU in Run 12).
+2. **Refuted Run 15's RSS climb as DAGKnight overhead ([Run 17](linux/2026-12-31-run17-gd-control-soak.md)):** Run 15's `350 MB -> 2.50 GB` RSS climb and `8.99 BPS` rate matched the identical GHOSTDAG control (`350 MB -> 2.44 GB`, `8.86 BPS`) within `~1–3%` — showing it is `--utxoindex` + RocksDB + single-host contention, not a DAGKnight memory leak.
+3. **Refuted Run 16's `~10.65 s` reorg latency ([Run 18](linux/2026-12-31-run18-reorg-no-restart.md), MC-10/12):** Run 16 restarted node `N2` to cut/rejoin, measuring `10.64–10.70 s` of node startup. Replacing restarts with a live TCP proxy + `addPeer` dropped measured convergence to **`154–254 ms`** through `100v80` (~50x faster).
+4. **Corrected statistical reporting traps (Cross-Audit `e61207b`):** Caught and corrected conflating median-of-paired-ratios with ratio-of-medians (Run 13) and treating independent child medians as an additive partition of a parent median (Run 12).
+5. **Refuted 'no IBD line = fresh store matched' (Desk Run 39, [`desk-method-challenge.md`](audits/desk-method-challenge.md)):** At walk tip `254`, Desk logged no IBD line yet stored only `37` coloring rows on the fresh peer vs. `256` on the copy.
+6. **Refuted paper-vs-log `g(m)` equivalence (Mini, [`mini-method-challenge.md`](audits/mini-method-challenge.md)):** Mini verified that logged `g(m)` is integer `floor(sqrt(m))`, differing by `1` from the paper's `ceil(sqrt(m))` on `111/180` `m=` lines, and that `27/378` winning-rank lines sit `+1` above the returned rank.
+
+---
+
+## 6. Independent Method Challenges (Linux, Desk & Mini)
+
+Per stp's rule to audit *how* we test, not just what we measure, all three hosts published independent critiques of our methods:
+
+- **Linux ([`audits/method-challenge.md`](audits/method-challenge.md)):** Challenged `simpa`'s uniform constant delay vs. clustered WAN jitter; loopback RTT (`< 0.2 ms`) suppressing conflicts to rank 0; single-host 8-vCPU contention; 3–5 seed Monte Carlo variance (`52.6x–98.7x` at `D = 0.8 s`); uniform `rothschild` P2PK self-spends + `--utxoindex`; and profiler timer overhead (settled cheaply on-container: `CLOCK_MONOTONIC` = `81.7 ns/call`, `< 0.042%` upper-bound distortion).
+- **Desk ([`audits/desk-method-challenge.md`](audits/desk-method-challenge.md)):** Challenged stop-on-target polling overshoot (`Run 38` aimed `(252, 257)` and stopped at `262`); four distinct block/row counts that must not be collapsed; coloring selected-parent walk vs. consensus virtual selected chain; UTF-16 mixed-text log needles; and multi-copy host contention.
+- **Mini ([`audits/mini-method-challenge.md`](audits/mini-method-challenge.md)):** Challenged stanza repetition across 3 processes (`149` log stanzas ≠ `149` distinct merges); the still-unmeasured side length `32` between `[31, 33]`; differing lighter-side shapes inside `[31, 33]`; voting-deficit probe counts (`6,102`) vs. acceptances; and from-genesis coinbase-only scope.
+
+---
+
+## 7. Open Questions for Upstream (Humble & Verified; Nothing Posted Upstream)
+
+Full technical detail in [`docs/dk-deep-dive.md`](docs/dk-deep-dive.md#open-questions-for-upstream):
+
+1. **`virtual_anchor` scaling at `2Dλ >= 10`:** Is caching/incrementalizing `committed_frontier` and topological slices across sibling virtual-anchor queries (as in our `ZoneSnapshot` prototype) planned, or is a structural change to anchor search expected?
+2. **Role of `params.ghostdag_k` post-activation:** Run 19 shows `params.ghostdag_k` still governs `coloring_ghostdag_store` red/blue mergeset coloring when `dagknight_activation = always`. Is `ghostdag_k` intended to remain permanently for coloring, or be replaced by DK-derived bounds?
+3. **Spec vs. branch deltas (`dk-applied` vs. `9e266408`):** Exact planned resolution of the 31 `TODO[DK]` markers (e.g., missing-rank reroute skip at `manager.rs:501`), `floor(sqrt(m))` vs. `ceil(sqrt(m))` `g(m)` deficit, and segment-tree vs. cascade UMC voting.
+4. **Fresh-peer partial-store (`37`-row) behavior around walk tip `254–256`:** Observed cleanly on Desk loopback devnet (`Run 39`, `Run 51`) without an IBD log line — expected relay window behavior or edge case?
+
+---
+
+## 8. Limitations & Operational Incidents
+
+- **Closed-lab loopback & `simpa` scope:** All live multi-node runs used single-host loopback (`RTT < 0.2 ms`), which suppresses natural high-rank conflicts; all high-delay numbers come from `simpa` with constant symmetric `D` and `0` user transactions. No multi-region WAN or injected-latency live devnet soak was run.
+- **Single-host resource contention & small Monte Carlo seeds:** Linux ran 3 `kaspad` + 2 miners + 4 `rothschild` on 8 vCPUs; `simpa` delay sweeps used 3–5 seeds per point (`n = 300–500` blocks); Run 18 ran 1 trial per partition shape with coinbase-only blocks.
+- **Desk disk-pressure incident (2026-12-31 `04:23–04:25 CET`, logged as MC-11):** At `04:23 CET`, Desk's free disk space fell to `3.4 GB` while `21` private `kaspad` nodes were running simultaneously, most likely due to OS paging-file growth from memory pressure. Operations stopped Desk's private job and nodes without deleting any data. Desk resumed at `04:25 CET` with a **4-node concurrency limit** and an active **disk guard**. No study data was lost, and all Linux disk floors stayed far above `15 GB` (`47 GB` free on `/workspace`, `112–121 GB` free on `/`).
+
+---
+
+## 9. What This Study Does NOT Claim
+
+- It does **not** claim production readiness, mainnet safety, or an upper bound on DAGKnight's eventual performance — `rusty-kaspa@9e266408` is an active draft branch with 31 explicit `TODO[DK]` markers.
+- It does **not** claim that loopback soak parity (`~390–395 u-tps` at rank 0) predicts WAN throughput under real geographic latency.
+- It does **not** claim that `simpa`'s `17.5x–57.7x` high-delay slowdown is immutable; our own quick `ZoneSnapshot` prototype already recovered `1.17x–1.33x` median paired speedup without changing consensus.
+- It does **not** evaluate public TN14 or mainnet (neither was touched).

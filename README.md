@@ -2,6 +2,8 @@
 
 > **Experimental only. [Disclaimer](DISCLAIMER.md).** Closed-lab independent technical study of a draft development branch (`kaspanet/dk-applied` + `kaspanet/rusty-kaspa` branch `dagknight`). Not a network launch, not mainnet, not an audit sign-off, and not a wallet.
 
+**Executive synthesis across Desk, Mini, and Linux:** read **[`SUMMARY.md`](SUMMARY.md)** (headline Evidence A results, two prototypes, self-refuted guesses, cross-host method challenges, open questions, and limitations).
+
 ## What, Why, and How
 
 - **What:** A reproducible, multi-host, closed-lab study and two-way adversarial cross-audit of **Applied DAG Knight**, combining source reading, unit/reference test verification, Criterion benchmarks, `simpa` latency/pruning sweeps, and live private `--devnet` multi-node experiments across three hosts (Desk, Mini, and Linux).
@@ -160,6 +162,10 @@ flowchart LR
 | **Linux** | Run 14 | 2026-12-31 01:25 | Executable Python (`dk-applied/code`) vs Rust cross-check | **2,755/2,755 (100.00%)** `blue_work` match on 103 DAGs once matching `(hbw, hash)` key; exact tie-break & single-chain vs multi-chain UMC divergences documented | [linux/2026-12-31-run14-python-vs-rust-crosscheck.md](linux/2026-12-31-run14-python-vs-rust-crosscheck.md) |
 | **Linux** | Run 15 | 2026-12-31 01:57 | 65-minute 3-node loopback soak, four senders | Mean included rate 389.85 tx/s, highest observed 440.35 tx/s, 0 of 396 load windows below 225 tx/s; after drain all three nodes at 38,732 blocks and the same sink; 0 panics | [linux/2026-12-31-run15-live-soak.md](linux/2026-12-31-run15-live-soak.md) |
 | **Linux** | Run 16 | 2026-12-31 03:09 | Two-node partition and rejoin by side length | 12/12 trials ended with the same sink; heal clock stayed 10.644–10.697 s and is dominated by node restart, so it is not reorg latency | [linux/2026-12-31-run16-reorg-depth.md](linux/2026-12-31-run16-reorg-depth.md) |
+| [Linux Run 17 — 65-min GHOSTDAG control soak](linux/2026-12-31-run17-gd-control-soak.md) | 2026-12-31 | Identical 3-node loopback control (`dk=never`): 395.19 mean u-tps (vs. DK 389.85), 8.86 BPS, final RSS 2.05–2.44 GB, 0 panics. |
+| [Linux Run 18 — No-restart TCP-proxy reorg sweep](linux/2026-12-31-run18-reorg-no-restart.md) | 2026-12-31 | Live `/cut` + `/heal` + `addPeer` (0 restarts): DK≈GD (153–289 ms) through `100v80`; DK 1,731 ms vs. GD 917 ms (1.89x) at `250v200`. |
+| [Linux Run 19 — `simpa` `ghostdag_k` sweep (`K=2..124`)](linux/2026-12-31-run19-k-sweep.md) | 2026-12-31 | 42 runs + replay: `ghostdag_k` still governs `coloring_ghostdag_store` reds under DK; DK runtime is `K`-insensitive (~18x–27x slower than GD). |
+| [Method Challenge (Linux / Desk / Mini)](audits/method-challenge.md) | 2026-12-31 | Independent critiques of our shared methods across all three hosts ([Desk](audits/desk-method-challenge.md), [Mini](audits/mini-method-challenge.md)). |
 | **Linux** | Run 10 | 2026-12-31 00:31 | Multi-trial pure-consensus A/B `simpa` (`-t 0`) | 5-trial medians: DK `3.07x` (`D=0.2s`), `17.54x` (`D=0.5s`), `57.7x` (`D=0.8s`, 3t) slower vs GD. The page does not give the blue and parent counts behind a mergeset-depth delta. | [linux/2026-12-31-run10-multitrial-ab-spread.md](linux/2026-12-31-run10-multitrial-ab-spread.md) |
 | **Linux** | Run 11 | 2026-12-31 00:42 | Experimental weak-conflict prototype & adversarial tests | 100% exact consensus match (89/89 unit, `-o/-i` replay, live mixed 3-node + withholding); **8.1x–72.4x** on 50–500-blk old-fork attacker, `1.025x–1.26x` on symmetric `simpa` | [linux/2026-12-31-run11-weak-conflict-prototype-and-adversarial.md](linux/2026-12-31-run11-weak-conflict-prototype-and-adversarial.md) |
 | **Mini** | Idle | 2026-12-30 23:34 | Joiner up, no mine, no peer | Genesis RPC, block count 0, one outbound SYN_SENT, no handshake | [mini/2026-12-30-idle-joiner.md](mini/2026-12-30-idle-joiner.md) |
