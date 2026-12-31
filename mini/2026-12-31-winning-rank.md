@@ -30,3 +30,5 @@ Of the 191 stretches with no `m =` line, 182 have a winning rank equal to the re
 ## What this does not say
 
 It does not name the winning chain. It does not change a stored parent. It does not give a winning rank to the 14 stretches that have no such line before the next search. A side of length 32 is still unmeasured. Free physical memory at 04:01 was 1522 MB, so that mine stays waiting.
+
+An independent read finished at 2026-12-31 04:08:24 +01:00. It agreed with the 343 and 14 split, the 134, 27, and 5 multi-side counts, the one-above rows, and the 182 and 9 one-side counts.
