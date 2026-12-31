@@ -158,6 +158,7 @@ flowchart LR
 | **Mini** | Rank domain | 2026-12-31 03:28 | Re-read of the same logs, which ranks are logged | No new mine. Every complete max-m stanza is rank `m` or `m + 1` only. Two sides on runs 2, 5, and 6. Three sides on runs 3, 4, 7, 8, and 9. | [mini/2026-12-31-rank-domain.md](mini/2026-12-31-rank-domain.md) |
 | **Mini** | Score 1 | 2026-12-31 03:31 | Re-read, what a witness score of 1 is | No new mine. Score 1 is the second-to-last scanned position. Every complete max-m stanza on runs 3, 4, 7, 8, and 9 has one such score and scans all of F. | [mini/2026-12-31-score-one.md](mini/2026-12-31-score-one.md) |
 | **Mini** | Scan classes | 2026-12-31 03:35 | Re-read, every gap-free tie-break | No new mine. 149 gap-free stanzas. 66 stop at `ell + 2` with every score at the horizon. 83 scan the whole horizon and have a score below it. No other shape. | [mini/2026-12-31-scan-classes.md](mini/2026-12-31-scan-classes.md) |
+| **Mini** | Logged g(m) | 2026-12-31 03:40 | Re-read, every `m =` line | No new mine. 180 lines. Logged `g` is the integer square root on all of them. 111 are smaller by 1 than the smallest integer whose square is at least `m`. Logged `ell` matches on all 180. | [mini/2026-12-31-g-of-m.md](mini/2026-12-31-g-of-m.md) |
 
 ---
 
@@ -251,3 +252,5 @@ The same stanzas log only ranks `m` and `m + 1`. On this pin the search keeps si
 On this pin a witness score of 1 is the second-to-last scanned position, and a score of 0 would be the last position. The free-reference iterator's comment says the conflict root is yielded last. Every complete max-m stanza on the max-work runs scanned the whole reference and has exactly one score of 1, so the last scanned block did not witness for that side. This does not name the block. An independent read at 03:34:04 agreed with those counts and with the pin formulas. [Mini score 1](mini/2026-12-31-score-one.md).
 
 The same gap-free definition, applied to every tie-break in those logs rather than only the max-m line, gives 149 stanzas. 66 stop at `ell + 2` with every score at the horizon. 83 scan the whole horizon and have at least one lower score. None have another shape. The three negative scores are not gap-free. [Mini scan classes](mini/2026-12-31-scan-classes.md).
+
+Every `m =` line in those logs, including lines that are not gap-free, numbers 180. On this pin the logged `g(m)` is the integer square root of `m`, and the free reference is colored at that width. All 180 match. 69 of them have a perfect-square `m` (0, 1, 16, 25, or 36), so that integer equals the smallest integer whose square is at least `m`. The other 111 are smaller by 1. Logged `ell` matches both definitions on this set. [Mini logged g(m)](mini/2026-12-31-g-of-m.md).
