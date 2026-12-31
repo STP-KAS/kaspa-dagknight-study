@@ -33,3 +33,5 @@ Run 5's split of 3 and 12 is the same 15 stanzas as the scan-window page. All 15
 ## What this does not say
 
 It does not say why a chain first qualifies at a given width. It does not say the missing chain would have lost a wider search. Largest side 31 stored a lower-work parent with two tie-break sides. Largest side 33 stored the max-work parent with three tie-break sides, all at `m`. A side of length 32 is still unmeasured. The joiner was still the solo chain at 03:26:21. Free physical memory at 03:28:44 was 1405 MB, so that measurement stays waiting.
+
+An independent read finished at 2026-12-31 03:34:04 +01:00. It agreed with every rank list in the table, including the run 5 split of 3 and 12.
