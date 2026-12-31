@@ -1,3 +1,5 @@
 arm,mode,delay_ms,trial,active_s,started,blocks,bps,blocks_found,found_bps,blocks_submitted,submitted_bps,route_full_rejects,cpu_ms_per_blk,avg_tips,max_tips,storm,avg_lag,max_lag,proxy_p50_ms,converged,settle_ms,panics,errors,mini_min_ram_gb,status
 twohost,DK,500,1,302,2026-12-31T21:59:36.701Z,2408,7.99,2711,8.99,2408,7.99,303,37.01,3.74,39,false,353.1,966,514.4,false,-1,0,0,4.56,complete
 twohost,GD,500,1,301,2026-12-31T22:06:45.729Z,2455,8.15,2745,9.12,2745,9.12,0,4.75,1.73,3,false,377.6,732,515.9,false,-1,0,0,4.62,complete
+twohost,DK,500,2,301,2026-12-31T22:13:53.642Z,2461,8.17,2567,8.52,2467,8.19,70,22.87,2.51,31,false,312.9,635,515.7,false,-1,0,0,4.48,complete
+twohost,GD,500,2,301,2026-12-31T22:21:01.766Z,2442,8.11,2658,8.83,2658,8.83,0,4.39,1.77,4,false,303.6,665,516.7,false,-1,0,0,4.52,complete
