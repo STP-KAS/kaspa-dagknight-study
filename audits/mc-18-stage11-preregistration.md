@@ -110,3 +110,41 @@ Grok Bot's cross-audit [`audits/grok-bot-cross-audit-h6-run27.md`](grok-bot-cros
 - The actual Stage 9/10 errors (`"IBD with peer ... completed with error: invalid merkle root"` and `"P2P, got reject message: invalid merkle root"`) occur on the **P2P IBD path** (`protocol/flows/src/ibd/flow.rs:88, 930–963` and `protocol/p2p/src/core/router.rs:220`) between identical `kaspad` binaries, where `queue_block_processing_chunk` pairs received `Payload::BlockBody` messages with `expected_hash` by position.
 - Furthermore, Run 27 had `ibd_lines = 0` in 19 of 20 trials, so `0` `BadMerkleRoot` lines in Run 27 **does not test or confirm** any IBD hypothesis.
 - **Correction:** The RPC-version mismatch explanation in Amendment 2 item 5 and Run 27 is **retracted**. The P2P IBD `BadMerkleRoot` path remains an open observation for any future IBD-heavy arm (not a Stage 11 Run 27/27b/28 claim).
+
+---
+
+## Amendment 5 — H6 correction after Grok Bot cross-audit `9f43bd8` (2026-12-31, 22:00 Brussels)
+
+This amendment supersedes any stronger H6 wording in [`audits/h6-dk-tip-storm-code-mechanism.md`](h6-dk-tip-storm-code-mechanism.md), including its Amendment 1 where that text still treats the virtual worker as the sole bottleneck. **H6 status: fits the data, not established.** Run 27 refutes H4 (4 dedicated logical CPUs per node do not remove DK storms at 500 ms). It does not uniquely identify which DK code path produces the storms.
+
+Corrections adopted from [`audits/grok-bot-cross-audit-h6-run27.md`](grok-bot-cross-audit-h6-run27.md) (`9f43bd8`):
+
+1. **`BadMerkleRoot` is a P2P IBD path, not the DK virtual path and not the RPC submit path.** Stage 9/10 lines of the form `"IBD with peer ... completed with error: invalid merkle root"` and `"P2P, got reject message: invalid merkle root"` come from `protocol/flows/src/ibd/flow.rs:88, 945-961` and `protocol/p2p/src/core/router.rs:220`. The RPC handler at `rpc/service/src/service.rs:339-346` is a different path. Amendment 2 item 5 and the Run 27 sentence that treated 0 `BadMerkleRoot` lines as confirmation of an RPC-version mismatch are retracted (already stated in Amendment 4). Run 27 had `ibd_lines = 0` in 19 of 20 trials, so it does not explain the Stage 9/10 IBD errors. Those remain unexplained.
+2. **DK is not purely single-threaded during storms.** `VirtualStateProcessor::worker` (`virtual_processor/processor.rs:262`) is one thread, but Run 27's 2 s series shows every DK trial peaking at `7,547–8,063 ms` of node CPU per 2 s sample (`3.77–4.03` of the 4 logical CPUs), and every DK trial exceeding one logical CPU (`2,000 ms` per 2 s) before `tips >= 10`. A purely single-threaded worker cannot account for that CPU.
+3. **Header-processor `dagknight()` and the coloring write lock are first-class candidates.** `header_processor/processor.rs:359` calls `dagknight(&known_direct_parents)` on incoming headers and can run in parallel. `fill_zone_data` takes a write lock on `KColouringLockKey` (`dagknight/manager.rs:447-450`), so concurrent header and virtual coloring can contend. Run 27 did not separate these from `resolve_virtual()`.
+4. **Only Call #1 runs on the unbounded tip set.** In `sink_search_algorithm_v2`, Call #1 (`processor.rs:1138`) runs `dagknight()` on all `T` tips. Calls #2–#5 (`1470`, the retry at `1153`, and `350`) run on at most `max_block_parents = 16` parents, because `sub_tips` is replaced by the capped parent set (`processor.rs:1161-1162`). The shared `DbConflictZoneColoringStore` (`storage.rs:275`) and `blocks_missing_colorings` (`manager.rs:475, 484`) skip already-colored blocks, so repeated probes at the same `(conflict_genesis, k)` do not re-walk the whole zone. Each new `k` in `RankSearcher::search` still can.
+5. **Line-number slips:** `virtual_stores.upgradable_read()` is at `processor.rs:295` (not 293); `if parents_no_sp != cg_hashset` is at `processor.rs:1153` (not 1152); `DagknightExecutor::rank()` spans `dagknight/protocol.rs:314-377` (not 322-370).
+6. **Lower realized DK BPS is a consequence of storm onset, not a pre-existing layout confound.** Before `tips >= 10`, DK median BPS was `7.76` (first 40 s `7.92`), close to GD `8.13`. After onset, DK realized BPS fell to a median of `3.49` while miners kept hashing. Miner logs agree: DK miners found `7.53–8.00` blocks/s and `139–934` submissions per trial were rejected with `"route is full"`; GD found `8.00–8.41` blocks/s with `0` such rejects. This does **not** by itself prove the H6 loop; it shows the realized-rate drop follows the storm.
+
+What would establish H6: per-function timing that separates `resolve_virtual()` wall time, `HeaderProcessor` `dagknight()` time, and `KColouringLockKey` write-lock wait, plus the age of the parent set served by `build_block_template()`, on DK trials at 500 ms. That run is pre-registered in Amendment 6.
+
+## Amendment 6 — Pre-registration of a discriminating per-function timing run (Run 29) (2026-12-31, 22:00 Brussels, before any timing data)
+
+**Question:** During a DK storm at 500 ms on `desk4`, where does node CPU and wall time go: `VirtualStateProcessor::resolve_virtual`, `HeaderProcessor` `dagknight()`, or waiting on the `KColouringLockKey` write lock? And does `build_block_template()` serve a stale parent set while `resolve_virtual()` is in progress?
+
+**Method (preferred):** a private instrumented build of `rusty-kaspa@9e266408` that adds wall-clock timers and does not change consensus results:
+- `resolve_virtual()` entry/exit duration, and whether the call overlapped a template build.
+- `HeaderProcessor` `dagknight()` duration and call count (`header_processor/processor.rs:359`).
+- Wait time to acquire the `KColouringLockKey` write lock in `fill_zone_data` (`manager.rs:450`), plus hold time.
+- `build_block_template()` (`processor.rs:1659`): timestamp and hash of the virtual parent set returned, compared with the parent set committed by the most recent completed `resolve_virtual()`. Template age = time since that commit, and a stale flag if the returned parents differ from the latest committed virtual parents.
+
+**Fallback:** if an instrumented build is not feasible before the two-host run, a Linux `perf` profile of the same `desk4`-equivalent layout, labelled as attribution by sampled stacks rather than exact timers. No Linux devnet will be started while another operator is using that host.
+
+**Design:** 3 DK trials and 3 GD trials, `desk4`, 500 ms ±15%, 300 s active, 90 s settle, same affinity as Run 27. GD is the control. These trials are diagnostic and are **not** added to the Run 27 storm counts.
+
+**Decision rules (descriptive, pre-registered):**
+- H6's virtual-processor account is **supported as the dominant contributor** only if, in DK storm windows, `resolve_virtual()` accounts for the majority of the extra node wall time relative to GD, and template builds during those calls return a parent set older than the latest committed virtual parents.
+- If `HeaderProcessor` `dagknight()` or `KColouringLockKey` lock wait accounts for a comparable or larger share, H6 is **revised**: the storm is DK coloring cost spread across the header and virtual paths, not a single-threaded virtual stall plus stale templates.
+- If neither pattern is clear, H6 stays **fits, not established**.
+
+**Safety:** instrumented binary is private devnet only. If instrumentation reveals a consensus disagreement between instrumented and uninstrumented nodes, stop and report privately before publishing.
