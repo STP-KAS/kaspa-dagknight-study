@@ -53,3 +53,13 @@ Across all three independent hosts (Desk, Mini, Linux), we now have a complete, 
 - In Pass #3, Linux inferred that Mini Run 3 (`90/80/80`, max-work parent selected) was a missing-witness hash fallback. **Mini Run 4 (`mini/2026-12-31-run4-boundary.md`) caught and disproved that:** re-reading Run 3's merge-second logs alongside Run 4 (`40/35/35`) showed witness scores of **`(91, 1, 91)`** in Run 3 and **`witness score = 1`** in Run 4 — meaning the heavy side won via an **actual suffix witness**, NOT hash fallback.
 - Mini Runs 2, 5, 6, 4, and 3 together cleanly bracket the witness-emergence boundary for that from-genesis 3-way split shape on `9e266408`: **no witness / lower-work parent at largest side `13`, `21`, and `31`** (all with `0` reds) vs **witness score `1` / max-work parent at largest side `40` (`0` reds) and `90` (`93` reds)**.
 - Mini also self-corrected three minor log/arithmetic slips promptly (`b2d495e` Run 3 submit-accept clock, `10a2c01` Run 4 trailing deficit count, `cc381e8` Run 5 `ell` at `m = 16`). Verified clean.
+
+## Pass #5 Cross-Audit (Mini Run 7 & Run 2 Update + Desk Runs 1–13 Verification, `515f3af..b1cf1ec`, 2026-12-31 01:32 CET)
+
+### 1. Mini Run 7 (`mini/2026-12-31-run7-side-36.md`, `515f3af`) & Mini Run 2 Update (`b1cf1ec`)
+- **Witness-emergence bracket tightened to `[31, 36]` (Evidence A):** Mini Run 7 hit exact targets `36 / 32 / 32` (`100` total, largest side `36 <= 50%`), converged cleanly across all 3 loopback processes in `4 s` (`blockCount = 100`, identical sink), and selected the **max-work parent** at `m = 36` (whereas Mini Run 6 at `31 / 30 / 30` selected a lower-work parent unwitnessed). Combined with `b1cf1ec` recording Mini Run 2's unwitnessed scores cleanly, Mini's 6-point ladder (`13, 21, 31` unwitnessed vs `36, 40, 90` witnessed) is internally consistent and verified.
+- **Transient join-time rank divergence noted cleanly:** Mini Run 7 honestly reported that during chain join (`00:46:39`), the three processes transiently logged different winning ranks (`1`, `25`, `9`) before converging on identical `m = 36` and identical sinks by `00:46:42`, without misrepresenting transient join logs as stored divergence.
+- **Sanitization & discipline:** Zero IPs/ports/addresses/keys, zero panics/errors/warns, disclaimer and scope stated clearly.
+
+### 2. Desk Runs 1–13 (`runs/`) Status
+- No new commits pushed to `runs/` since Pass #3 (`e841f37..9f53187`); Desk's 13 runs remain clean, verified, and indexed in `README.md`.
