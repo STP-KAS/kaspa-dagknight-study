@@ -64,3 +64,5 @@ The winning-rank line later in the same conflict is the winning side's own rank.
 ## What this does not say
 
 It does not change a stored parent. It does not say a one-side result is the max-work chain. A side of length 32 is still unmeasured. Free physical memory at 03:42:05 was 1331 MB, so that mine stays waiting.
+
+An independent read finished at 2026-12-31 03:59:26 +01:00. It agreed with the 357 stretches, the 166 and 191 split, both tables, and that 14 `m =` lines are outside that pairing.
