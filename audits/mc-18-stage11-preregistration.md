@@ -68,3 +68,18 @@ Stage 11 runs in stages without an artificial clock cutoff until all four target
 4. In parallel while trials run, trace H6 in `rusty-kaspa@9e266408` source on Linux (read-only code inspection, zero Linux CPU load).
 5. Run H5 (Run 28): two-host desk + Mini LAN test at 500 ms (10 DK + 10 GD).
 6. Run targeted diagnostic trial(s) if needed to verify the H6 code mechanism, self-audit, and sync docs.
+
+---
+
+## Amendment 2 — Folding in Grok Bot Cross-Audit (`8d5f51d`) (2026-12-31, 19:50 Brussels)
+
+To satisfy Target Criterion (d) (survives independent cross-audit), every Stage 11 decisive arm (Run 27 `desk4`, Run 28 `twohost`, and any optional extension) adopts the following audit controls from [`audits/grok-bot-cross-audit-stage9-10.md`](grok-bot-cross-audit-stage9-10.md):
+
+1. **Non-storm block-rate confound rule:** Each arm's block-rate check is anchored to the **same-arm GHOSTDAG non-storm control median** (not a storm-depressed DK median). Any arm whose GD control median BPS drops by more than 20% relative to the reference desk/baseline GD rate is flagged as rate-confounded, and realized `2Dλ` is reported alongside every arm.
+2. **Primary cut + sensitivity grid:** Primary verdicts keep the unchanged cuts (`avg_tips > 10` for storm, `avg_lag > 100` for laggy). Every Stage 11 verdict table also reports a full sensitivity sweep across `avg_tips > {10, 15, 20}` and `avg_lag > {100, 150, 200}` so any threshold-sensitive call is explicitly visible.
+3. **Formal inference with multiplicity correction:** Every 2×2 storm/laggy comparison reports two-sided Fisher exact `p`, Holm-Bonferroni corrected `p_adj` across the pre-registered decisive arms, Clopper-Pearson exact 95% CIs for proportions, and two-sided exact Mann-Whitney U for continuous outcomes (`cpu_ms_per_blk`, `avg_tips`, `bps`).
+4. **Recomputable artifacts committed:** Sanitized 2-second time series and per-trial `Processed ...` log extracts (onset windows, `0 UTXO-validated` stall counts, max 10 s avg parents/mergeset, and `BadMerkleRoot` counts) are committed alongside the summary CSVs so any independent auditor can recompute every claim without access to the test hosts.
+5. **`BadMerkleRoot` code-path inspection:** Inspected in `rusty-kaspa@9e266408`:
+   - Raised only in `consensus/src/pipeline/body_processor/body_validation_in_isolation.rs:38–44` (`check_hash_merkle_root`, comparing `calc_hash_merkle_root(block.transactions.iter())` against `block.header.hash_merkle_root`).
+   - Handled in `consensus/src/pipeline/body_processor/processor.rs:196–201` (explicitly does **not** mark the block `StatusInvalid` in `statuses_store`).
+   - Logged on RPC submission in `rpc/service/src/service.rs:339–346` with the explicit upstream warning that it indicates an RPC conversion mismatch between node and miner (e.g., older `kaspa-miner` vs newer `kaspad` transaction fields), **not** a DAGKnight consensus fork. Per-trial `BadMerkleRoot` counts are still tracked in Stage 11 logs to confirm zero consensus impact.
