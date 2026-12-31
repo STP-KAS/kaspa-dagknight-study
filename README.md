@@ -166,6 +166,7 @@ flowchart LR
 | **Mini** | Logged g(m) | 2026-12-31 03:40 | Re-read, every `m =` line | No new mine. 180 lines. Logged `g` is the integer square root on all of them. 111 are smaller by 1 than the smallest integer whose square is at least `m`. Logged `ell` matches on all 180. | [mini/2026-12-31-g-of-m.md](mini/2026-12-31-g-of-m.md) |
 | **Mini** | Rank search | 2026-12-31 03:47 | Re-read, what rank the search returns | No new mine. 357 probe stretches match the ladder. 166 are followed by an `m =` line equal to that rank. 191 have no `m =` line. 14 `m =` lines are outside that pairing. | [mini/2026-12-31-rank-search.md](mini/2026-12-31-rank-search.md) |
 | **Mini** | Winning rank | 2026-12-31 04:02 | Re-read, the winning side's own rank | No new mine. 343 of 357 stretches have a winning-rank line. 27 are one above the returned rank. 14 that return 0 have no such line. No attached line is anything else. | [mini/2026-12-31-winning-rank.md](mini/2026-12-31-winning-rank.md) |
+| **Mini** | Voting deficit | 2026-12-31 04:08 | Re-read, every voting-deficit line | No new mine. 6102 lines. Every logged work is 497326. Every deficit is that work times the integer square root of `k`. None differ. | [mini/2026-12-31-voting-deficit.md](mini/2026-12-31-voting-deficit.md) |
 
 ---
 
@@ -275,3 +276,5 @@ Every `m =` line in those logs, including lines that are not gap-free, numbers 1
 The rank search on this pin returns its last successful probe. 357 probe stretches in those logs match the ladder of 0, 1, and the powers of two, then the integer midpoint. 166 are followed by an `m =` line equal to that rank. None differ. 191 have no `m =` line before the next search, which is what a one-side result logs. 14 `m =` lines are outside that pairing, nine of them run 7 `m = 36`. An independent read at 03:59:26 agreed with those counts. [Mini rank search](mini/2026-12-31-rank-search.md).
 
 The winning-rank line on those stretches is the winning side's own rank. 343 have that line before the next search. 134 multi-side lines match the returned rank and 27 are one above it, including all 12 of run 4's returned rank 39, which is winning rank 40. 182 one-side lines match the returned rank. The other 14 stretches return 0 and have no winning-rank line before the next search. An independent read at 04:08:24 agreed with those counts. [Mini winning rank](mini/2026-12-31-winning-rank.md).
+
+Every voting-deficit line in those logs numbers 6102. On this pin that deficit is the conflict-genesis work times the integer square root of `k`. Every logged work is 497326, and every deficit matches that product. These lines are not the 357 rank searches. A probe can log the deficit once per side. [Mini voting deficit](mini/2026-12-31-voting-deficit.md).
