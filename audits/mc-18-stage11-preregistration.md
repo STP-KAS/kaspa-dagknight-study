@@ -148,3 +148,23 @@ What would establish H6: per-function timing that separates `resolve_virtual()` 
 - If neither pattern is clear, H6 stays **fits, not established**.
 
 **Safety:** instrumented binary is private devnet only. If instrumentation reveals a consensus disagreement between instrumented and uninstrumented nodes, stop and report privately before publishing.
+
+---
+
+## Amendment 7 — Interleaved desk4 delay series (Run 30), pre-registered 2026-12-31 23:10 Brussels, before any interleaved data
+
+**Gap:** Run 27 (desk4, 500 ms, DK 7/10 storms) and Run 27b (desk4, 300 ms, DK 0/10 storms) were sequential, not interleaved. Time of day and background public TN14 load are therefore confounded with delay.
+
+**Design:** desk4 layout, same binary, same three 1-thread miners, 300 s active, 90 s settle. Ten DK trials: five at 300 ms and five at 500 ms, in one randomized order fixed before launch (seed recorded in the run report). GD is not repeated here; Run 27 and Run 27b already have 10 GD trials each at those delays, and this series asks only whether DK storms follow delay when order is mixed.
+
+**Background load:** for each trial, record the public TN14 node's CPU time and the public TN14 miner's CPU time over the active window, plus desk free RAM at trial start. These are covariates, not exclusion rules.
+
+**Also logged per trial:** realized BPS, miner found BPS, submitted BPS, route-full rejects, CPU ms/block, avg tips, max tips, avg lag, convergence.
+
+**Decision rule:**
+- If 500 ms DK storms in at least 3 of 5 and 300 ms DK storms in at most 1 of 5, the delay contrast survives interleaving.
+- If both delays storm at similar rates, or neither does, the earlier sequential contrast is not confirmed and the sequence/background explanation stays open.
+- Any other split is inconclusive and will be reported as such.
+- Storm cut stays avg tips > 10. Sensitivity at tips 15 and 20 is reported too.
+
+**Bracket:** only if the interleaved series shows storms at 500 ms and not at 300 ms, run four DK trials at 400 ms, desk4, same settings, to see whether onset sits between 300 and 500. Four trials are descriptive, not a decisive arm.
