@@ -22,6 +22,8 @@ On each of the 24 files those two histograms have the same total. There is one w
 
 By run, that is the same returned ranks and the same totals as the winning-rank page's 27 one-above lines: run 2 at 10 (3), run 4 at 30 (3) and at 39 (12), run 6 at 25 (3) and at 26 (3), run 9 at 28 (3). The per-process split is from this histogram match.
 
+An independent read, written up at 2026-12-31 05:50:25 +01:00, agreed. It reported no failed file, the same seven files and the same steps, 27 steps in total, 17 files that need none, and no step of two or more or downward.
+
 ## What this does not say
 
 It does not say a particular search produced a particular line. It does not say these 27 steps are the same 27 lines as on the winning-rank page. That page counted attached lines on the 357-stretch cut. These 27 are what the two histograms require. A side of length 32 is still unmeasured. Free physical memory at 05:41 was 1031 MB, so that mine stays waiting.
