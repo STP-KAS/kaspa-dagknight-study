@@ -1,0 +1,12 @@
+arm,mode,delay_ms,trial,active_s,target_bps,miner_kind,blocks,bps,offered_bps,accepted_bps,rate_metric_bps,rate_ok,cpu_pct_node,cpu_ms_per_blk,avg_tips,max_tips,storm_10,storm_15,storm_20,avg_lag,max_lag,laggy_100,laggy_150,laggy_200,sink_agree_pct,ibd_lines,orphan_lines,proxy_p50_ms,proxy_p95_ms,converged,panics,errors
+split-7.2,DK,300,1,302,7.2,poisson,1607,5.31,7.35,7.35,5.31,False,4.6,8.66,1.3,3,False,False,False,362.3,672,True,True,True,0,34,151,306.5,341.2,False,0,0
+split-7.2,GD,300,1,302,7.2,poisson,2303,7.62,7.66,7.66,7.62,True,2.2,2.89,1.96,3,False,False,False,7.1,28,False,False,False,0,0,76,306.4,340.9,True,0,0
+split-7.2,DK,300,2,302,7.2,poisson,2276,7.53,7.57,7.57,7.53,True,2.8,3.68,1.96,3,False,False,False,7.3,24,False,False,False,0,0,89,306.4,340.5,True,0,0
+split-7.2,GD,300,2,302,7.2,poisson,2229,7.37,7.41,7.41,7.37,True,1.8,2.41,1.98,3,False,False,False,5.6,16,False,False,False,0,0,38,306.2,340.8,True,0,0
+split-7.2,DK,300,3,302,7.2,poisson,2235,7.39,7.43,7.43,7.39,True,2.6,3.52,1.94,3,False,False,False,6.3,19,False,False,False,0,0,61,306,341.1,True,0,0
+split-7.2,GD,300,3,302,7.2,poisson,2237,7.4,7.44,7.44,7.4,True,1.8,2.45,1.95,3,False,False,False,5.7,21,False,False,False,0,0,38,305.5,341,True,0,0
+split-7.2,DK,300,4,302,7.2,poisson,2357,7.79,7.84,7.84,7.79,True,3.1,3.99,1.98,3,False,False,False,6.5,18,False,False,False,0,0,74,306.2,340.8,True,0,0
+split-7.2,GD,300,4,302,7.2,poisson,2144,7.09,7.13,7.13,7.09,True,1.7,2.42,1.92,3,False,False,False,5,20,False,False,False,0,0,41,305,340.5,True,0,0
+split-7.2,DK,300,5,302,7.2,poisson,2265,7.49,7.53,7.53,7.49,True,2.9,3.85,1.93,3,False,False,False,5.8,19,False,False,False,0,0,72,305.7,341.1,True,0,0
+split-7.2,GD,300,5,302,7.2,poisson,2282,7.55,7.59,7.59,7.55,True,1.9,2.58,1.85,3,False,False,False,5.7,20,False,False,False,0,0,28,306.4,341,True,0,0
+split-7.2,DK,300,11,302,7.2,poisson,2229,7.37,7.41,7.41,7.37,True,2.9,3.95,1.94,3,False,False,False,4.6,16,False,False,False,0,0,42,305.2,341.1,True,0,0
