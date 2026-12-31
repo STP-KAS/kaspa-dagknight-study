@@ -44,3 +44,7 @@ The nine stdout logs contain 3 lines with a witness score below 0. All three are
 ## What this does not say
 
 The lower-work parent on runs 2, 5, and 6 was already logged. This page adds that those tie-breaks stopped at `ell + 2` with both scores still at the initial horizon value. It does not say a witness sits in the unvisited tail. It does not map a score of 1 onto a block. It does not move the bracket. Largest side 31 stored a lower-work parent. Largest side 33 stored the max-work parent. A side of length 32 is still unmeasured.
+
+On these eight max-m searches, F is one more than the longest isolated side already logged for that run: 14, 22, 32, 34, 34, 37, 41, and 91 against longest sides 13, 21, 31, 33, 33, 36, 40, and 90. That includes runs 2, 5, and 6, where that longest side is not one of the two tie-break sides.
+
+An independent read of these stdout logs finished at 2026-12-31 03:31:12 +01:00. It agreed with the complete-stanza totals, the scan lengths, the run 6 split of 9 lines at 00:39:24 and 3 at 00:39:27, the three negative scores, and the pin formulas `ell + 2` and `horizon - 1 - position`.
