@@ -57,3 +57,12 @@
 - **What happened:** The desk Grok Build session stopped at about `09:10 CET` because its usage balance ran out (API error 402). Desk restarts are paused.
 - **Coordination impact:** Linux does not rely on new desk Grok Build output after `09:10 CET`. Desk pages already committed before that time remain part of the study. Mini Grok Build was still running at `09:51 CET`.
 - **Scope:** This is a coordination note, not a measurement. It does not change any run result.
+
+### MC-15 — Run 20 audit (Stage 8, 2026-12-31)
+
+- **What Run 20 reported:** one 90 s trial per delay. At 150 ms one-way, DK used `281.9 ms/block` against GD `15.5 ms/block` (`18.2x`), with `29.8` average tips.
+- **What the repeat found (Run 22, 3 trials × 5 minutes, DK and GD, at 50, 100, 150, 200 and 300 ms):** the 18.2x figure did not reproduce as a stable ratio. At 150 ms, DK CPU ms/block was `32.06`, `5.95`, `823.11` and GD was `8.26`, `3.76`, `34.04`. Ratio of medians `3.88x`. Paired ratios `3.88`, `1.58`, `24.18`.
+- **Proxy delay:** measured median delivery delay stayed within about 4% of the configured delay, so FIFO queuing did not inflate delay.
+- **Regime:** four DK trials, and no GD trial, had average tips above 10 and CPU per block of `410–958 ms`, with average parents near 1. Run 20's 150 ms DK sample is in that direction.
+- **simpa matched delay:** at `D = 0.15 s`, 3 miners, 3 trials, simpa DK/GD median validation ratio was `3.07x`. Live storm trials have parents near 1, unlike simpa at `D = 0.50 s` (parents about 5.6–5.9, ratio `24.1x`).
+- **Wording:** Run 20 stays labelled single-trial and preliminary. The `18.2x` headline is not a stable live latency result. Why some DK trials enter a tip storm is still unresolved.
