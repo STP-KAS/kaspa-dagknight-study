@@ -48,3 +48,7 @@
 ### MC-12 — No-Restart TCP-Proxy + `addPeer` Partition Method (Run 18, 2026-12-31 05:08 CET)
 - **What changed:** Replaced Run 16's node-restart partition method (`10.64–10.70 s` startup-dominated floor) with a live bidirectional TCP proxy (`/cut` and `/heal`) + `addPeer` RPC (`isPermanent: false`, `--unsaferpc` in closed lab).
 - **Why:** Isolates true P2P sync + consensus reorg latency (`102–254 ms` through `100v80`, `1,731 ms` DK vs. `917 ms` GD at `250v200`) without node-startup or reconnect-backoff artifacts.
+
+### MC-13 — Run 20 Audit Initiated (Stage 8, 2026-12-31 07:22 CET)
+- **Why:** Run 20 used a single 90 s trial per delay and showed a non-monotonic `18.2x` live DK CPU jump at `150 ms` (`29.8` tips, `111.6%` CPU/node) where nominal `2Dλ ≈ 3` would predict `~3x` in `simpa`.
+- **Action:** Marking Run 20 as single-trial and preliminary until Run 22 completes: 3 independent 5-minute trials per delay across `50, 100, 150, 200, 300 ms` (DK vs. GD), instrumented with proxy delivery-delay telemetry (`p50/p95/max` wait ms + queue depth), per-block mergeset/tip distributions, and a matched-effective-`D` `simpa` check.
