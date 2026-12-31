@@ -99,3 +99,12 @@ Full technical detail in [`docs/dk-deep-dive.md`](docs/dk-deep-dive.md#open-ques
 - It does **not** claim that `simpa`'s `17.5x–57.7x` high-delay slowdown is immutable; our own quick `ZoneSnapshot` prototype already recovered `1.17x–1.33x` median paired speedup without changing consensus.
 - It does **not** claim that delay is irrelevant to DK tip storms. Run 25 moved the miners off the node cores at 500 ms and DK storms fell from 5 of 5 pinned trials to 1 of 5 split trials, but one split trial still stormed. The unpinned 300 ms control is only 3 DK trials and does not decide H2.
 - It does **not** evaluate public TN14 or mainnet (neither was touched).
+
+---
+
+## 10. Study Order and External Review (31 Dec 2026)
+
+| Item | What it is | Link |
+| --- | --- | --- |
+| **Study order (MC-21)** | Living plan for the next stages: Stage 11 (running, DAG Knight tip-storm cause on desk and Mini), Stage 12 (DAG Knight × post-quantum / v2.3), Stage 13 (closed owned-network stock-versus-patched validation of the four advisories), and optional Stage 14 (clean, non-triggering public-TN14 load, only with stp's explicit go-ahead). Planning only; it does not change the Stage 9 or Stage 10 conclusions above. | [audits/MC-21-study-order.md](audits/MC-21-study-order.md) |
+| **External review by Claude (family), 30 Dec 2026** | Review of [STP-KAS/tn-security-advisories](https://github.com/STP-KAS/tn-security-advisories), added at stp's request. MC-21 adopts its "Read this first" constraint: unpatched crash/DoS triggers stay off public TN14. | [PDF](audits/external/claude-brother-tn-security-advisories-review-2026-12-30.pdf), [text](audits/external/claude-brother-tn-security-advisories-review-2026-12-30.txt), [folder note](audits/external/README.md) |

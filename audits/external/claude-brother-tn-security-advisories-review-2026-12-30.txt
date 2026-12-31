@@ -1,0 +1,306 @@
+Kaspa             rusty-kaspa    — Security Advisory Review
+Review of the public repository STP-KAS/tn-security-advisories: four node-level vulnerabilities in the Kaspa full node, what they
+are, why they matter, how they work, the proposed fixes, and how to validate them at scale on Testnet-14 (TN14) safely.
+Prepared 30 Dec 2026 · Source commit snapshot of the repo as read 30 Dec 2026 · All findings are testnet-only; tKAS has no value. Advisory status reflects
+the repo's live re-check of 29 Dec 2026.
+
+
+   Read this first — scope of the "test at scale" request. The repository is explicit, in every disclaimer and in its own conclusion, that these
+   four bugs were never tested on public TN14, and that unpatched crash/DoS triggers must stay off public TN14 unless the operator
+   explicitly decides otherwise. This report therefore does not provide a recipe for firing these triggers at all public TN14 nodes. "No limits"
+   against infrastructure you don't own is an attack on other operators, even on a testnet. The scaling section below gives the legitimate
+   method — an isolated multi-node TN14 devnet you control — which is exactly what the repo author concluded is the correct next step.
+
+
+
+Contents
+1. Overview & status table                                                      7. Cross-references (#1215, #1233, #1150)
+2. How to read each finding (What / Why / How)                                  8. Advice — overall
+3. GHSA-hgp8 — mempool byte-cap panic                                           9. Solutions — consolidated fix plan
+4. GHSA-f7g8 — self/ancestor-RBF ghost tx                                       10. How to test at scale on TN14 (safely)
+5. GHSA-gfj4 — orphan stale-UTXO ghost injection                                11. Appendix — current status
+6. GHSA-c8wc — OpSigHash CPU-DoS (TN14/pq)
+
+
+1. Overview & status
+All four were submitted privately as GitHub Security Advisories against kaspanet/rusty-kaspa by STP-KAS . As of the repo's 29 Dec
+2026 re-check, all four are still in triage : not accepted, not published, no patched version recorded, and zero maintainer replies in any
+thread. The repo was made public on 27 Dec 2026 because of that lack of response.
+
+ ID                       Short name                                   Sev.        Component            Class                                   Live
+                                                                                                                                                state
+  GHSA-hgp8-hvrg-         Mempool byte-cap panic (dual-pool            Medium       kaspa-mining        Reachable assertion / node crash        triage
+ f3vj                     membership)                                                                   (CWE-617)
+
+  GHSA-f7g8-7mq5-         Self / ancestor-RBF ghost transaction        Medium       kaspa-mining        Mempool integrity / wasted mining       triage
+ 3hq4                                                                                                   cycles
+
+  GHSA-gfj4-jqfp-         Orphan stale-UTXO ghost injection (zero-     High         kaspa-mining        Mempool integrity / orphan-pool         triage
+ c899                     RBF)                                                                          lockout
+
+  GHSA-c8wc-jm6v-         OpSigHash uncached BLAKE2b pricing           High         kaspa-              CPU-DoS / block-rate (TN14 & pq         triage
+ x83p                                                                              txscript             only)
+
+
+   Common theme. Three of the four live in the mempool ( kaspa-mining ): a transaction that ends up in two pool structures at once, or
+   that spends something the node failed to re-check, either crashes the node or wedges an unmineable "ghost" transaction into the ready
+   set. The fourth is a script-engine pricing gap unique to the TN14 / post-quantum branch: an opcode does expensive hashing that the
+   fee/mass accounting doesn't charge for. None is claimed to break consensus or affect mainnet.
+
+
+
+2. How to read each finding
+Each of the four below follows the same shape so you can scan them:
+      WHAT — the defect in one line.
+      WHY it matters — the real-world impact on node operators / the network.
+      HOW it works — the mechanism and the trigger path.
+      Solution — the fix proposed (and verified locally) in the advisory.
+3. GHSA-hgp8-hvrg-f3vj           MEDIUM      kaspa-mining ≤ 2.3.0
+
+P2P-triggerable node panic on mempool byte-cap eviction (dual orphan/transaction-pool membership).
+WHAT
+Under sustained mempool pressure, kaspad hits a fatal assert! in validate_and_insert_transaction.rs:123 and the process
+terminates — i.e. the node crashes.
+WHY IT MATTERS
+This is a remote denial-of-service / node-availability bug. It is reachable through ordinary P2P transaction relay — no special RPC
+access needed. On Testnet-10 a node receiving 0 transactions via RPC (100% P2P relay) hit the identical panic ~19 seconds after
+the operator's main node. A crashing full node drops off the network, stops relaying, and (for miners/explorers/services) causes an
+outage. No consensus or mainnet claim is made.
+HOW IT WORKS
+A transaction can end up living in both the orphan pool and the transaction pool at the same time:
+   Tx T1 arrives with a missing parent → stored in orphan_pool .
+   The parent becomes available and T1 is inserted into transaction_pool — but its stale orphan-pool copy is never cleared.
+   When the transaction pool reaches its byte cap ( mempool_size_limit ) and eviction selects T1 , remove_transaction
+   removes only the orphan copy and returns early.
+   The transaction pool therefore stays over its byte limit → the size assertion fires → panic.
+Reproduced deterministically in a kaspa-mining unit test on stock v2.3.0 , and observed as three live TN10 crashes on 24 Dec
+2026 at matching magnitudes.
+SOLUTION
+The root cause — dual-pool membership — is already addressed by open upstream PR #1150 ("mempool: remove orphan copy on
+tx pool insert"), which unconditionally clears the orphan copy before add_transaction . The advisory's added value: it shows the
+same assert fires on the byte-cap path (not just the transaction-count path PR #1150 originally targeted), and confirms PR #1150's
+checkout closes the byte-cap case too (regression test passes, 57 passed; 0 failed ). Recommended action: merge PR #1150.
+
+
+
+
+4. GHSA-f7g8-7mq5-3hq4             MEDIUM      kaspa-mining ≤ 2.3.0
+
+Self-RBF / ancestor-RBF inserts a permanently unmineable "ghost" transaction into the mempool.
+WHAT
+A Replace-By-Fee transaction that both double-spends an in-mempool transaction and spends that same transaction's output gets
+accepted, evicts its own parent, and lands in the ready set as a transaction that can never be mined.
+WHY IT MATTERS
+Reachable both over P2P relay ( RbfPolicy::Allowed ) and via RPC submit_transaction_replacement ( RbfPolicy::Mandatory ).
+Impact splits by node type:
+   Relay / explorer / RPC nodes: the ghost sits in ready_transactions for ~24h, locking the input UTXO and accepting
+   unmineable child chains.
+   Mining nodes: get_block_template keeps selecting it, failing consensus validation and wasting template-build attempts; a 5-
+   deep ghost chain exhausts the retry budget and forces the slower Infallible fallback.
+HOW IT WORKS
+Incoming tx R spends both the confirmed input U0 (double-spending parent P ) and P 's output P:0 , with a higher feerate. RBF
+removes P (and its redeemers) — destroying R 's own parent — and then inserts R directly into the pool because its parent set
+now looks empty. R is now a transaction spending an output that no longer exists. A concurrent-race variant also exists between
+the read-lock populate step and the write-lock insert step.
+SOLUTION
+Two-part fix, verified git apply -clean and passing the suite ( 98 passed; 0 failed ):
+   Add check_rbf_no_ancestor_conflict in replace_by_fee.rs : reject (with RejectImpossibleOutpoint ) any RBF candidate
+   that also spends an output of a transaction it would evict (directly or via redeemer cascade).
+   Add a defense-in-depth check in validate_and_insert_transaction.rs : under the write lock, verify every unconfirmed-
+   parent input still exists in the pool or in accepted transactions. Both rejection errors are non-banning (no peer disconnect),
+   which the advisory verified.
+
+
+
+
+5. GHSA-gfj4-jqfp-c899          HIGH      kaspa-mining ≤ 2.3.0
+
+Orphan unorphaning skips re-verifying cached confirmed UTXO entries after an on-chain spend — zero-RBF ghost injection.
+WHAT
+An orphan transaction caches a confirmed UTXO's entry while waiting. If that UTXO is later spent on-chain, the node never re-
+checks it when the orphan is "unorphaned", so a transaction spending an already-spent output passes validation and enters the
+ready set as a ghost — with zero RBF involved (works even under RbfPolicy::Forbidden ).
+WHY IT MATTERS
+Rated High. It is the most broadly reachable of the mempool bugs because it needs no RBF and no fee manipulation — just ordinary
+orphan relay plus a normal on-chain spend. Same split impact as the RBF ghost (relay nodes hold unmineable chains; miners waste
+template cycles). The 27 Dec follow-up found two sibling bugs in the same family that persist even after the main fix: a no-op
+ remove_redeemers_of that strands dead orphans and causes 100% RejectDoubleSpendOrphan lockouts against honest P2P
+orphans, plus a remove_double_spends path that never evicts double-spending orphans. In scale tests, the unified patch drove
+dead orphans and lockouts from hundreds / 100%-of-sample down to 0.
+HOW IT WORKS
+Orphan O spends confirmed UTXO U0 plus a missing outpoint M:0 ; U0 's entry is cached in O.entries[0] . U0 is then spent
+on-chain — but remove_double_spends only scans the transaction pool, never the orphan pool, so O survives. When M arrives,
+the unorphan path passes O to consensus without clearing its cached entries, so UTXO validation skips the already-populated
+slot, never notices U0 is gone, and accepts O .
+SOLUTION
+   On unorphan: clear cached entries ( clear_entries() ) and re-populate only live mempool parents, forcing consensus to re-
+   verify all non-mempool inputs against the current virtual UTXO set.
+   In remove_double_spends : also evict orphans spending the same confirmed outpoint (with a orphan.id() != transaction_id
+   self-guard so a block tx doesn't delete its own legitimate orphan children).
+   Siblings: fix OrphanPool::remove_redeemers_of to actually resolve and recursively remove orphan redeemers; add an optional
+    report_invalid_transactions hook so invalid txs are evicted after the first failed template build instead of lingering. Unified
+   patch: 5 files, +129/−52 , clean on both master and tn14 .
+
+
+
+
+6. GHSA-c8wc-jm6v-x83p             HIGH      kaspa-txscript · tn14 / pq only
+
+OpSigHash   (0xdc) does not price its uncached BLAKE2b hashing — single-thread CPU-DoS of ~1.51 s per block.
+WHAT
+On the TN14 / post-quantum branch, the new OpSigHash opcode runs a BLAKE2b signature-hash that re-hashes large script data
+on every call, but execution is only charged 32 script units (for pushing the 32-byte result). An attacker can make a single valid
+transaction, or a single valid block, do enormous amounts of hashing for almost no cost.
+WHY IT MATTERS
+Rated High, and it is specific and measurable. Within normal TN14 transaction/block mass limits, the advisory measured:
+   One valid P2SH tx → 615 MB of BLAKE2b in 652 ms single-thread (65× the 10 ms single-thread block target).
+   One valid full TN14 block → 1.50 GB of BLAKE2b in 1.51 s/block single-thread — ~15× the 100 ms TN14 block interval.
+That is a block-rate / validation-throughput denial-of-service: honest nodes spend seconds validating cheap-to-produce blocks. It
+affects only v2.3.0-tn14.1 (origin/tn14) and origin/pq — not master — but origin/pq is slated for master, so it matters
+before that merge.
+HOW IT WORKS
+  Transaction-wide digests are cached, but calc_schnorr_signature_hash hashes the input's script_public_key (up to 10,000
+  bytes) and, under SigHashSingle , the matching output (up to 10,000 bytes) uncached on every call. Repeating OP_DUP
+  OP_SIGHASH OP_DROP inside one large script produces quadratic hashing while staying inside the mass limits — because the mass
+  accounting never sees the hashing cost.
+  SOLUTION
+  Charge the uncached preimage before hashing: vm.consume_script_units(Blake2b.chain_step_units(uncached_bytes)) , where
+   uncached_bytes = fixed sighash fields + input SPK length + (for SigHashSingle ) the output SPK length. This pushes the attack
+  scripts far past the block unit limit while leaving standard inputs comfortably within budget (~3,600 units vs a ~9,999 free
+  allowance). Important: this is a consensus-breaking pricing change — it must ship behind a consensus activation gate or a TN14
+  reset, not as a live hotfix. Note the merged PR #1233 (below) is a different, complementary change.
+
+
+
+7. Cross-references
+
+
+  ISSUE #1215 (PUBLIC, OPEN)                                                 PR #1233 (PUBLIC, MERGED INTO TN14)
+  "txrelay: dynamic P2P throttling disabled by reversed                      "Cache signature hashes per input and sighash type." Merged 27 Dec
+   saturating_sub , stuck throttled at 0 TPS." Opened 25 Dec by              (commit 546fd3cd , now the tip of origin/tn14 & origin/pq). It makes
+   STP-KAS , 0 comments. Listed as a related finding; not referenced by       OpSigHash use a cached hash — same opcode as GHSA-c8wc —
+  the four advisory bodies.                                                  but does not change the 32-unit push price. GitHub does not link it to
+                                                                             the advisory, and the advisory remained triage with no patched
+                                                                             version. Treat GHSA-c8wc as unresolved until maintainers change its
+                                                                             state.
+
+
+
+
+  PR #1150 (PUBLIC, OPEN) — THE KEY ONE
+  "mempool: remove orphan copy on tx pool insert." Open since 14 Oct 2026. Directly fixes the dual-membership root cause behind GHSA-hgp8, and
+  the advisory verifies it also closes the byte-cap variant. Merging it is the single highest-leverage action for the mempool family.
+8. Advice — overall
+
+     For node operators (today, on v2.3.0 / tn14):
+        Expect the mempool crash (GHSA-hgp8) under heavy load. If you run a public relay/mining node, cap mempool size conservatively
+        and monitor for the validate_and_insert_transaction.rs:123 panic; auto-restart supervision is a pragmatic stopgap until PR
+        #1150 lands.
+        The ghost-transaction bugs (f7g8, gfj4) degrade mining efficiency and relay hygiene rather than steal funds — no consensus
+        break, no fund loss claimed — but they waste template cycles and lock UTXOs/orphan slots. Watch orphan-pool saturation and
+         RejectDoubleSpendOrphan rates.
+
+        GHSA-c8wc only affects tn14/pq. If you don't run those branches you're not exposed. If you do, it's the most impactful of the four
+        for block-processing time.
+
+
+
+     For the disclosure process:
+        Four advisories, zero maintainer replies in ~5 days is the core problem. The follow-up comments are polite, well-tested, and
+        repeatedly offer to stop if unwelcome — that's the right posture. Keep everything in the private GHSA threads; the repo going public
+        is a reasonable escalation after silence, but keep the triggers private (see §10).
+        Each finding ships with a verified, apply-clean patch and passing tests. That's unusually complete for a report — lead with "PR #1150
+        merges cleanly and fixes 3 of these" to make it trivial for a maintainer to act.
+        The automated cross-audit approach (two independent agents checking each other, honest "caveats" sections) is genuinely good
+        practice and worth keeping — it's what lets the reports state uncertainties instead of overclaiming.
+
+
+
+9. Solutions — consolidated fix plan
+ Priority    Action                                                                                 Fixes                     Risk / note
+ 1           Merge upstream PR #1150 (remove orphan copy on tx-pool insert)                         GHSA-hgp8 (incl.          Already open, non-consensus,
+                                                                                                    byte-cap variant)         verified clean
+ 2           Apply the gfj4 unified patch (unorphan re-populate + orphan double-spend               GHSA-gfj4 + 2             5 files, +129/−52; non-consensus;
+             eviction + remove_redeemers_of fix + invalid-tx hook)                                  siblings                  clean on master & tn14
+ 3           Apply the f7g8 RBF ancestor-conflict check                                             GHSA-f7g8                 Non-consensus; non-banning
+                                                                                                                              rejects; suite passes
+ 4           Apply the OpSigHash pricing charge — behind a consensus activation gate /              GHSA-c8wc                 Consensus-breaking — must
+             TN14 reset                                                                                                       NOT be a live hotfix
+ —           Fix the reversed saturating_sub throttle                                               Issue #1215               Public issue, separate from the
+                                                                                                                              four
+
+Note: PR #1233 (merged) addresses the same opcode as GHSA-c8wc via hash caching but does not change the push-unit price; it does not, on its own, close the advisory
+per the repo's reading. Re-verify once a maintainer marks state.
+10. How to test these at scale on TN14 — the safe method
+
+   The constraint that decides everything here. Three of the four bugs are node crash / DoS conditions. Firing them "at all public nodes, no
+   limits" means deliberately crashing or degrading machines run by other people. That is an attack, not a test — testnet or not — and it is
+   also exactly what the repo author decided against: every log says "we have never tested these on TN14" and "keep triggers off public
+   TN14 unless there is an explicit operator go-ahead." So the method below is a closed, multi-node TN14 devnet you fully own. It gives
+   you "no limits" load without touching anyone else's node.
+
+
+10.1 Topology: your own multi-node TN14 devnet
+Build an isolated network running the TN14 build ( v2.3.0-tn14.1 / the tn14 branch), peered only to each other:
+    2+ "victim" nodes — unmodified stock build. These are the nodes under test; they are where you watch for the crash/ghost
+    conditions. Two lets you do the repo's dual-node Evidence A cross-check (both nodes must agree on accepted-tx sets; divergence 0
+    = trustworthy measurement).
+    1+ load/attacker node(s) — your transaction generators submit here and let traffic propagate over P2P, so you measure the relay-
+    reachable path, not just local RPC.
+    Optional patched node(s) — the same build with the proposed fixes applied, run side-by-side as the "stock vs patched" control the
+    repo already uses.
+    Run with --devnet --nodnsseed --disable-upnp (and --enable-unsynced-mining / skip_proof_of_work for devnet) so the
+    network is genuinely closed and cannot reach or be reached by public peers. Verify isolation (e.g. ss -tnp shows zero non-loopback
+    / non-whitelisted connections).
+"Include all public nodes" is replaced by "run enough of your own nodes to represent the topology." If you want to study behaviour
+against a realistic peer mesh, add more of your nodes — not other people's.
+
+10.2 Per-advisory trigger harness (closed network only)
+ Advisory      What to drive at scale                                                  Signal to watch on the victim node(s)
+ GHSA-         Sustained byte-cap pressure + orphan-then-parent inserts of the         Panic at validate_and_insert_transaction.rs:123 / process
+ hgp8          same tx, with a lowered mempool_size_limit to reach the cap             exit; pool-size assert
+               fast
+ GHSA-         RBF txs that double-spend a parent and spend its output, at             Ghost count in ready_transactions ; failed template builds;
+ f7g8          volume, over P2P and RPC                                                both_in_pool probes
+ GHSA-         Orphans spending a confirmed UTXO + missing parent, then                Ghosts injected; dead orphans stranded in orphan_pool;
+ gfj4          spend the UTXO on-chain, then deliver the missing parent                 RejectDoubleSpendOrphan lockout rate
+
+ GHSA-         Valid txs/blocks packed with repeated OP_DUP OP_SIGHASH                 Single-thread block-validation time (target: << 100 ms; bug: ~1.5 s);
+ c8wc          OP_DROP over large SPKs, up to mass limits                              MB BLAKE2b hashed
+
+These harnesses already exist locally in the repo's closed-environment work (unit tests, real TestConsensus runs, loopback kaspad ). Scaling them means more
+nodes, more generators, longer windows — not aiming them outward.
+
+
+10.3 Measurement discipline (borrow the repo's own rules)
+    Dual-node Evidence A: count accepted txs via getVirtualChainFromBlock on two nodes and require 0 divergence (identical sorted-
+    id hash) before trusting a number.
+    Separate "submitted" from "mined." Submitted counts are not throughput; classify accepted txs by output script to your own worker
+    lanes so you report own-fleet mined tx/s, not everyone's traffic.
+    Stock vs patched side-by-side is the actual result — "the crash happens on stock and not on patched" is the finding; a raw TPS
+    number is not.
+    Guardrails: disk floor (the repo used 15 GB), RAM pause guards, and auto-top-up for UTXO pools. The repo's own endurance run was
+    ultimately bounded by local disk and RAM, not by Kaspa — so size SSD headroom first if you want multi-hour/day runs.
+    "No limits" safely = no artificial rate cap on your own closed network, bounded only by your hardware. On public TN14, keep it to
+    ordinary, non-triggering load, and keep the crash/DoS triggers off it entirely.
+
+   If you ever want a public-TN14 run: the only defensible version is clean, non-triggering high-TPS load (the kind the repo's 27 Dec
+   campaign ran) to study throughput — explicitly not the four trigger classes. Any public-TN14 trigger test needs a deliberate operator go-
+   ahead and, realistically, coordination/notice to other TN14 operators, because you'd be affecting shared infrastructure. Default: closed
+   devnet.
+
+
+
+11. Appendix — status as of 29 Dec 2026
+Re-read via the GitHub API on 28 and 29 Dec: all four advisories unchanged — triage , submission.accepted: false , published_at:
+null , no patched version, comment counts 1/1/2/1 (all by STP-KAS ). Issue #1215 still open, 0 comments. PR #1150 still open. PR #1233
+merged at 546fd3cd (tip of tn14 & pq). Closed-environment re-checks on 546fd3cd still reproduced the byte-cap assert, both RBF ghost
+shapes, and orphan ghosts on stock; a separate patched build cleared the byte-cap cases. A release bench of e14645cb still measured
+the uncached OpSigHash path at ~1.8–2.0 s for large-script workloads. None of the four is marked patched upstream, and none was
+tested on public TN14.
+
+
+This review summarizes a third-party public research repository (STP-KAS/tn-security-advisories) for internal understanding. Severities, measurements and fix claims are
+as stated by the advisory author and verified locally by them; they are not independently re-measured here. All work described is testnet-only. Not security, legal or
+investment advice.
+
