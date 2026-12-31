@@ -26,7 +26,7 @@ The run recorded at 06:58:56 isolated 33, 26, and 26 and stored a lower-work par
 
 The summary marker line recorded these node-log counts. Process 1: `m =` 0 four times and 32 four times, 14 winning-rank lines. Process 2: `m =` 0 once and 32 four times, 14 winning-rank lines. Process 3: `m =` 0 once and 32 four times, 17 winning-rank lines. This page does not attach an `m =` line to the stored block. None of those summary groups is `m = 33`.
 
-The done line at 07:02:42 recorded the protected processes alive and free physical memory 1960 MB. The joiner was left running.
+Three alive lines at 07:02:42 recorded the protected processes. The done line at 07:02:42 recorded free physical memory 1960 MB. An independent read agreed with the isolated counts, the healed block count 91, the sink flag, the virtual-parent blue scores, and the later block's fields. It differed on a claim that the done line itself recorded the protected processes. The alive lines are the lines before the done line. The joiner was left running.
 
 ## What this does not say
 
