@@ -24,7 +24,9 @@ Those 3 are one process in run 4, each at `m = 1`, `ell = 1`, F of 36 blocks, ho
 
 29 further stanzas have a reference line, a scanned line, one score per declared side, and a winner, with a foreign line before that winner. The 3 cap lines are part of those 29. The comparison matches on all 29.
 
-Two `m =` lines are outside that set. One, run 7 at `m = 36` with 3 sides declared, has two side lines, F of 37, horizon 37, and a scanned line, and the next `m =` line arrives before a third side line and before a winner. One, run 7 at `m = 0` with 2 sides declared, has one side line, score 1, F of 2, horizon 2, and a winner line, and no scanned line before that winner. This page does not assign either line a result under the rule.
+Two `m =` lines are outside that set. One, run 7 at `m = 36` with 3 sides declared, has two side lines, F of 37, horizon 37, and a scanned line of 37, and the next `m =` line arrives before a third side line and before a winner. One, run 7 at `m = 0` with 2 sides declared, has one side line, score 1, then a reference of F 2 and horizon 2, then a winner whose logged index is 2. The scanned line, 2 of 2, sits after that winner. Before the next `m =` line that stretch also has two more side lines and a second winner. This page does not assign either line a result under the rule.
+
+An independent read agreed. This sentence was written at 2026-12-31 05:16:35 +01:00. It agreed: 180 `m =` lines, 149 gap-free stanzas, 83 unique minima, 66 ties, 0 winner mismatches, 0 index mismatches, 80 of the 83 unique winners not the smallest hash, tied indexes 46 at 0 and 20 at 1, 0 horizon mismatches, and the 3 run-4 cap lines with the scores above. It placed the same two run-7 lines outside that set: the `m = 36` line with no winner, and the `m = 0` line whose first winner precedes its scanned line.
 
 ## What this does not say
 
