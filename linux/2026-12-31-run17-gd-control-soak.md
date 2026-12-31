@@ -22,7 +22,7 @@
 | Lowest active 10 s `u-tps` | 265.45 | 288.37 | -22.92 |
 | Active windows below 225 tx/s | 0 | 0 | 0 |
 | Total txs included (active windows) | 1,544,050 | 1,565,879 | -21,829 (-1.39%) |
-| Effective throughput share | 100.00% every line | mixed | identical |
+| Effective throughput share | 100.00% every line | 100.00% every line (397/397) | identical |
 | Block rate (`25 s -> 3945 s`, target 10 BPS) | **8.99 blocks/s** (`+35,245` / `3920 s`) | **8.86 blocks/s** (`+34,722` / `3920 s`) | +0.13 blocks/s (+1.47%) |
 | Final converged `blockCount` / `DAA` | 38,732 (all 3 nodes identical sink) | 38,287 (all 3 nodes identical sink) | +445 blocks |
 | Final RSS MB (`L1 / L2 / L3`) | **2,499 / 2,061 / 2,361** | **2,444 / 2,054 / 2,293** | +2.3% / +0.3% / +3.0% |
@@ -41,10 +41,10 @@
 
 | Sender | Samples | Mean tx/s | Min | Max | `Has not enough funds` lines |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R1 | 0 | 0.0 | Infinity | -Infinity | 81 |
-| R2 | 0 | 0.0 | Infinity | -Infinity | 80 |
-| R3 | 0 | 0.0 | Infinity | -Infinity | 635 |
-| R4 | 0 | 0.0 | Infinity | -Infinity | 576 |
+| R1 | 395 | 100.0 | 89.0 | 101.1 | 81 |
+| R2 | 395 | 100.1 | 88.5 | 101.2 | 80 |
+| R3 | 392 | 97.6 | 61.1 | 101.1 | 635 |
+| R4 | 392 | 97.8 | 64.7 | 101.2 | 576 |
 
 ## Telemetry (5-Minute Samples, CET)
 
