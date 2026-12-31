@@ -36,6 +36,8 @@ The `m = 0`, `g(m) = 0`, `ell = 0`, `sides = 2` searches logged these reference 
 
 Each of those reference lines is the next `dk::tiebreak` line after the `m = 0` line. Runs 23 and 26 logged no `m = 0` line. In these six windows, the blue-score-2 reference line is present on each attempt that unorphaned 36 and absent on each attempt that unorphaned 32.
 
+On each of those three blue-score-2 searches, the next lines are a scan of 2 of 2 positions across 2 sides, then two rank-0 sides with witness scores 1 and 2, then the winner. The code logs the sides in index order and the winner is an index into that same order. On runs 20 and 22, index 0 has score 1, index 1 has score 2, and the winner is index 0. On run 24, index 0 has score 2, index 1 has score 1, and the winner is index 1. On all three, the winner is the side with witness score 1.
+
 The line count does not separate those two results. Run 22 logged 18 lines and unorphaned 36. Runs 23 and 26 logged 18 lines and unorphaned 32. Run 25 logged 54 lines and unorphaned 32.
 
 Witness score -1 is the value this code logs when a truncated search is still live at the horizon. Run 20 logged it 6 times. Run 24 logged it 3 times. Runs 22, 23, 25, and 26 logged it 0 times. Run 22 unorphaned 36 with none.
