@@ -22,6 +22,8 @@ On each of those seven files, the source rank of every one-above step has equal 
 
 The integers 1, 4, 9, and 25, where some file's returned-rank count is larger, are on six other files. Run 2 process 3 is larger by three at 9. Run 7 process 1 is larger by three at 1. Run 7 process 2 is larger by three at 25. Run 7 process 3 is larger by three at 9. Run 8 process 1 is larger by three at 1. Run 8 process 3 is larger by three at 4. Each of those six files needs no one-above step. On every remaining file the only integer with a larger returned-rank count is 0.
 
+An independent read, written up at 2026-12-31 06:15:25 +01:00, agreed. No file failed to parse. No transport step was negative. On each of the seven files, the source rank of every one-above step has equal returned-rank and `m =` counts. The differences it reported match the table above.
+
 ## What this does not say
 
 It does not match an `m =` line to a search, or a winning-rank line to a search. Equal counts at a source rank are not that match. It does not say the searches that step up are the searches that logged `m =`. A side of length 32 is still unmeasured.
