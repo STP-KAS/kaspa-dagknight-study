@@ -33,3 +33,4 @@ This folder is the joiner host. A count here is not a desk count and not a Linux
 | [2026-12-31 parent set](2026-12-31-parent-set.md) | 05:00 re-read | No new mine. 142 sink-search lines log `ne: false`. Zero log a parent-set change. Side 32 still unmeasured. Not a rate. |
 | [2026-12-31 desk relay reading](2026-12-31-desk-relay-reading.md) | 05:06 reading | No new mine. Desk runs 39–46. Walk tip 255 has both a matched fresh store and a 37-row fresh store. This host did not repeat them. |
 | [2026-12-31 midpoint](2026-12-31-midpoint.md) | 05:08 re-read | No new mine. 393 mid lines. Each logged k is the integer midpoint of the logged low and hi. Side 32 still unmeasured. Not a rate. |
+| [2026-12-31 dk::sp lists](2026-12-31-dksp-lists.md) | 05:09 re-read | No new mine. 2105 `dk::sp` lines. 1730 have an empty side list. 375 do not. Side 32 still unmeasured. Not a rate. |

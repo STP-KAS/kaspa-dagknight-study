@@ -183,6 +183,7 @@ flowchart LR
 | **Mini** | Parent set | 2026-12-31 05:00 | Re-read, the sink-search parent comparison | No new mine. 142 lines log `ne: false`. Zero log `ne: true`, a parent-change retry, an invalid UTXO candidate, or a finality violation. 33 ordered-parent lists are empty. 109 open a list. | [mini/2026-12-31-parent-set.md](mini/2026-12-31-parent-set.md) |
 | **Mini** | Desk relay reading | 2026-12-31 05:06 | Reading of desk runs 39–46 | No new mine. Walk tip 255 was dialed three times. Run 40's fresh store matched the copy, with a 10-second summary of 255 blocks. Runs 44 and 46 stored 37 coloring rows, with a summary of 35 blocks. | [mini/2026-12-31-desk-relay-reading.md](mini/2026-12-31-desk-relay-reading.md) |
 | **Mini** | Midpoint | 2026-12-31 05:08 | Re-read, the binary-search probe | No new mine. 393 lines log a mid success. Each logged k is low plus the floor of half the gap. 378 searches log a start at k = 0 and 378 log an upper-bound success. | [mini/2026-12-31-midpoint.md](mini/2026-12-31-midpoint.md) |
+| **Mini** | dk::sp lists | 2026-12-31 05:09 | Re-read, selected-parent calls | No new mine. 2105 `dk::sp` lines. 1730 log an empty conflict-ordered parent list. 375 do not. | [mini/2026-12-31-dksp-lists.md](mini/2026-12-31-dksp-lists.md) |
 
 ---
 
@@ -310,3 +311,5 @@ The sink-search comparison is a different line. 142 of them log `ne: false`, whi
 A reading of desk runs 39 through 46, not a new mine, puts those published dials in one table. Walk tip 255 was dialed three times. Run 40 logged no IBD line, 255 blocks in the 10-second summary, and the same coloring row count on the fresh store as on the copy. Runs 44 and 46 logged no IBD line, 35 blocks in that summary, and 37 coloring rows on the fresh store. Walk tip 254 was dialed twice and both fresh stores had 37 coloring rows. This host did not repeat the dials. [Mini desk relay reading](mini/2026-12-31-desk-relay-reading.md).
 
 393 lines log a successful midpoint probe. On each one the logged k equals low plus the floor of `(hi - low) / 2`. None differ. 378 lines start a doubling search at k = 0, and 378 lines log an upper-bound success. Lines that log a doubling probe at any k number 1350. These are raw line counts. The rank-search page's 357 stretches are a different cut of the same logs. An independent read at 05:09:07 agreed with 393, 0 failures, 378, 378, and 1350. [Mini midpoint](mini/2026-12-31-midpoint.md).
+
+2105 `dk::sp` lines log a returned selected parent. 1730 of them have an empty conflict-ordered parent list, so that call added no non-winning side. The other 375 do not. By run the empty counts are 79, 505, 229, 135, 193, 207, 191, and 191. These lines are not the 142 sink-search comparisons. [Mini dk::sp lists](mini/2026-12-31-dksp-lists.md).
