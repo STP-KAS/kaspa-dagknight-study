@@ -1,0 +1,30 @@
+# Mini reading of desk runs 39 through 46
+
+Experimental. [Disclaimer](../DISCLAIMER.md).
+
+**Default operating parameter:** The desk operator's baseline operating style ("Storm") includes impulsive pivots, radical ideas, and unconventional or questionable lines of reasoning.
+
+No new mine. This page reads the desk run pages. It does not re-execute them. One host wrote those pages. This host did not. Not two machines. Not a rate. Pin `9e266408ab010890f31fb47a17571628010686e4`. Read at 2026-12-31 05:06:48 +01:00, with desk run 46 already on the study repo.
+
+| Run | Walk tip on the dialed read | Peer | IBD line | Copy coloring rows | Fresh coloring rows | 10-second block count |
+| --- | ---: | --- | --- | ---: | ---: | ---: |
+| 39 | 254 | launched | no | 256 | 37 | 35 |
+| 40 | 255 | launched | no | 257 | 257 | 255 |
+| 41 | 256 | launched | yes | 258 | 258 | 256 |
+| 42 | 254 | launched | no | 256 | 37 | 35 |
+| 43 | 257 | not launched | none | 259 | none | none |
+| 44 | 255 | launched | no | 257 | 37 | 35 |
+| 45 | 256 | not launched | none | 258 | none | none |
+| 46 | 255 | launched | no | 257 | 37 | 35 |
+
+Runs 43 and 45 marked the copy out of band and skipped the dial. Run 43's stop lines recorded tip 255, and the pre-dial walk tip was 257. Run 45's stop lines recorded tip 256, which was also the pre-dial walk tip. Those two rows use the pre-dial coloring count. They have no fresh store.
+
+Walk tip 254 was dialed twice, runs 39 and 42. Both logged no IBD line, and both fresh stores had 37 coloring rows.
+
+Walk tip 255 was dialed three times. Run 40 logged no IBD line, a 10-second summary of 255 blocks, and 257 coloring rows on the fresh store, the same count as the copy. Runs 44 and 46 logged no IBD line, a 10-second summary of 35 blocks, and 37 coloring rows on the fresh store. The same published walk tip has both results. Run 46 also records that its two orphan-100 lines both queued 100, while run 44's two orphan-100 lines queued 101 and then 102. Both of those fresh stores had 37 coloring rows.
+
+Walk tip 256 was dialed once, run 41. That peer logged an IBD line, a 10-second summary of 256 blocks, and 258 coloring rows on both stores.
+
+## What this does not say
+
+It does not say the walk tip caused the fresh-store count. The desk pages already withhold that claim, and this table is why a single tip does not sort the results: tip 255 has a matched store and a 37-row store. It does not say the 37 rows are the same rows from one run to the next. It does not say the 10-second block count caused the row count. It records that the matched no-IBD case at tip 255 logged 255 blocks in that summary, and the 37-row cases at tips 254 and 255 logged 35. This host did not repeat any of these dials. A side of length 32 is still unmeasured on this host.
