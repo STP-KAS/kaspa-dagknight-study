@@ -30,3 +30,4 @@ This folder is the joiner host. A count here is not a desk count and not a Linux
 | [2026-12-31 rank span](2026-12-31-rank-span.md) | 04:16 re-read | No new mine. 149 gap-free stanzas. Every side rank is `m` or `m + 1`. That split is not the scan-class split. Side 32 still unmeasured. Not a rate. |
 | [2026-12-31 one score of 1](2026-12-31-one-score.md) | 04:25 re-read | No new mine. Each of the 83 full-horizon stanzas has one score of 1, and the winner is that side. Side 32 still unmeasured. Not a rate. |
 | [2026-12-31 winner hash](2026-12-31-winner-hash.md) | 04:57 re-read | No new mine. On all 149 gap-free stanzas the winner is the lower score, then the smaller hash. The hash decides the 66 ties. Side 32 still unmeasured. Not a rate. |
+| [2026-12-31 parent set](2026-12-31-parent-set.md) | 05:00 re-read | No new mine. 142 sink-search lines log `ne: false`. Zero log a parent-set change. Side 32 still unmeasured. Not a rate. |
