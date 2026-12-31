@@ -83,3 +83,20 @@ To satisfy Target Criterion (d) (survives independent cross-audit), every Stage 
    - Raised only in `consensus/src/pipeline/body_processor/body_validation_in_isolation.rs:38–44` (`check_hash_merkle_root`, comparing `calc_hash_merkle_root(block.transactions.iter())` against `block.header.hash_merkle_root`).
    - Handled in `consensus/src/pipeline/body_processor/processor.rs:196–201` (explicitly does **not** mark the block `StatusInvalid` in `statuses_store`).
    - Logged on RPC submission in `rpc/service/src/service.rs:339–346` with the explicit upstream warning that it indicates an RPC conversion mismatch between node and miner (e.g., older `kaspa-miner` vs newer `kaspad` transaction fields), **not** a DAGKnight consensus fork. Per-trial `BadMerkleRoot` counts are still tracked in Stage 11 logs to confirm zero consensus impact.
+
+---
+
+## Amendment 3 — Run 27b: Desk 4-Logical-CPU-Per-Node at 300 ms (10 DK + 10 GD) (2026-12-31, 21:08 Brussels, before any 300 ms desk data)
+
+### Why
+Run 27 (`desk4` at 500 ms, 20/20 trials) refuted H4 (DK 7/10 storms vs GD 0/10, Fisher `p = 0.00310`, 44.5× CPU/block) at a matched `~8 BPS` miner input rate (GD realized median `8.13 BPS`, DK miner input `7.53–8.00 BPS` with `139–934` `"route is full"` rejects per trial). Meanwhile, Linux Run 26 is testing `split` at **300 ms** on the 8-core Linux box (where 3 miners share 2 cores and run at lower BPS). Adding a pre-registered **`desk4` 300 ms** arm (10 DK + 10 GD) tests whether DK still storms at `300 ms` (`2Dλ ≈ 4.8`) when miner input rate is held at full `~8 BPS` and each node has 4 dedicated desktop P-core logical CPUs — separating delay (`300 ms` vs `500 ms`) from block-rate confounding.
+
+### Pre-registered setup & decision rule (Run 27b)
+- **Layout:** Identical to Run 27 (`desk4`: 3 nodes on P-core CPUs `0–3`, `4–7`, `8–11`; 3 single-thread miners + `delay_proxy_win.mjs` on CPUs `12–15`; E-cores `16–23` free of Stage 11 load).
+- **Delay:** `300 ms ±15%` bidirectional FIFO proxy.
+- **Settle window:** Raised from `30 s` to **`90 s`** (per Run 27 self-audit of 1-RTT relay drain).
+- **Trials:** 10 DK + 10 GD alternating (`desk4:DK:1,desk4:GD:1,...,desk4:DK:10,desk4:GD:10`), 300 s active each.
+- **Covariates & controls (MC-18 Amendment 2):**
+  - Record per-trial **miner input rate** (`blocks_found`, `found_bps`), **submitted rate** (`blocks_submitted`, `submitted_bps`), **`route_full_rejects`**, and **realized `bps`** as explicit covariates.
+  - Non-storm GD baseline confound check (flag if GD median BPS drops >20% below Run 27 GD `8.13 BPS`).
+  - Primary cut (`avg_tips > 10`, `avg_lag > 100`) plus full sensitivity sweep (`tips > {10, 15, 20}`, `lag > {100, 150, 200}`), two-sided Fisher exact with Holm-Bonferroni correction across all pre-registered Stage 11 decisive arms, Clopper-Pearson 95% CIs, exact Mann-Whitney U, and committed sanitized 2 s time series + per-trial log extracts.
