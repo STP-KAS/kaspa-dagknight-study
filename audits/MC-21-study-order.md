@@ -117,4 +117,4 @@ Only if Stages 11–13 hold, and only with **stp's explicit go-ahead**. The only
 
 ## Amendments
 
-_None yet._
+- **A1 (31 Dec 2026, 19:18 Brussels):** Stage 12 is governed by [MC-20](MC-20-stage12-pq-v23-plan.md) (pre-registration draft, commit 871cfc7). Scratch merges of `dagknight` onto `v2.3.0-tn14.1` and onto the `pq` head needed manual resolution of 17 files and 40 hunks before `cargo check --workspace` passed. They are our own experimental builds, not pushed, and the hand-resolved merge must itself be reviewed before any Stage 12 result is trusted.
