@@ -43,6 +43,8 @@ The sentence written at 05:25:37 said each of those 147 left 5 unprobed. That se
 
 An independent read, written up at 2026-12-31 05:36:39 +01:00, reported 378 searches, 0 files that failed to parse, the same returned-rank counts, 231 searches that probed every integer below the rank, and 147 that did not. It reported 3 searches open at once. That is the still-needed count above. It also said those 147 left 5 unprobed. This page does not use that phrase as the unprobed count. The counts re-measured at 05:30:43 are the ones in the table.
 
+A second independent read, written up at 2026-12-31 05:45:12 +01:00, agreed with that table. It reported 378 searches, 0 failed files, 3 searches that still needed a later line, the same returned-rank counts, one unprobed set on every search of a given rank, the unprobed counts and the other probed integers in the table, no power of two left unprobed below a returned rank, 12 searches that left exactly five integers, 147 searches that left the integer 5 unprobed, and 3873 unprobed pairs.
+
 ## What this does not say
 
 It does not say an unprobed integer would have failed the test. The search did not evaluate it. On this search a later success is at a smaller k, so a probed integer strictly below the returned rank is not a successful probe. The log does not print that probe. It does not say the oldest-open rule is the only way to pair overlapping lines. It does not say the returned rank is a stored blue score. These 378 are not the 357 well-formed stretches on the rank-search page. A side of length 32 is still unmeasured. Free physical memory at 05:22:42 was 1179 MB, so that mine stays waiting.
