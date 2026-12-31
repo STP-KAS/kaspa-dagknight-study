@@ -55,3 +55,16 @@ Run 26 fills both 300 ms gaps on the Linux host using the exact Stage 10 harness
 - **Hard time stop:** all devnet processes (nodes, miners, proxy) must be stopped by `22:30` Europe/Brussels on 2026-12-31. If time runs short before all 12 trials finish, keep split DK and split GD counts balanced and report any shortfall honestly.
 - **Disk floor:** keep free space on `/workspace` above `15 GB`. Check before starting each batch/trial; trial node datadirs are pruned immediately after each trial completes.
 - **Isolation:** local loopback devnet on the Linux host only; no public network connections, no edits to other runs or host results.
+
+---
+
+## Amendment 1 (2026-12-31 18:58 CET — before any trial completed or any data was inspected)
+
+- **Scope expansion (per operator update):** The `22:30 CET` hard time stop has been lifted. To increase statistical power at 300 ms, the target trial count for the `split` layout at 300 ms is raised from `5 + 5` to **`10 + 10`** (10 trials DK + 10 trials GD, interleaved 1:1 as `split:DK:1, split:GD:1, ..., split:DK:10, split:GD:10`), plus the 2 `unpinned` GD 300 ms trials (trials 3–4, combined `n = 4` with Run 25). Total planned trials: **22**.
+- **Unchanged:** Storm (`avg_tips > 10`) and laggy (`avg_lag > 100`) definitions, Stage 10 split layout (`0-1`, `2-3`, `4-5` for nodes; `6-7` for miners + proxy), `300 s` active windows, block-rate confound line (`< 5.78 blocks/s`), 15 GB disk floor, isolated local devnet, and clean shutdown of all devnet processes upon completion.
+- **Scaled decision bands for `n = 10` split trials per engine:**
+  - **Consistent with core-sharing removal eliminating 300 ms storms:** split DK storms in `0` or `1` of 10 trials (while split GD is `0` of 10).
+  - **Consistent with 300 ms delay still triggering DK storms despite split layout:** split DK storms in `4` or more of 10 trials.
+  - **Intermediate / partial reduction:** split DK storms in `2` or `3` of 10 trials.
+  - **Engine difference within split 300 ms (`n = 10` vs `n = 10`):** a gap of at least 4 storm trials (two-sided Fisher exact `p < 0.05` when GD is 0/10 is `>= 5/10`; we report exact Fisher `p` descriptively alongside counts).
+- **Timestamp proof:** Committed before trial 1 of Batch 1 completed (`run26_300ms.jsonl` had 0 rows at commit time).
