@@ -76,3 +76,13 @@
 - **Could pinning affect DK and GD unequally?** Possibly. Each node and its miner share two cores, while each node runs about 21 threads. If DK needs more parallel CPU, the cap could slow DK more. At 150 ms, pinned DK was quieter than unpinned DK, so the cap did not create the 150 ms lag. At 300 and 500 ms there is no unpinned arm, so delay and the core cap are not separated.
 - **Is the pinned GD baseline comparable?** At 150 ms, yes on tips: both GD arms stayed near 2 average tips. At 500 ms, pinned GD had high block-count lag, so it is a lag-regime baseline.
 - **What the method challenge changed:** It stopped us from treating shared-core contention as the cause of tip storms. Storms occurred with dedicated cores: 2 of 5 pinned DK trials at 300 ms and 5 of 5 at 500 ms. Contention remains associated with the lag regime at 150 ms, where all 5 unpinned DK trials had average lag above 100 and none of the 5 pinned DK trials did.
+
+## 10. Stage 10 self-challenge of Run 25 (MC-17)
+
+- **What we did:** Wrote [MC-17](mc-17-stage10-preregistration.md) before any Stage 10 trial, reusing the Stage 9 storm definition (average tips above 10) and laggy definition (average block-count lag above 100). Then ran the split layout at 500 ms, the unpinned controls at 500 ms and 300 ms, and aligned storm onset with lag, orphans and unorphans. See [Run 25](../linux/2026-12-31-run25-stage10.md).
+- **Did pre-registration fix the Stage 9 laggy threshold?** Yes for this stage. The threshold was fixed before the new trials. It still does not make lag and storms the same outcome.
+- **Does the split layout test "more cores per node"?** Only partly. Each node still had two cores. The change is that its miner no longer shared those two cores. Four cores per node is not possible for three nodes on 8 cores. A drop from 5 of 5 to 1 of 5 DK storms supports the pre-registered core-cap hypothesis at its boundary, and does not test a node with four dedicated cores.
+- **Are unequal trial counts comparable?** At 300 ms, unpinned DK has 3 trials and pinned DK has 5. The plan compared counts. On counts, storms were 2 and 2, while laggy trials were 2 and 0, so neither the support clause nor the refute clause is met. Rates are descriptive only.
+- **Was a precursor found?** No consistent and specific precursor. Lag above 100 preceded onset in 11 of 12 DK storms, but not in unpinned DK 500 ms trial 4, and it also preceded a brief tip count of 10 in many non-storm DK trials.
+- **What the method challenge changed:** It kept the 300 ms unpinned result from being called a confirmation or a refutation, and it kept the split result from being described as four cores per node.
+
