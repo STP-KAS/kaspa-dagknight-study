@@ -1,0 +1,4 @@
+arm,mode,delay_ms,trial,active_s,blocks,bps,cpu_pct_node,cpu_ms_per_blk,avg_tips,max_tips,storm,avg_lag,max_lag,sink_agree_pct,ibd_lines,orphan_lines,proxy_p50_ms,proxy_p95_ms,converged,panics,errors
+desk4,DK,500,1,302,1299,4.3,132.2,307.6,29.87,90,True,99.6,183,0,0,129,514,568.2,False,0,0
+desk4,GD,500,1,302,2464,8.15,2.9,3.54,1.87,4,False,161.5,351,0,0,130,515.8,568.4,False,0,0
+desk4,DK,500,2,302,1787,5.91,84.9,143.56,12.5,87,True,111.2,210,0,0,162,513.8,569.1,False,0,0
