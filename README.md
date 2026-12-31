@@ -128,6 +128,7 @@ flowchart LR
 | **Mini** | Run 5 | 2026-12-31 00:34 | Same shape, listener target 20 stopped at 21 | Sides 21, 18, 18. Merge block blue score 58, red list 0. Coloring selected parent blue score 18, blue work 8951868, under a parent at 10443846. Winning rank 19. | [mini/2026-12-31-run5-lower-again.md](mini/2026-12-31-run5-lower-again.md) |
 | **Mini** | Run 6 | 2026-12-31 00:38 | Same shape, listener target 30 stopped at 31 | Sides 31, 26, 26. Merge block blue score 84, red list 0. Coloring selected parent blue score 26, blue work 12930476, under a parent at 15417106. Winning rank 29. | [mini/2026-12-31-run6-side-31.md](mini/2026-12-31-run6-side-31.md) |
 | **Mini** | Run 7 | 2026-12-31 00:45 | Same shape, three sibling tips, max-work parent | Sides 36, 32, 32. Selected chain grew by 1 while block count went 100 to 103. Each tip blue score 101, red list 0. Coloring selected parent blue score 36, blue work 17903736. Witness scores 37, 37, and 1. Winning rank 36. | [mini/2026-12-31-run7-side-36.md](mini/2026-12-31-run7-side-36.md) |
+| **Mini** | Side identity | 2026-12-31 01:29 | Re-read of runs 2–7, which chain each side is | No new mine. At largest side 13, 21, and 31 the longest chain is not a tie-break side and the selected parent is a shorter chain's tip. At 36, 40, and 90 all three chains are sides and the score-1 side is the longest chain. | [mini/2026-12-31-side-identity.md](mini/2026-12-31-side-identity.md) |
 
 ---
 
@@ -173,3 +174,5 @@ Desk run 14 is a fresh three-process split on this host, sides 13, 12, and 12, t
 Desk run 15 is the same fresh shape with sides 13, 11, and 11, then 4 blocks. All three processes store 41 level-0 rows and 2 selected-parent differences. On both rows the coloring parent has topology blue score 11 and work 5470586, and the topology parent has topology blue score 13. The coloring work is lower. The red-set length is 0. Run 14's one-block gap did not store a difference. This two-block gap did.
 
 Desk run 16 stops and reopens those datadirs. No new blocks. Dialer C, reopened at 01:40:06, and the listener, reopened at 01:40:31, each read back the same 41 rows and the same 2 lower-work differences. This is not a fresh download.
+
+A re-read at 01:29 paired each merge-second side identifier with the first block of one isolated chain, and paired the selected parent with that chain's tip. No hash is written down. On runs 2 and 5 the chains of 13 and 21 are outside the tie-break. On run 4 the score-1 side is the chain of 40. Run 6 matches the first shape and runs 3 and 7 match the second, with one UTXO line missing on one process in each of those three. The bracket is unchanged. [Mini side identity](mini/2026-12-31-side-identity.md).
