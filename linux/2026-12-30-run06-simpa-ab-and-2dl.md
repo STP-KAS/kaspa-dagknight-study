@@ -12,7 +12,7 @@
 | 1.0 s | 20 | **1,597.93 b/s** (`312.9 ms`) | **< 19.4 b/s** (`> 25.8 s`, gen `64.2 s`) | **> 82x** | `1.487 s` | `> 90.0 s` |
 | 2.0 s | 40 | **250.87 b/s** (`1.993 s`) | **< 1.5 b/s** (`> 330 s` in gen) | **> 165x** | `4.863 s` | `> 330 s` |
 
-**Result (Evidence A):** GHOSTDAG processes `D = 2.0 s` (`2Dλ = 40`) in `4.863 s` (`250.87 b/s`, 25x faster than real-time 10 BPS). On the exact same binary and host, `dagknight@9e266408` slows down by **`> 165x`**, isolating the `D >= 0.8 s` cliff purely to DAGKnight consensus overhead.
+**Result (Evidence A):** At `D = 2.0 s` (`2Dλ = 40`), GHOSTDAG's validation time is `1.993 s` (`250.87 b/s`). That rate is 25x the 10 block/s line (`250.87 / 10 = 25.1`). The wall time on the same row is `4.863 s`, which is a different figure. On the exact same binary and host, `dagknight@9e266408` slows down by **`> 165x`** against the validation rate.
 
 ## 2. `simpa --test-pruning` 10-BPS Control (`BPS = 10, D = 0.5 s, n = 1500`)
 - Running `simpa-gd` (GHOSTDAG control, `dagknight_activation = never`) hit the **exact same panic** at `consensus/src/processes/pruning_proof/mod.rs:280:109`: `InsufficientDaaWindowSize(20)`.

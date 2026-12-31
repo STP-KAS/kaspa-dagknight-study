@@ -23,7 +23,7 @@ We ran both `dk-applied/code/diamond_search.py::color_work` and Rust `ConflictZo
 ### B. Exact Disagreements Observed on Diamond Search
 
 1. **Disagreement #1 — Tie-breaking on equal `topology_key` (changes `blue_work` under variable difficulty):**
-   When passing raw `header.blue_work` (without the hash tie-breaker) into `diamond_search.py`, **`4 / 1,250`** variable-work synthetic blocks and **`6 / 255`** `tie_breaking_k16` blocks produced **different `blue_work`**.
+   When passing raw `header.blue_work` (without the hash tie-breaker) into `diamond_search.py`, **`4 / 1,250`** variable-work synthetic blocks and **`6 / 255`** blocks across the three tie-breaking fixtures produced **different `blue_work`**. Those 255 blocks are the three fixtures (`28 + 94 + 130 = 252`) plus 3 synthetic roots. The `6 / 255` is not the `k = 16` file alone.
    - *Concrete example (`weighted_26`, block `21`, `k = 4, q = 5`, anchor `8`):* In the open diamond `(8, 21)`, blocks `9` (`work = 8`) and `16` (`work = 4`) share the exact same `header_blue_work = 50` at the 5th packet slot. Python breaks ties by **smaller topological ID** (`9 < 16`), producing packet `[18, 13, 17, 11, 9]` and `blue_work = 90`. Rust's `TopologyIterator` (`SortableBlock`) breaks ties by **larger `Hash`** (`hash(16) > hash(9)`), producing packet `[16, 11, 13, 17, 18]` and `blue_work = 86`.
    - *Additional note on `tie_breaking_k9.json`:* Raw `header.blue_work` in `tie_breaking_k9.json` failed `diamond_search.py`'s strict-increase check (`ValueError: topology_key must strictly increase on every edge`), requiring the composite `(blue_work, hash)` key.
 2. **Disagreement #2 — Tie-breaking on equal candidate `value` (anchor selection):**
@@ -56,5 +56,5 @@ We executed `dk-applied/code/umc_storage.py::MemoryStore` and Rust `umc_cascade:
 
 ## 3. Summary
 
-- **Diamond search:** Once the exact `(header_blue_work, hash)` topology key is matched, Rust `ConflictZoneManager` matches the Python reference `diamond_search.py` on **`2,755 / 2,755` (`100.00%`)** of `blue_work` values across synthetic unit-work, synthetic weighted-work, and real `tie_breaking` DAGs; all remaining differences are strictly deterministic tie-breaking conventions.
+- **Diamond search:** Once the exact `(header_blue_work, hash)` topology key is matched, Rust `ConflictZoneManager` matches the Python reference `diamond_search.py` on **`2,755 / 2,755` (`100.00%`)** of `blue_work` values across synthetic unit-work, synthetic weighted-work, and real `tie_breaking` DAGs. Order-adjusted packet match is **`2,754 / 2,755`**. The one miss is in the synthetic unit-work suite. The equal-work tie sentence does not explain that packet miss.
 - **UMC:** The Rust branch (`9e266408`) has evolved well beyond `umc_storage.py` into a multi-chain, difficulty-weighted, cascading-flip `CascadeMaintainer`; `umc_storage.py` is best viewed as a single-chain persistent-tree storage reference rather than a drop-in oracle for Rust's `umc_cascade.rs`.

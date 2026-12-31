@@ -80,6 +80,6 @@ The rank-0 lines have no paired `m =` line in these logs.
 
 ## Reading
 
-No side held more than half the blocks. The merge block's coloring selected parent is one of the two lower-work parents, blue score 18, and the red list length is 0. Run 2, largest side 13, stored that same kind of lower-work parent. Run 4, largest side 40, stored the unique max-work parent, also with a red list of length 0. Run 3, largest side 90, stored the max-work parent and 93 reds. On this host the change from a lower-work parent to a max-work parent, for this from-genesis shape, sits between largest side 21 and largest side 40.
+No side held more than half the blocks. The merge block's coloring selected parent is one of the two lower-work parents, blue score 18, and the red list length is 0. Run 2, largest side 13, stored that same kind of lower-work parent. Run 4, largest side 40, stored the unique max-work parent, also with a red list of length 0. Run 3, largest side 90, stored the max-work parent and 93 reds. On this host the change from a lower-work parent to a max-work parent, for this from-genesis shape, sits between largest side 21 and largest side 40 on the runs known to this page. Run 6 later stored a lower-work parent at largest side 31, and Run 8 stored a max-work parent at largest side 33.
 
 The 00:35:12 line is not the run 4 pattern. Run 4's winner had witness score 1 and the other two scored the reference length. This line has no witness on either side. The stored parent is still the lower-work one.

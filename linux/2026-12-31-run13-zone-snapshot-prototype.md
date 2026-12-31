@@ -33,17 +33,17 @@ Because `simpa-dk -o` writes the exact generated DAG to disk and `simpa-opt2 -i`
 | `0.5 s` | T1 | `2.480 s` | `2.465 s` | **1.01×** |
 | `0.5 s` | T2 | `3.109 s` | `2.238 s` | **1.39×** |
 | `0.5 s` | T3 | `2.621 s` | `1.971 s` | **1.33×** |
-| **`0.5 s` median** | **3 seeds** | **`2.621 s`** | **`2.238 s`** | **1.33×** (`1.01×–1.39×`) |
+| **`0.5 s` median** | **3 seeds** | **`2.621 s`** | **`2.238 s`** | **1.33×** median of the paired ratios (`1.01×–1.39×`). Ratio of the median times: `2.621 / 2.238 = 1.17`. |
 | `0.8 s` | T1 | `13.270 s` | `13.158 s` | **1.01×** |
 | `0.8 s` | T2 | `19.992 s` | `13.733 s` | **1.46×** |
 | `0.8 s` | T3 | `13.740 s` | `11.701 s` | **1.17×** |
-| **`0.8 s` median** | **3 seeds** | **`13.740 s`** | **`13.158 s`** | **1.17×** (`1.01×–1.46×`) |
+| **`0.8 s` median** | **3 seeds** | **`13.740 s`** | **`13.158 s`** | **1.17×** median of the paired ratios (`1.01×–1.46×`). Ratio of the median times: `13.740 / 13.158 = 1.04`. |
 
 ### B. Adversarial Criterion `dagknight_benches` (`k = 4, 9, 16, 25`, 10 samples)
 
-Compared against our Run 03 stock baseline on the same Linux host:
+The stock column below is the baseline printed with this run. It is not the Run 03 table. Run 03 published `15.81 ms`, `1.059 s`, `7.420 s`, and `5.343 s` for `k = 4, 9, 16, 25`. Only `k = 4` matches. The speedups are against the stock times in this table.
 
-| Benchmark | Stock `9e266408` (Run 03) | Prototype #2 (`ZoneSnapshot`) | Speedup |
+| Benchmark | Stock times printed here | Prototype #2 (`ZoneSnapshot`) | Speedup |
 |---|---|---|---|
 | `tie_breaking/k=4` | `15.81 ms` | `14.85 ms` (`[14.69–15.01 ms]`) | **1.06×** |
 | `tie_breaking/k=9` | `1.398 s` | `982.6 ms` (`[946.2–1022.8 ms]`) | **1.42×** |
@@ -52,6 +52,6 @@ Compared against our Run 03 stock baseline on the same Linux host:
 
 ## 4. Honest Assessment & Why It Stops at `1.17×–1.46×`
 
-- **Real, clean win across both regimes:** Unlike Prototype #1 (which gave `8×–72×` on old-fork attacks but only `1.025×–1.26×` on symmetric DAGs), `ZoneSnapshot` speeds up **every** tested workload — **`1.17×–1.46×`** on symmetric high-delay DAGs and **`1.40×–1.46×`** on `k = 9..25` adversarial tie-breaking benches — with zero consensus divergence.
-- **Why not `5×`?** Eliminating repeated `TopologyIterator` / `BinaryHeap` / `HashSet` allocations removes the data-structure overhead (`~25%–32%` of runtime), but the remaining `~70%` is the **algorithmic** cost of re-evaluating `run_anchor_search` and `diamond_coloring` over overlapping candidate sets tens of thousands of times per 500 blocks. Crossing into multi-factor (`>3×`) speedups on symmetric high-delay DAGs would require incremental / memoized anchor-search or coloring state across sibling blocks — a deeper algorithmic redesign than a local snapshot cache.
+- **Real, clean win across both regimes:** Unlike Prototype #1 (which gave `8×–72×` on old-fork attacks but only `1.025×–1.26×` on symmetric DAGs), `ZoneSnapshot` speeds up every tested workload on this page. The symmetric paired ratios run from **`1.01×`** to **`1.46×`**, including the `1.01×` trials. The `k = 9..25` speedups in the table above are against the stock times printed in that table, not against Run 03. Zero consensus divergence.
+- **Why not `5×`?** Eliminating repeated `TopologyIterator` / `BinaryHeap` / `HashSet` allocations removes data-structure overhead. This page does not measure the remainder as a single share. Crossing into multi-factor (`>3×`) speedups on symmetric high-delay DAGs would require incremental / memoized anchor-search or coloring state across sibling blocks — a deeper algorithmic redesign than a local snapshot cache.
 - **Patch artifact:** [`prototypes/zone-snapshot-cache-9e266408.patch`](../prototypes/zone-snapshot-cache-9e266408.patch) (cleanly exported; `rusty-kaspa` working tree restored to unmodified `9e266408`).
