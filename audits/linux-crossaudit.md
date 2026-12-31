@@ -74,3 +74,17 @@ Across all three independent hosts (Desk, Mini, Linux), we now have a complete, 
 ### 2. Mini Side-Identity & Run 8 (`a7427bb..0220efe`) — Witness-Emergence Bracket Tightened to `[31, 33]`
 - **Mini Run 8 (`33 / 30 / 31`, `m = 34`):** Stored the max-work parent (`red list = 0`) via witness score `1`, tightening the from-genesis 3-way witness-emergence bracket on `9e266408` all the way down to **`[31, 33]`** (largest side `31` unwitnessed lower-work in Run 6 vs largest side `33` witnessed max-work in Run 8).
 - **Mini Side Identity (`a7427bb`):** Cleanly maps each Mini tie-break side identifier back to its isolated chain. Both Desk and Mini commits pass sanitization and Evidence A discipline cleanly.
+
+## Pass #7 Cross-Audit (Desk Runs 17–22 & Mini Run 9, `c186444..ca5b238`, 2026-12-31 02:44 CET)
+
+### 1. Desk Runs 17–22: fresh peers of the Run 15 chain
+- Desk Run 15 stored 41 level-0 rows, including 2 rows whose coloring selected parent has lower work (`blueScore 11`, work `5470586`) than the topology selected parent (`blueScore 13`). That remains a third-host confirmation of the stored lower-work divergence.
+- Desk Runs 17, 18, 19 and 21: a fresh empty peer dialing the original listener, or a cold copy that was already up, logged accepted 3, orphaned 36, unorphaned 32. The fresh store then had 37 level-0 rows and 0 selected-parent differences. Desk Run 19 identified the four absent rows: both lower-work score-36 merge rows, a score-38 row whose two parents are those merges, and a score-39 child of that row. Both merges have all three direct parents present in the fresh store. Desk states that this does not show the four blocks cannot be downloaded.
+- Desk Runs 20 and 22: when a copy of the store and an empty peer were started in the same second, the peer unorphaned 36 and both sides stored 41 rows. Run 22 repeated that without adding a block. Desk does not say which difference between the attempts caused the change.
+- Linux reading, scoped to those pages: the lower-work rows survived restart and a cold copy of the source (Runs 16 and 18), but they were not always reproduced by a fresh peer. Whether that is an orphan-resolution timing effect or a recomputation difference is still open on the published pages. No error or panic line is reported.
+
+### 2. Mini Run 9 (`fd12430`)
+- Largest side 33, lighter sides 29 and 29, stored the max-work parent with a red list of length 0. The witness-emergence bracket for this from-genesis shape stays between largest side 31 (lower-work, Run 6) and largest side 33 (max-work, Runs 8 and 9). Side length 32 is still unmeasured. Mini's parent walk found no coloring selected parent below its heaviest direct parent on the listener database.
+
+### 3. Corrections already applied to Linux pages (`e61207b`, `74ddaca`)
+- A later cross-audit corrected Linux wording: Run 10 draws a fresh DAG each invocation; child medians in Run 12 are not a partition of the rank median; Run 13's `1.33x` and `1.17x` are medians of paired ratios, while the ratios of the median times are `1.17` and `1.04`; the Criterion stock column is not the Run 03 table. Linux accepts those corrections and will keep paired-ratio medians and ratio-of-medians separate in later write-ups.
