@@ -6,7 +6,7 @@ Experimental. [Disclaimer](../DISCLAIMER.md).
 
 No new mine. The same stdout logs as the scan-classes page, Mini runs 2 through 9, three processes each. One host. Not two machines. Not a rate. Pin `9e266408ab010890f31fb47a17571628010686e4`. Counted at 2026-12-31 05:25:37 +01:00. The unprobed counts were re-measured at 2026-12-31 05:30:43 +01:00 on the same 378 searches.
 
-Each search logs `Finding upper bound k = 0` once. The lines after that follow `RankSearcher::search`: a found line only when the probe returns a value, a miss that is not logged, then midpoint lines for the binary search. Overlapping searches are separated by giving each line to the oldest open search that can take it. A binary miss is inferred only when no open search can take the line. All 24 files parse. No line is left over. The most searches open at once is 4.
+Each search logs `Finding upper bound k = 0` once. The lines after that follow `RankSearcher::search`: a found line only when the probe returns a value, a miss that is not logged, then midpoint lines for the binary search. Overlapping searches are separated by giving each line to the oldest open search that can take it. A binary miss is inferred only when no open search can take the line. All 24 files parse. No line is left over. The most searches that still needed a later line is 3. A count that includes a search on the line that closes it reaches 4. The one time it reaches 4 is run 7, process 1, and three of those four are already done on that line.
 
 There are 378 searches. That equals the 378 found-upper lines. The returned rank is the last successful probe.
 
@@ -40,6 +40,8 @@ There are 378 searches. That equals the 378 found-upper lines. The returned rank
 Every power of two strictly below the returned rank was probed, and so was 0 whenever the returned rank is greater than 0. The searches also probed the integers in the last column. Every other integer below the rank was not probed. The last column is empty at returned ranks 0, 1, 9, and 33.
 
 The sentence written at 05:25:37 said each of those 147 left 5 unprobed. That sentence is wrong. The counter behind it incremented when the integer 5 was unprobed, and 5 is unprobed in all 147. Only the 12 searches that returned 11 left exactly five integers unprobed, and those five are 3, 5, 6, 7, and 9. All 147 left 3, 5, 6, and 7 unprobed. These logs do not return 8. The applied note of 19 Nov 2026 says the integer search can return 8 without testing 5. These logs leave 5 unprobed on every search that returned 9 or higher.
+
+An independent read, written up at 2026-12-31 05:36:39 +01:00, reported 378 searches, 0 files that failed to parse, the same returned-rank counts, 231 searches that probed every integer below the rank, and 147 that did not. It reported 3 searches open at once. That is the still-needed count above. It also said those 147 left 5 unprobed. This page does not use that phrase as the unprobed count. The counts re-measured at 05:30:43 are the ones in the table.
 
 ## What this does not say
 
