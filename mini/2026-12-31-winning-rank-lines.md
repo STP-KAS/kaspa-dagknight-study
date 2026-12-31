@@ -46,6 +46,8 @@ The integers on the 180 `m =` lines are 0 (30), 1 (12), 10 (3), 11 (12), 16 (6),
 
 The returned-rank page's 378 searches, which are a pairing of probe lines and not these log lines, use 0 (210), 1 (18), 4 (3), 9 (6), 10 (3), 11 (12), 16 (6), 19 (15), 25 (6), 26 (6), 28 (3), 29 (12), 30 (3), 31 (3), 33 (12), 34 (12), 36 (18), 39 (12), 80 (3), 90 (3), and 94 (12). For 10, 11, 16, 19, 26, 28, 29, 30, 31, 33, 34, 36, 39, 80, 90, and 94 the `m =` count equals that returned-rank count. The other returned-rank counts are 0 (210 against 30 `m =` lines), 1 (18 against 12), 4 (3 against 0), 9 (6 against 0), and 25 (6 against 3). Winning rank 27 and winning rank 40 do not appear as an `m =` integer or as a returned rank. Returned ranks 10, 28, 30, and 39 do not appear as a winning-rank integer.
 
+An independent read, written up at 2026-12-31 05:42:16 +01:00, agreed with 378 winning-rank lines, that histogram, 0 lines that contain `winning rank` without `Dagknight conflict `, the per-file match, the by-run totals 39, 55, 36, 39, 54, 71, 45, and 39, 180 `m =` lines, that histogram, 0 other `m =` lines, the by-run totals 15, 22, 18, 21, 30, 38, 21, and 15, and the 24 per-file pairs.
+
 ## What this does not say
 
 It does not match a winning-rank line to a search, or an `m =` line to a search. Equal counts are not that match. It does not say the 12 winning ranks of 40 are the 12 searches that returned 39. The winning-rank page's 343 is a count of stretches that had an attached line, not this line count. It does not say a logged winning rank of 27 is two above a returned rank. A side of length 32 is still unmeasured. Free physical memory at 05:34 was 1075 MB, so that mine stays waiting.
