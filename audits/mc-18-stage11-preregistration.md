@@ -204,3 +204,33 @@ Run 71 cannot say which of these, if any, lowered the storm count.
 **Safety:** Mini AND-guard and disk floors as before (Mini available RAM at least 1.5 GB and free commit at least 3 GB before any Mini arm; desk C: at least 20 GB; Mini C: at least 18 GB). Desk at most 4 private kaspad. Public TN14 untouched. Launch scripts must set `ACTIVE_SEC=300` explicitly, because the desk command environment was found to carry `ACTIVE_SEC=15`.
 
 **Rename note (2027-01-01):** the two-host desk + Mini run pre-registered above as Run 28 (H5) is now called **Run 71**, because Run 28 is also the Linux rate-matched run (MC-22). The planned follow-up in Amendment 8, previously labelled Run 31, is now called **Run 72**. Run 29 (timing) and Run 30 (interleaved desk4) keep their labels as used in Amendments 6 and 7; earlier runs with those numbers exist elsewhere in the repo, so Stage 11 files carry the stage11 tag.
+
+
+---
+
+## Amendment 9 — Continuous primary endpoints for the DK delay effect, pre-registered 2027-01-01 before any further Stage 11 run
+
+**Written:** 2027-01-01, before any Run 29, Run 72 or other new Stage 11 data. The descriptive 400 ms bracket (Amendment 7) was already running when this amendment was written; its data are not used to choose these endpoints. The re-analysis of Runs 27, 27b, 30 and 71 under this amendment is **post hoc** and labelled as such.
+
+**Method challenge:** DK storm counts at 500 ms vary across sessions: Run 27 desk4 7/10, Run 71 two-host 2/10, Run 30 interleaved 2/5. The binary cut (average tips > 10 over 300 s) turns a continuous response into a count and looks noisy. Route-full rejects, CPU ms/block, found-minus-realized BPS and max tips show the 500 ms DK effect more consistently.
+
+**Primary endpoints (per trial):**
+1. Route-full rejects (count over the active window, all miners).
+2. Node CPU ms per block.
+3. Found-minus-realized BPS: miner found BPS minus realized BPS.
+4. Max tips: the largest tip count on any node at any 2 s sample.
+
+**Secondary endpoint:** the storm count (average tips > 10), kept for continuity with earlier reports.
+
+**Pre-specified tests:**
+- **Delay contrast (desk4 DK, 300 vs 500 ms):** two-sided Mann-Whitney U test for each primary endpoint, exact for small n. Holm correction across the four primary endpoints. Report the Hodges-Lehmann median difference with a 95% interval where computable, and the rank-biserial correlation as effect size.
+- **Engine contrast (DK vs GD at the same delay and layout):** same tests, same Holm correction, reported separately.
+- **Time to onset:** from the 2 s series, onset is the first sample at which the mean tip count across the three nodes is at least 10 **and** stays at least 10 for at least 5 consecutive samples (about 10 s). Trials without onset are censored at the end of the active window. Compare groups with a Kaplan-Meier style curve and a two-sided log-rank test. Report median onset time where reached.
+- **Pooling:** runs are pooled only when layout, delay and engine match, and pooled results are labelled as pooled across sessions.
+
+**Decision wording for future runs:** the delay effect is supported on continuous endpoints if at least 3 of the 4 primary endpoints differ between 300 and 500 ms DK at Holm-adjusted p < 0.05 in the direction of more backpressure at 500 ms. The storm count is reported but does not decide.
+
+**Caveats fixed in advance:**
+- In Run 71 (two-host), realized BPS from node 1 after settle is unreliable (GD t8 anomaly), and node block counts diverge. For Run 71, found-minus-realized is reported with that caveat, and found-minus-submitted is reported alongside.
+- CPU ms/block uses the realized block count, so it rises when realized blocks fall. It is not independent of endpoint 3.
+- Route-full counts depend on miner submission behaviour, which is part of the observed backpressure, not an external cause.
