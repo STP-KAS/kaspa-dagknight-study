@@ -234,3 +234,30 @@ Run 71 cannot say which of these, if any, lowered the storm count.
 - In Run 71 (two-host), realized BPS from node 1 after settle is unreliable (GD t8 anomaly), and node block counts diverge. For Run 71, found-minus-realized is reported with that caveat, and found-minus-submitted is reported alongside.
 - CPU ms/block uses the realized block count, so it rises when realized blocks fall. It is not independent of endpoint 3.
 - Route-full counts depend on miner submission behaviour, which is part of the observed backpressure, not an external cause.
+
+
+---
+
+## Amendment 10 — Confirmatory desk4 DK 500 vs 300 ms run under Amendment 9 endpoints (Run 73), pre-registered 2027-01-01 before any Run 73 data
+
+**Status:** plan committed before launch. Run after Run 29 timing trials. Run 72 (Amendment 8) stays after this run.
+
+**Purpose:** confirm on fresh data, with the continuous endpoints of Amendment 9 as primary, whether desk4 DK shows more backpressure at 500 ms than at 300 ms. Earlier results (Runs 27, 27b, 30) are the hypothesis source and are not pooled into this test.
+
+**Design:**
+- desk4 layout, uninstrumented 9e266408 binary (same as Runs 27, 27b, 30), three 1-thread miners, 300 s active (ACTIVE_SEC=300 set explicitly), 90 s settle.
+- DK only, 10 trials at 500 ms and 10 at 300 ms, interleaved in one fixed randomized order.
+- Order (mulberry32 seed 20270101, Fisher-Yates on ten 500s and ten 300s): 300, 500, 300, 300, 500, 500, 300, 300, 500, 500, 300, 300, 500, 300, 500, 500, 500, 300, 500, 300
+- Plan string: desk4:DK:1:300,desk4:DK:1:500,desk4:DK:2:300,desk4:DK:3:300,desk4:DK:2:500,desk4:DK:3:500,desk4:DK:4:300,desk4:DK:5:300,desk4:DK:4:500,desk4:DK:5:500,desk4:DK:6:300,desk4:DK:7:300,desk4:DK:6:500,desk4:DK:8:300,desk4:DK:7:500,desk4:DK:8:500,desk4:DK:9:500,desk4:DK:9:300,desk4:DK:10:500,desk4:DK:10:300
+- n = 10 per delay chosen in advance. With 10 vs 10, complete separation gives a two-sided exact p of about 1.1e-5, and the design tolerates some overlap while keeping power.
+- Per trial log the Amendment 9 endpoints, the storm flag, onset from the 2 s series, and the public TN14 node and miner CPU and desk free RAM as covariates.
+- A trial is invalid only if active_s is not about 300, the harness failed, or a node crashed. Invalid trials are rerun at the end in the same delay, and reported.
+
+**Primary analysis (Amendment 9):**
+- Mann-Whitney exact two-sided test for each of: route-full rejects, CPU ms/block, found-minus-realized BPS, max tips. Holm across the four.
+- Time to onset: mean tips >= 10 sustained for 10 s, log-rank test, reported alongside.
+- Confirmed if at least 3 of the 4 primary endpoints differ at Holm-adjusted p < 0.05, with higher values at 500 ms.
+
+**Secondary:** storm counts at avg tips > 10, with sensitivity at 15 and 20, and Fisher exact test, reported but not decisive.
+
+**Not changed by outcome:** endpoints, tests, n and order are fixed here. Any deviation is reported as a deviation.
