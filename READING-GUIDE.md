@@ -30,11 +30,11 @@ The earlier 3-node harness started nodes 2 and 3 with `--connect`, which sets `i
 
 ## Open questions
 
-- **Run 76, symmetric 667 ms:** pre-registered in Amendment 19 (`55614e8`) to match the 500 ms star's mean pairwise delay. Not yet run.
+- **Run 76, symmetric 667 ms:** done (`b2c061e`). DK route-full 5/5 and onset 3/5; GD 0/5 on both. Not yet audited.
 - **GD 1000 ms control:** Run 75c (`d1b4cd7`) is committed and not yet independently audited.
 - **h2 handshake:** inbound `h2 protocol error: error reading a body from connection` during setup remains an open harness issue (Amendment 17).
 - **BadMerkleRoot:** observed in Stage 10 and later unpinned or delayed trials. Cause not established. Not a vulnerability claim.
-- **Run 29b and Run 72:** not yet run. Run 29b delay is a decision point after Run 76.
+- **Run 29b and Run 72:** not yet run. Run 29b delay decision after Run 76: keep symmetric 1000 ms ([stage11/run29b-delay-decision.md](stage11/run29b-delay-decision.md)).
 
 ## Reading-guide correction (2027-01-01, 10:35 Brussels)
 
@@ -47,3 +47,11 @@ The Run 75c audit (`0753243`) said Run 24 ran only at 150 ms and that the 300 ms
 | Marker pilot, symmetric DK 667 ms, 60 s | Targeted Dagknight debug logged marker lines 522/512/494. CPU ms/block 5.31 vs 5.88 in the matched info trial. Overhead not measured cleanly, so Run 76 primary trials stay at info. | [stage11/marker-pilot-note.md](stage11/marker-pilot-note.md) |
 | Run 75c follow-up | Overall 1000 ms backlog is DK-amplified. The DK-specific part is the tips, route-full, onset and CPU cascade. | [runs/2027-01-01-run75c-stage11-sym-gd-1000ms.md](runs/2027-01-01-run75c-stage11-sym-gd-1000ms.md) |
 | Run 76 checkpoint, symmetric 667 ms | Incomplete: DK t5 had onset and 69 route-full rejects; two GD trials had neither. Not a reading-rule outcome. | [runs/2027-01-01-run76-stage11-checkpoint.md](runs/2027-01-01-run76-stage11-checkpoint.md) |
+
+## Added 2027-01-01, 11:55 Brussels
+
+| Run | What it found | Report |
+|---|---|---|
+| Run 76, symmetric 667 ms, interleaved DK and GD, n=5 each | DK route-full 5/5, onset 3/5, storms 1/5. GD route-full 0/5, onset 0/5. DK vs GD differs on route-full, CPU ms/block and max tips (Holm 0.0317), not on found-minus-realized BPS (Holm 0.421). Amendment 19 reading rule: DK met onset or route-full in 5/5, so the backlog appears at a symmetric mean pairwise delay comparable to the 500 ms star, which fits delay rather than the hub as the main contributor. DK was heterogeneous: one storm with 1153 route-full, four milder trials. | [runs/2027-01-01-run76-stage11-sym-667ms.md](runs/2027-01-01-run76-stage11-sym-667ms.md) (`b2c061e`), not yet audited |
+| Run 76 marker-only trials | DK marker lines 2402/2295/2250, GD 0/0/0. The DK marker trial had 0 route-full rejects; not pooled. | [stage11/run76-marker-only-note.md](stage11/run76-marker-only-note.md) |
+| Run 29b delay decision | Run 29b stays at symmetric 1000 ms, where the DK cascade was present in every trial. 667 ms is a possible later timing target. Run 29b not started. | [stage11/run29b-delay-decision.md](stage11/run29b-delay-decision.md) |

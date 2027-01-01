@@ -191,3 +191,8 @@
 - Run 75 finished 5/5 at symmetric 1000 ms. Onset 5/5, route-full 5/5, storms 4/5, converged 0/5. Median route-full 516, CPU ms/block 129, max tips 69. No matched arm, because Amendment 16 does not add one.
 - Run 29b delay choice: 1000 ms per link, because that is where the symmetric harness shows the backlog. Run 29b and Run 72 not started in this session.
 - Per-trial DK debug marker was not enabled for Run 75, which had already started at info.
+
+## Checkpoint 11:55 Brussels 1 Jan
+- Run 76 finished 10/10. Order 10 committed 5ad385a. Full report, series and log extracts b2c061e.
+- Marker-only trials: DK marker 2402/2295/2250, GD 0/0/0. DK marker trial had 0 route-full; not pooled.
+- Run 29b delay decision: keep symmetric 1000 ms. Run 29b not started.
