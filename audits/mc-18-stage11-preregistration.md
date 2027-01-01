@@ -287,3 +287,11 @@ Run 71 cannot say which of these, if any, lowered the storm count.
 - If exclusive \`dagknight()\` (header or virtual call sites) or lock wait/hold is comparable or larger, H6 is revised toward DK coloring cost spread across paths.
 - Otherwise H6 stays fits, not established.
 - Report wall and CPU separately; a conclusion drawn from wall time alone is labelled as such.
+
+---
+
+## Amendment 12 — Order change: Run 29b before Run 72 (2027-01-01, 04:20 Brussels)
+
+**Decision (parent agent's call, recorded as instructed):** after Run 73, Run 29b (the Amendment 11 instrument fix) runs before Run 72. Reason: tracing the cause of the DK storm is the target, and only the fixed instrument can separate the candidate components. Run 72 is a screen and comes after Run 29b.
+
+**Unchanged:** Run 73 continues as pre-registered in Amendment 10. Run 29b follows Amendment 11 and is diagnostic. Run 72 remains as planned in Amendment 8, only later in order.
