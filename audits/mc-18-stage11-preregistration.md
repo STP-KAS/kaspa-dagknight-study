@@ -321,3 +321,22 @@ So the lag sits in blocks accepted via relay on nodes 2 and 3, not in local subm
 - If proxy throughput is symmetric but nodes 2 and 3 accept relayed blocks later, the lag is inside the receiving nodes (request scheduling, validation queue).
 - If relay acceptance on nodes 2 and 3 tracks proxy delivery closely, compare with request timing through orphan and missing-root events.
 - Results are diagnostic and do not change Amendment 11 decision rules for the timing question.
+
+---
+
+## Amendment 14 — Protocol Deviation Record for Run 73 and Retrospective Metadata Commit (2027-01-01)
+
+Committed after Grok Bot's independent cross-audit of Run 73 (`audits/grok-bot-cross-audit-run73.md`, commit `5dd7694`).
+
+### Deviations logged against Amendments 9 and 10
+1. **Amendment 9 missing outputs:** The initial Run 73 report (`bc59c1e`) reported Hodges-Lehmann point estimates but omitted the pre-registered 95% Hodges-Lehmann confidence intervals (exact 95.67% coverage for n=10 vs n=10, order statistics 24 and 77 of 100 pairwise differences) and the full Kaplan-Meier onset survival table.
+2. **Amendment 10 missing covariates:** The initial Run 73 report omitted the per-trial public TN14 node/miner CPU seconds and desk start free RAM covariates, even though the harness recorded them in every JSONL row.
+3. **Uncommitted audit artifacts:** Per-trial start timestamps, settle flags (`converged`, `settle_ms`), covariates, and sanitized raw log extracts for Runs 27, 27b, and 73 were left on desk rather than committed.
+
+### Remediation (committed alongside this amendment)
+- Exact 95.67% Hodges-Lehmann CIs, the full Kaplan-Meier onset table, and the TN14/RAM covariate balance check are added as a dated addendum to `runs/2027-01-01-run73-stage11-confirmatory.md`.
+- Per-trial metadata CSVs are committed at `runs/2027-01-01-run73-stage11-metadata.csv` and `runs/2026-12-31-run27-stage11-metadata.csv`.
+- Rule-15-sanitized raw log extracts are committed at `runs/2027-01-01-run73-raw-log-extracts.md` and `runs/2026-12-31-run27-raw-log-extracts.md`.
+
+### Scope narrowing (asymmetric relay-lag confound)
+Grok Bot's cross-audit showed that at 500 ms, nodes 2 and 3 already trail node 1 by about 100 blocks before onset, node 1 reaches 10 tips first in 8 of 10 trials, and GHOSTDAG shows the same 500 ms lag. Consequently, Run 73 confirms a 500 vs 300 ms split inside the asymmetric desk4 harness, but does **not** isolate pure DAG Knight 2Dλ scaling from the lopsided relay topology (`n1 --outpeers=0`). A symmetric-topology harness is pre-registered next.

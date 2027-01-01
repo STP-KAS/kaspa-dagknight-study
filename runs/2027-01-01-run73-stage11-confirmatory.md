@@ -67,3 +67,55 @@ Onset: 500 ms 10/10 (median onset about 224 s), 300 ms 0/10; log-rank chi-square
 
 - [runs/2027-01-01-run73-stage11-confirmatory.csv](2027-01-01-run73-stage11-confirmatory.csv)
 - [runs/2027-01-01-run73-stage11-series.csv](2027-01-01-run73-stage11-series.csv)
+
+---
+
+## Addendum (2027-01-01, per MC-18 Amendment 14 & Grok Bot cross-audit `5dd7694`)
+
+### Exact 95.67% Hodges-Lehmann confidence intervals (Amendment 9)
+
+For n = 10 vs n = 10, the exact two-sided Mann-Whitney critical value at α ≤ 0.05 is U = 23 (two-sided tail 0.0433, exact coverage 95.67%; 24th and 77th order statistics of the 100 pairwise differences 500 ms − 300 ms):
+
+| Endpoint | HL median difference | Exact 95.67% CI |
+|---|---:|---:|
+| Route-full rejects | 250.5 | [110, 418] |
+| CPU ms/block | 91.83 | [50.95, 147.10] |
+| Found-minus-realized BPS | 1.06 | [0.89, 1.45] |
+| Max tips | 52.5 | [35, 78] |
+
+### Kaplan-Meier onset survival table (Amendment 9)
+
+At 300 ms, 0 of 10 trials reached onset (all 10 right-censored at active window end, S(t) = 1.00 throughout). At 500 ms, 10 of 10 trials reached onset:
+
+| Time t (s) | At risk (500 ms) | Events | S(t) (500 ms) | S(t) (300 ms) |
+|---:|---:|---:|---:|---:|
+| 0.0 | 10 | 0 | 1.00 | 1.00 |
+| 107.0 | 10 | 1 | 0.90 | 1.00 |
+| 165.3 | 9 | 1 | 0.80 | 1.00 |
+| 169.3 | 8 | 1 | 0.70 | 1.00 |
+| 215.5 | 7 | 1 | 0.60 | 1.00 |
+| 219.5 | 6 | 1 | 0.50 | 1.00 |
+| 227.7 | 5 | 1 | 0.40 | 1.00 |
+| 233.7 | 4 | 1 | 0.30 | 1.00 |
+| 265.8 | 3 | 1 | 0.20 | 1.00 |
+| 267.8 | 2 | 1 | 0.10 | 1.00 |
+| 271.8 | 1 | 1 | 0.00 | 1.00 |
+
+### Background covariates (Amendment 10)
+
+All 20 trials detected the public TN14 node and miner (`tn14_pids_found = 1+1`). Exact two-sided Mann-Whitney balance checks between 500 ms and 300 ms trials show no covariate imbalance:
+
+| Covariate | Median 500 ms | Median 300 ms | Exact MW U | Exact MW p |
+|---|---:|---:|---:|---:|
+| Public TN14 node CPU (s) | 40.56 | 41.10 | 41.5 | 0.542 |
+| Public TN14 miner CPU (s) | 2409.08 | 2408.64 | 52.0 | 0.896 |
+| Desk free RAM at start (GB) | 10.30 | 10.25 | 51.5 | 0.926 |
+
+### Confound acknowledgment (Grok Bot cross-audit `5dd7694`)
+
+Grok Bot's cross-audit established that at 500 ms, nodes 2 and 3 already trail node 1 by a median of ~103 and ~91 blocks before onset, node 1 reaches 10 tips first in 8 of 10 trials, and GHOSTDAG exhibits the same 500 ms lag. Because the desk4 harness wires node 1 as inbound-only (`--outpeers=0`), Run 73 confirms the 500 vs 300 ms split in this asymmetric harness only and cannot attribute it to pure DAG Knight scaling until replicated on a symmetric topology.
+
+### Additional committed artifacts
+
+- [runs/2027-01-01-run73-stage11-metadata.csv](2027-01-01-run73-stage11-metadata.csv)
+- [runs/2027-01-01-run73-raw-log-extracts.md](2027-01-01-run73-raw-log-extracts.md)
