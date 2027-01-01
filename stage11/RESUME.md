@@ -68,3 +68,4 @@
 - Next: checkpoint bracket trials, write bracket note, mirror to tn-master, then Run 29 instrumented build on desk (separate target dir, C: > 20 GB, private devnet only).
 - 02:39: bracket t1 (400 ms DK) active_s 302, avg tips 1.92, max 4, route-full 0, CPU 5.84, realized=found 7.91. Checkpointed.
 - 02:46: bracket t2 (400 ms DK) active_s 302, avg tips 1.81, max 4, route-full 0, CPU 6.36, realized=found 8.33. Checkpointed.
+- 02:53: bracket t3 (400 ms DK) active_s 302, avg tips 1.34, max 16, route-full 0, CPU 15.55, avg lag 255.1, ibd_lines 83, not converged. No storm. Checkpointed.
