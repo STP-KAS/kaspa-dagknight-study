@@ -155,3 +155,14 @@
   1. Let Run 74b finish 20/20 (~08:50 Brussels), checkpointing rows into `runs/2027-01-01-run74b-stage11-sym-confirm.csv`.
   2. When 20/20 complete, write the full Run 74b confirmatory report (all Amendment 9/10/14/15 outputs: exact MW + Holm, HL point + 95.67% CI, rank-biserial, KM table + asymptotic & exact permutation log-rank, per-node onset, covariates, metadata CSV, series CSV, sanitized raw log extracts, `DISCLAIMER.md` link) and mirror to `tn-master`.
   3. After Run 74b, run **Run 29b** (exclusive timers build, `KASPAD_EXE=...target-run29b\release\kaspad.exe`) on the symmetric 3-cycle harness (`run74_symmetric.mjs`), then **Run 72** (two-host, updated to remove `--connect` and use the same symmetric `--outpeers=1 --unsaferpc` + wRPC `addPeer` fix).
+
+## Checkpoint 08:00 Brussels 1 Jan
+- Desk was reachable. Run 74b launcher 39132 / harness 8568 from 07:05 stayed the same through 07:41. No trial among the first 7 was cut off.
+- At 07:41:55 order 8 (500 ms t3) failed the hard topology assertion before mining: PEER_TOPO n1 total 1 outbound 1 inbound 0; n3 inbound handshake failed (h2 protocol error). Harness exited. Failed logs saved as run74b-logs/desk4_dk_500ms_t3_topo_fail_0742.
+- Resume at 07:51 skipped the 7 completed rows and failed topology again before mining (n2 outbound missing; n3 inbound handshake failed). Saved as desk4_dk_500ms_t3_topo_fail_0751.
+- Harness change before the second resume: if the topology assertion fails, re-issue addPeer up to 4 times and recheck, still requiring 1 outbound + 1 inbound on every node before miners start. Delay logic unchanged. Second resume at 07:52, harness node 31684. Order 8 then passed topology on the first check and completed.
+- 8/20 rows. All completed trials quiet: route-full 0, no onset, max tips 4 or 5. 500 ms DK CPU ms/block 7.44, 9.70, 6.62 vs 300 ms about 3.9-4.4. Not a verdict.
+- DK check: running private nodes use override-dk.json with dagknight_activation 0 (SHA-256 925B50B8FCEDCD7622EDD4935D37FC953EA2170DEC15A2C0AD7F6389F150EC5C). Devnet default is never. DK debug lines exist only at debug log level; trials use info, so logs do not show dagknight() calls.
+- Proxy: 500 ms trials p50 about 516, p95 about 569, max 575. Per-direction maxWait 574.9-575 on all 6 directions. 300 ms maxWait 345.
+- Amendment 16 (Run 75 symmetric DK 1000 ms, n=5) committed a883b35, after 5/20 and before later rows.
+- Next: let Run 74b finish, write full report, then Run 75, then Run 29b at the delay where DK shows backlog, then Run 72 with fixed topology.
