@@ -295,3 +295,29 @@ Run 71 cannot say which of these, if any, lowered the storm count.
 **Decision (parent agent's call, recorded as instructed):** after Run 73, Run 29b (the Amendment 11 instrument fix) runs before Run 72. Reason: tracing the cause of the DK storm is the target, and only the fixed instrument can separate the candidate components. Run 72 is a screen and comes after Run 29b.
 
 **Unchanged:** Run 73 continues as pre-registered in Amendment 10. Run 29b follows Amendment 11 and is diagnostic. Run 72 remains as planned in Amendment 8, only later in order.
+
+---
+
+## Amendment 13 — Extra logging in Run 29b for the unexplained 500 ms block-count lag (2027-01-01, 05:40 Brussels, plan only)
+
+**Question:** at 500 ms, nodes 2 and 3 hold fewer blocks than node 1 throughout the active window, and the gap grows. It appears in GD and DK and in uninstrumented runs. The delay proxy pipelines chunks and does not serialize them (stage11/delay-proxy-serialization-check.md). The cause is open.
+
+**Existing logs already separate relay from local submission.** Node logs contain `Accepted N blocks ... via relay`, `via submit block`, or `, R via relay and S via submit block`, plus `Orphaned N block(s) ... queued M missing roots`. A read-only parse of existing runs, restricted to the active window, shows:
+- GD 500 ms (Run 27, 10 trials): locally submitted blocks are similar on all three nodes (about 770 to 860 each). Relayed blocks are lower on nodes 2 and 3 (about 1030 to 1280) than on node 1 (about 1440 to 1620). During settle, nodes 2 and 3 accept about 100 to 145 relayed blocks, node 1 few.
+- Run 29 GD 500 ms shows the same pattern, with about 340 to 375 relayed blocks accepted on nodes 2 and 3 during settle.
+- 300 ms (Run 27b GD and DK, Run 73 DK): relay plus submit totals are within a few blocks across nodes.
+- Orphan events and missing roots are usually more frequent on node 1 than on nodes 2 and 3 in GD 500 ms trials, so orphaning on nodes 2 and 3 does not by itself explain their lower relay counts.
+
+So the lag sits in blocks accepted via relay on nodes 2 and 3, not in local submission. Whether those blocks are delayed in transit, requested late, or held before acceptance is not decided by these logs.
+
+**Added to Run 29b (no extra run):**
+1. Per node, per 10 s, over the active window only: blocks accepted via relay, blocks accepted via submit block, orphan events, missing roots queued, unorphaned blocks, from the existing node logs.
+2. Per node, per sample: blockCount from the existing series, to align acceptance with block-count gaps.
+3. Proxy: extend the stats endpoint to report, per link and per direction, chunk count, byte count, current in-flight chunks, max in-flight chunks, and the maximum scheduled wait. The harness samples it every 2 s and writes bytes per second and in-flight counts per direction. This is a proxy-side change only and does not change delay behaviour; the delay logic stays as is.
+4. Optional, if available without node changes: node P2P counters. Not required.
+
+**Reading rules (descriptive):**
+- If proxy bytes per second from node 1 toward nodes 2 and 3 is lower than the reverse direction while in-flight counts grow, the lag is in delivery through the proxy despite the pipelined design.
+- If proxy throughput is symmetric but nodes 2 and 3 accept relayed blocks later, the lag is inside the receiving nodes (request scheduling, validation queue).
+- If relay acceptance on nodes 2 and 3 tracks proxy delivery closely, compare with request timing through orphan and missing-root events.
+- Results are diagnostic and do not change Amendment 11 decision rules for the timing question.
