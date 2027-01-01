@@ -1,6 +1,6 @@
 # Stage 11 Resume Note
 
-> Updated: 2027-01-01 01:02 Brussels. Sanitized per Standing Rule 15.
+> Updated: 2027-01-01 01:10 Brussels. Sanitized per Standing Rule 15.
 
 ## Done
 - Run 27b desk4 300 ms complete, 20/20. DK storms 0/10, GD 0/10. Study commit `51f9ac5`. tn-master index `e82f649`.
@@ -9,8 +9,8 @@
 
 ## Run 28 (two-host desk + Mini, 500 ms, 10 DK + 10 GD)
 - Relaunched detached at 22:59. Desk harness node PID 31996, launcher PowerShell 39640. Survived the ~23:58 interruption; no trial was cut off.
-- 17/20 rows written: DK t1-t9 and GD t1-t8. DK t6 is the first two-host storm (avg tips 15.04). Earlier rows all storm=false, all converged=false after the 90 s settle. GD t9 follows.
-- Checkpoint CSV: `runs/2026-12-31-stage11-twohost-500ms.csv` (through DK t9).
+- 18/20 rows written: DK t1-t9 and GD t1-t9. DK t6 is the first two-host storm (avg tips 15.04). Earlier rows all storm=false, all converged=false after the 90 s settle. DK t10 follows.
+- Checkpoint CSV: `runs/2026-12-31-stage11-twohost-500ms.csv` (through GD t9).
 - Mini agent: cmd 13028 / node 12584, alive. Mini private node and miner are children of the agent during each trial.
 
 ## Run 30 harness (prepared, not launched)
