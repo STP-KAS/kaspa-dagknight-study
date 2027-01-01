@@ -62,6 +62,8 @@ The Run 75c audit (`0753243`) said Run 24 ran only at 150 ms and that the 300 ms
 | Run 76 marker-only trials | DK marker lines 2402/2295/2250, GD 0/0/0. The DK marker proves DK was on in that one trial only (clarified 2027-01-01, 12:07 Brussels). The DK marker trial had 0 route-full rejects; not pooled. | [stage11/run76-marker-only-note.md](stage11/run76-marker-only-note.md) |
 | Run 29b delay decision | Run 29b stays at symmetric 1000 ms, where the DK cascade was present in every trial. 667 ms is a possible later timing target. Run 29b not started. | [stage11/run29b-delay-decision.md](stage11/run29b-delay-decision.md) |
 
+See the [correction at the end of this guide](#correction-of-run-76-order-5-excluded-p-values-2027-01-01-1432-brussels) for the Run 76 order-5-excluded p-values (2027-01-01, 14:32 Brussels).
+
 ## Follow-up on Run 76 (2027-01-01, 12:07 Brussels)
 
 After the [Run 76 cross-audit](https://github.com/STP-KAS/kaspa-dagknight-study/commit/f0d7617376dfc652fd97015ff2e342d7503e991c) (`f0d7617`), the interpretation is narrowed. Scoped to desk4, n=5 per engine, symmetric 667 ms:
@@ -89,3 +91,16 @@ DK versus GD still separates on CPU ms/block and max tips at symmetric 667 ms (R
 - Route-full is counted by the `/route is full/` regex at `run74_symmetric.mjs:346` and `run75_marker.mjs:348`.
 
 The route-full count of 0 in these three runs is therefore a gRPC measurement.
+
+## Correction of Run 76 order-5-excluded p-values (2027-01-01, 14:32 Brussels)
+
+Following the [TN10 ops2 audit](https://github.com/STP-KAS/kaspa-dagknight-study/commit/6bcf362), the [Run 76 report](runs/2027-01-01-run76-stage11-sym-667ms.md) corrects two of its order-5-excluded values. The minimum two-sided exact Mann-Whitney p for 4 DK versus 5 GD trials is 2/126 = 0.01587; 1/126 = 0.00794 is one-sided.
+
+| Run 76 without order 5: 4 DK vs 5 GD | Originally reported | Correct two-sided exact MW p |
+|---|---:|---:|
+| Route-full rejects | 0.00794 (one-sided) | **0.01587** |
+| CPU ms/block | 0.0159 | 0.01587 (unchanged) |
+| Max tips | 0.00794 (one-sided) | **0.01587** |
+| Absolute CPU | 0.0159 | 0.01587 (unchanged) |
+
+The other p-values in the Run 74b, 75, 75c and 76 reports were recomputed and are two-sided; the full list is in the same Run 76 correction. At 667 ms, the Amendment 19 rule was met on route-full, which counts miner-RPC drops. Onset alone was 3/5 versus 0/5 (exact p = 0.167). The node-state evidence rests on per-block CPU, absolute CPU and max tips. Runs 75 and 75c confounded engine with time and were not matched on found BPS; the interleaved Run 76 is the stronger evidence. The planned repeat is [MC-18 Amendment 26](audits/mc-18-stage11-preregistration.md).

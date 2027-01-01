@@ -6,7 +6,7 @@
 
 Run 74b finished 20/20. The Amendment 9 decision rule is **not met**. Only CPU ms/block separates 500 ms from 300 ms. Route-full rejects and found-minus-realized BPS are 0 in every trial. Max tips is 4 in most trials (5 in two 500 ms trials, 3 in two 300 ms trials). No trial stormed, and no trial reached onset, so the log-rank onset comparison has no events.
 
-"Rule not met" means no storms were observed (0/10, exact 95% upper bound 30.8%), not no effect. Symmetric 500 ms DK still showed 2.2x the CPU, about 10x the steady-state lag (30.25 vs 3.00 blocks) and about 18x the settle time (12.1 vs 0.65 s). 74b changed two factors together (it removed the hub and halved the maximum pairwise delay), so Run 75 is what separates them.
+"Rule not met" means no storms were observed (0/10, exact 95% upper bound 30.8%), not no effect. Symmetric 500 ms DK still showed 2.2x the CPU, about 10x the steady-state lag (30.25 vs 3.00 blocks) and about 18x the settle time (12.1 vs 0.65 s). [Superseded 2027-01-01 — see correction below] 74b changed two factors together (it removed the hub and halved the maximum pairwise delay), so Run 75 is what separates them.
 
 This is a result for this symmetric desk4 private-devnet setup only. It does not by itself rewrite the earlier star-harness results, but it does mean the 500 ms backlog seen on the star was not reproduced when every pair had one delayed hop.
 
