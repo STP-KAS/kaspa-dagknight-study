@@ -6,7 +6,7 @@
 
 **Build:**
 - Source copy: separate folder beside the unmodified desk source, so the original tree stays at 9e266408 unchanged.
-- Target dir: separate, C:\Users\Remco\dk-devnet\target-run29.
+- Target dir: separate, a separate build output folder.
 - Binary SHA-256: 9E44CEF20FB74D4157926E478246CFBB497F54AA4CFBBE7384751E19E424F564.
 - Build failures before success: protoc was not on PATH (fixed with the official protoc 28.3 win64 release, downloaded to a tools folder); then libclang was not found (fixed by pointing LIBCLANG_PATH at the Visual Studio LLVM x64 folder). Neither changes the source.
 
