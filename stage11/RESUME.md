@@ -59,3 +59,4 @@
 - The Stage 11 two-host desk + Mini run, previously called Run 28, is renamed Run 71 because Run 28 is also the Linux rate-matched run (MC-22). Files: runs/2027-01-01-run71-stage11-twohost-500ms.md, runs/2026-12-31-run71-stage11-twohost-500ms.csv, runs/2027-01-01-run71-stage11-twohost-500ms-pernode.csv.
 - 02:08: order 6 (500 ms DK t4) active_s 302, avg tips 30.18, STORM, max 96, route-full 885, CPU 282, realized 4.47, found 7.87. Checkpointed. 500 ms: 2 storms of 4; 300 ms: 0 of 2.
 - 02:15: order 7 (500 ms DK t5) active_s 302, avg tips 5.65, no storm, route-full 71, CPU 119.17. Order 8 (300 ms DK t3) active_s 302, avg tips 1.97, no storm, route-full 0. Checkpointed. 500 ms: 2 storms of 5; 300 ms: 0 of 3.
+- 02:23: order 9 (300 ms DK t4) active_s 302, avg tips 1.88, no storm, route-full 0. Checkpointed. 300 ms: 0 of 4.
