@@ -7,21 +7,21 @@
 - MC-18 Amendments 5 and 6: H6 fits, not established; Run 29 timing pre-registered (`c952bf6`).
 - MC-18 Amendment 7 pre-registers the interleaved desk4 DK 300/500 ms series, Run 30 (`a0e1b72`). Seeded order fixed before launch in `runs/2026-12-31-run30-interleaved-order.md` (`70506f6`): 500, 300, 300, 500, 500, 500, 500, 300, 300, 300 (mulberry32 seed 20261231).
 
-## Run 28 (two-host desk + Mini, 500 ms, 10 DK + 10 GD)
+## Run 71 (two-host desk + Mini, 500 ms, 10 DK + 10 GD)
 - Relaunched detached at 22:59. Desk harness node PID 31996, launcher PowerShell 39640. Survived the ~23:58 interruption; no trial was cut off.
 - 19/20 rows written: DK t1-t10 and GD t1-t9. DK t10 is the second storm (avg tips 14.23). DK t6 is the first two-host storm (avg tips 15.04). Earlier rows all storm=false, all converged=false after the 90 s settle. GD t10 follows.
-- Checkpoint CSV: `runs/2026-12-31-stage11-twohost-500ms.csv` (through DK t10).
+- Checkpoint CSV: `runs/2026-12-31-run71-stage11-twohost-500ms.csv` (through DK t10).
 - Mini agent: cmd 13028 / node 12584, alive. Mini private node and miner are children of the agent during each trial.
 
 ## Run 30 harness (prepared, not launched)
-- Desk `stage11/run30_interleaved.mjs`: copy of run27_desk.mjs; plan item `arm:mode:trial:delay`; logs public TN14 node CPU s, public TN14 miner CPU s over the active window, and desk free RAM at active start. Detection probe found the public TN14 node and miner correctly while Run 28 private processes were running.
+- Desk `stage11/run30_interleaved.mjs`: copy of run27_desk.mjs; plan item `arm:mode:trial:delay`; logs public TN14 node CPU s, public TN14 miner CPU s over the active window, and desk free RAM at active start. Detection probe found the public TN14 node and miner correctly while Run 71 private processes were running.
 
 ## Run 29
-- Not started. Instrumented build on desk in a separate target dir, only after Run 28 and Run 30 (and the 400 ms bracket if warranted).
+- Not started. Instrumented build on desk in a separate target dir, only after Run 71 and Run 30 (and the 400 ms bracket if warranted).
 
 ## Next
-1. Let Run 28 continue. After each finished trial, append it to the checkpoint CSV and push.
-2. After 20/20: stop nothing public; confirm Mini private processes exited; write `runs/2026-12-31-run28-stage11-twohost-500ms.md` with self-critique (realized vs found BPS, route-full, lag, convergence, per-node block-count divergence, real LAN latency on top of the proxy). Mirror to tn-master.
+1. Let Run 71 continue. After each finished trial, append it to the checkpoint CSV and push.
+2. After 20/20: stop nothing public; confirm Mini private processes exited; write `runs/2027-01-01-run71-stage11-twohost-500ms.md` with self-critique (realized vs found BPS, route-full, lag, convergence, per-node block-count divergence, real LAN latency on top of the proxy). Mirror to tn-master.
 3. Launch Run 30 detached with the fixed plan above, OUT_JSONL run30_interleaved.jsonl, LOGROOT run30-logs, SETTLE_MS 90000. Checkpoint each trial.
 4. If storms at 500 ms only: four DK trials at 400 ms (descriptive).
 5. Run 29 instrumented build on desk, C: > 20 GB, private devnet only.
@@ -31,8 +31,8 @@
 - Per-node last-sample counts diverge in every two-host trial (Mini node consistently lowest), for DK and GD alike, which drives avg lag ~300-380.
 
 ## Update 01:24 Brussels, 1 Jan
-- Run 28 finished 20/20 at about 01:22. Harness exited. No trial cut off. Desk private nodes 0 afterwards; Mini private node and miner exited; Mini agent left idle.
-- Run 28: DK storms 2/10 (t6, t10), GD 0/10, Fisher p = 0.474. DK route-full in 9/10 trials, GD 0/10. Report `runs/2027-01-01-run28-stage11-twohost-500ms.md` (`7a6845c`). tn-master index `16fe9a0`.
+- Run 71 finished 20/20 at about 01:22. Harness exited. No trial cut off. Desk private nodes 0 afterwards; Mini private node and miner exited; Mini agent left idle.
+- Run 71: DK storms 2/10 (t6, t10), GD 0/10, Fisher p = 0.474. DK route-full in 9/10 trials, GD 0/10. Report `runs/2027-01-01-run71-stage11-twohost-500ms.md` (`7a6845c`). tn-master index `16fe9a0`.
 - Run 30 launched detached at 01:23 with the fixed order. Launcher PowerShell 49264, harness node 50816. First trial desk4 DK 500 ms t1. Output `stage11/run30_interleaved.jsonl`, logs `stage11/run30-logs`.
 
 ## Next (revised)
@@ -48,9 +48,12 @@
 
 ## Update 01:32 Brussels, 1 Jan
 - Run 30 relaunch healthy: order 1 (500 ms DK t1) active_s 302, avg tips 9.02 (no storm, close to cut), max 53, route-full 339, CPU 144.98 ms/block, realized 6.58, found 7.83. Checkpoint `runs/2027-01-01-stage11-run30-interleaved.csv`.
-- Amendment 8 (plan only, Run 31 two-host factor separation) committed `98ffa18`.
+- Amendment 8 (plan only, Run 72 two-host factor separation) committed `98ffa18`.
 - 01:39: order 2 (300 ms DK t1) active_s 302, avg tips 1.91, route-full 0, CPU 4.69, realized 8.41. Checkpointed.
 - 01:46: order 3 (300 ms DK t2) active_s 302, avg tips 1.83, route-full 0, CPU 5.23, realized 8.10. Checkpointed. Desk C: 32.88 GB free.
 - 01:54: order 4 (500 ms DK t2) active_s 302, avg tips 5.30, max 54, route-full 101, CPU 88.92, realized 6.64, found 7.70, not converged. Checkpointed.
 - 02:01: order 5 (500 ms DK t3) active_s 302, avg tips 10.97, STORM, max 74, route-full 322, CPU 141.53, realized 6.88, found 7.95. Checkpointed.
 - Run 30 so far: 5/10. 500 ms: 1 storm of 3 (plus order 1 at avg tips 9.02, just under the cut). 300 ms: 0 storms of 2. Order 6 (500 ms DK t4) running. Next: checkpoint orders 6-10, then report. All rows so far active_s 302.
+
+## Rename note (02:05 Brussels, 1 Jan)
+- The Stage 11 two-host desk + Mini run, previously called Run 28, is renamed Run 71 because Run 28 is also the Linux rate-matched run (MC-22). Files: runs/2027-01-01-run71-stage11-twohost-500ms.md, runs/2026-12-31-run71-stage11-twohost-500ms.csv, runs/2027-01-01-run71-stage11-twohost-500ms-pernode.csv.

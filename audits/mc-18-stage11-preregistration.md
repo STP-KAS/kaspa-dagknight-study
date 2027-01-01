@@ -40,7 +40,7 @@ Stage 11 runs in stages without an artificial clock cutoff until all four target
 - **Inconclusive:** DK storms in 1 of 10 trials.
 - **Confound rule fixed in advance:** if median desk DK block rate is below 80% of the Linux Stage 10 split DK median (5.00 blocks/s, so below 4.00 blocks/s), the comparison is reported as confounded by block rate, whatever the storm count.
 
-### H5 — Two-host physical-CPU separation check (desk + Mini over LAN, Run 28)
+### H5 — Two-host physical-CPU separation check (desk + Mini over LAN, Run 28, now Run 71)
 
 - **Claim:** placing one node and its miner on a physically separate host over the private LAN eliminates DK tip storms at 500 ms.
 - **Layout:** 3-node mesh with 2 private nodes on desk (pinned to CPUs 0–3 and 4–7; their two 1-thread miners and the delay proxy on CPUs 12–15) and 1 private node on Mini (pinned to CPUs 0–3; its 1-thread miner on CPUs 4–5), all inter-node P2P links routed through the desk delay proxy at 500 ms (`±15%` jitter).
@@ -66,14 +66,14 @@ Stage 11 runs in stages without an artificial clock cutoff until all four target
 2. Port and verify the userspace delay proxy on desk.
 3. Run H4 (Run 27): desk 4-logical-CPU-per-node test at 500 ms (10 DK + 10 GD), committing every few trials.
 4. In parallel while trials run, trace H6 in `rusty-kaspa@9e266408` source on Linux (read-only code inspection, zero Linux CPU load).
-5. Run H5 (Run 28): two-host desk + Mini LAN test at 500 ms (10 DK + 10 GD).
+5. Run H5 (Run 28, now Run 71): two-host desk + Mini LAN test at 500 ms (10 DK + 10 GD).
 6. Run targeted diagnostic trial(s) if needed to verify the H6 code mechanism, self-audit, and sync docs.
 
 ---
 
 ## Amendment 2 — Folding in Grok Bot Cross-Audit (`8d5f51d`) (2026-12-31, 19:50 Brussels)
 
-To satisfy Target Criterion (d) (survives independent cross-audit), every Stage 11 decisive arm (Run 27 `desk4`, Run 28 `twohost`, and any optional extension) adopts the following audit controls from [`audits/grok-bot-cross-audit-stage9-10.md`](grok-bot-cross-audit-stage9-10.md):
+To satisfy Target Criterion (d) (survives independent cross-audit), every Stage 11 decisive arm (Run 27 `desk4`, Run 28 `twohost` (now Run 71), and any optional extension) adopts the following audit controls from [`audits/grok-bot-cross-audit-stage9-10.md`](grok-bot-cross-audit-stage9-10.md):
 
 1. **Non-storm block-rate confound rule:** Each arm's block-rate check is anchored to the **same-arm GHOSTDAG non-storm control median** (not a storm-depressed DK median). Any arm whose GD control median BPS drops by more than 20% relative to the reference desk/baseline GD rate is flagged as rate-confounded, and realized `2Dλ` is reported alongside every arm.
 2. **Primary cut + sensitivity grid:** Primary verdicts keep the unchanged cuts (`avg_tips > 10` for storm, `avg_lag > 100` for laggy). Every Stage 11 verdict table also reports a full sensitivity sweep across `avg_tips > {10, 15, 20}` and `avg_lag > {100, 150, 200}` so any threshold-sensitive call is explicitly visible.
@@ -171,17 +171,17 @@ What would establish H6: per-function timing that separates `resolve_virtual()` 
 
 ---
 
-## Amendment 8 — Plan only: follow-up separating the two-host factors (Run 31), pre-registered 2027-01-01 before any Run 31 data
+## Amendment 8 — Plan only: follow-up separating the two-host factors (Run 72), pre-registered 2027-01-01 before any Run 72 data
 
 **Status:** plan only. Nothing in this amendment is to be run until Run 30 (and the 400 ms bracket, if warranted) and the Run 29 instrumented build are finished, and until stp has seen this plan.
 
-**Gap:** Run 28 (two-host desk + Mini, 500 ms) gave DK storms 2/10 against 7/10 on desk4 at 500 ms (Run 27), while DK still showed route-full rejects in 9/10 trials. Several things changed at once between those runs:
+**Gap:** Run 71 (two-host desk + Mini, 500 ms) gave DK storms 2/10 against 7/10 on desk4 at 500 ms (Run 27), while DK still showed route-full rejects in 9/10 trials. Several things changed at once between those runs:
 1. one node runs on Mini's slower CPU (with `--ram-scale=0.25`);
 2. one miner runs on Mini and submits to the Mini node over the LAN path;
 3. desk-Mini P2P links carry real LAN latency on top of the 500 ms proxy delay;
 4. time of day / background load differs.
 
-Run 28 cannot say which of these, if any, lowered the storm count.
+Run 71 cannot say which of these, if any, lowered the storm count.
 
 **Design (DK only, 500 ms proxy setting, 300 s active, 90 s settle, same binary):**
 
@@ -189,16 +189,18 @@ Run 28 cannot say which of these, if any, lowered the storm count.
 |---|---|---|
 | D0 | desk4 as in Run 27 (reference; Run 27 data reused, plus interleaved with the new arms if time allows) | baseline |
 | D1 | desk-only, 3 nodes, node 3 pinned to 2 logical CPUs instead of 4 (candidate: 2 E-core logical CPUs, to be checked against Mini's per-thread speed with a short calibration before launch) | slower third node, no LAN |
-| T1 | two-host as in Run 28, but all three miners on desk; the third miner submits to a desk node | LAN latency and remote node, without a remote miner |
-| T0 | two-host as in Run 28 (reference; Run 28 data reused) | full two-host setup |
+| T1 | two-host as in Run 71, but all three miners on desk; the third miner submits to a desk node | LAN latency and remote node, without a remote miner |
+| T0 | two-host as in Run 71 (reference; Run 71 data reused) | full two-host setup |
 
 - Five DK trials per new arm (D1, T1), run interleaved in one randomized order fixed and committed before launch, with public TN14 node and miner CPU and desk free RAM logged per trial as in Run 30.
 - Five trials per arm is small. Treat the result as a screen, not a decisive arm: report storm counts, route-full rejects, CPU ms/block, max tips, and per-node tip averages, with Fisher exact tests labelled as exploratory.
 
 **Reading the outcome (descriptive):**
-- If D1 lowers storms toward the Run 28 level while T1 stays near Run 27, the slower third node is the leading candidate.
-- If T1 is near Run 28 while D1 stays near Run 27, LAN latency or the remote node is the leading candidate.
+- If D1 lowers storms toward the Run 71 level while T1 stays near Run 27, the slower third node is the leading candidate.
+- If T1 is near Run 71 while D1 stays near Run 27, LAN latency or the remote node is the leading candidate.
 - If both stay near Run 27, the remote miner or time of day is the leading candidate.
 - Mixed or intermediate results are reported as inconclusive.
 
 **Safety:** Mini AND-guard and disk floors as before (Mini available RAM at least 1.5 GB and free commit at least 3 GB before any Mini arm; desk C: at least 20 GB; Mini C: at least 18 GB). Desk at most 4 private kaspad. Public TN14 untouched. Launch scripts must set `ACTIVE_SEC=300` explicitly, because the desk command environment was found to carry `ACTIVE_SEC=15`.
+
+**Rename note (2027-01-01):** the two-host desk + Mini run pre-registered above as Run 28 (H5) is now called **Run 71**, because Run 28 is also the Linux rate-matched run (MC-22). The planned follow-up in Amendment 8, previously labelled Run 31, is now called **Run 72**. Run 29 (timing) and Run 30 (interleaved desk4) keep their labels as used in Amendments 6 and 7; earlier runs with those numbers exist elsewhere in the repo, so Stage 11 files carry the stage11 tag.

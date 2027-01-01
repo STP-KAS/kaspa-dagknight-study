@@ -1,11 +1,13 @@
-# Run 28 (Stage 11): two-host desk + Mini at 500 ms, 10 DK + 10 GD
+# Run 71 (Stage 11): two-host desk + Mini at 500 ms, 10 DK + 10 GD
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab private devnet across desk and Mini, `rusty-kaspa@9e266408`. Not mainnet, not public TN14. Nothing posted upstream.
 
+> **Rename note (2027-01-01):** this two-host desk + Mini run was first reported as "Run 28". That number is also used by the Linux rate-matched run (MC-22, linux/run28-rate-matched.md), so the two-host run is renamed **Run 71**, the next free run number in this repo. Older commits and checkpoint messages still call it Run 28.
+
 **Question (MC-18 (c)):** does the desk4 500 ms DK tip-storm pattern reproduce when one of the three nodes and one miner run on a second physical host (Mini)?
 **Artifacts:**
-- [summary CSV](2026-12-31-stage11-twohost-500ms.csv)
-- [per-node CSV](2027-01-01-stage11-twohost-500ms-pernode.csv) (last active-window sample per node, desk vs Mini tip averages)
+- [summary CSV](2026-12-31-run71-stage11-twohost-500ms.csv)
+- [per-node CSV](2027-01-01-run71-stage11-twohost-500ms-pernode.csv) (last active-window sample per node, desk vs Mini tip averages)
 
 ## Setup
 
@@ -57,7 +59,7 @@ All 20 trials completed. **DK storms 2/10 (t6, t10). GD storms 0/10.** Fisher ex
 
 ## Self-critique
 
-**Storm count.** On two hosts at 500 ms, DK stormed in 2 of 10 trials, against 7 of 10 on desk4 at 500 ms (Fisher p = 0.070 for that comparison, not significant). DK vs GD within Run 28 is 2/10 vs 0/10, p = 0.474. So Run 28 does **not** confirm the desk4 storm rate on two physically separate hosts. MC-18 (c) is not met by this run.
+**Storm count.** On two hosts at 500 ms, DK stormed in 2 of 10 trials, against 7 of 10 on desk4 at 500 ms (Fisher p = 0.070 for that comparison, not significant). DK vs GD within Run 71 is 2/10 vs 0/10, p = 0.474. So Run 71 does **not** confirm the desk4 storm rate on two physically separate hosts. MC-18 (c) is not met by this run.
 
 **Backpressure without storms.** The DK/GD difference is still clear on other measures. DK had route-full rejects in 9 of 10 trials (70-645), GD in 0 of 10. DK median CPU was 50.3 ms/block vs GD 4.7 (about 10.7x), against 44.5x on desk4 at 500 ms. DK max tips reached 14-64 in every trial, GD at most 4. DK avg tips were elevated (median 4.38 vs 1.78) but mostly stayed under the storm cut of 10. A fair description: on two hosts DK shows the same backpressure signature, but it crossed into a sustained tip storm less often.
 
@@ -73,6 +75,6 @@ All 20 trials completed. **DK storms 2/10 (t6, t10). GD storms 0/10.** Fisher ex
 
 **Other differences from desk4.** Two desk nodes have 4 logical CPUs each as in desk4, but the third node runs on Mini's slower CPU with a smaller RAM scale. Miner placement differs (two desk miners, one Mini miner). Real LAN latency is added. Any of these could change storm frequency; this run cannot separate them.
 
-**Conclusion.** Run 28 shows DK-specific backpressure on two hosts (route-full rejects, higher CPU per block, higher max tips) but only 2/10 storms. It does not establish that the desk4 500 ms storm reproduces across hosts. H6 stays **fits, not established**.
+**Conclusion.** Run 71 shows DK-specific backpressure on two hosts (route-full rejects, higher CPU per block, higher max tips) but only 2/10 storms. It does not establish that the desk4 500 ms storm reproduces across hosts. H6 stays **fits, not established**.
 
 Started timestamps are UTC (`Z`); Brussels is UTC+1.

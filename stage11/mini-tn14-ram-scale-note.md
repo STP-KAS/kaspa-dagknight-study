@@ -3,7 +3,7 @@
 > Sanitized operational log per Standing Rule 15. [Disclaimer](../DISCLAIMER.md).
 
 ## Reason
-Before Run 28 (H5, two-host desk + Mini LAN test), Mini (11.89 GB physical RAM) had only **424 MB Available RAM** and **1.80 GB free virtual commit** (92.6% committed). Public TN14 `kaspad` held 5,899 MB working set / 14,994 MB private commit, and an older idle private devnet node (`node-b`) held 158 MB WS / 1,041 MB commit.
+Before Run 28 (H5, now Run 71; two-host desk + Mini LAN test), Mini (11.89 GB physical RAM) had only **424 MB Available RAM** and **1.80 GB free virtual commit** (92.6% committed). Public TN14 `kaspad` held 5,899 MB working set / 14,994 MB private commit, and an older idle private devnet node (`node-b`) held 158 MB WS / 1,041 MB commit.
 
 ## Controlled Procedure (Europe/Brussels, UTC+1)
 - **21:06:30:** Stopped idle private devnet `node-b` (data preserved). Mini Available RAM moved to 538 MB, free commit 2.83 GB (88.4% committed).
