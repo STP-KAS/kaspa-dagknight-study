@@ -2,6 +2,21 @@
 
 > **Experimental only. [Disclaimer](../DISCLAIMER.md).** Closed-lab devnet on the Linux host, pinned to `kaspanet/rusty-kaspa@9e266408ab010890f31fb47a17571628010686e4` (`dagknight` branch). Not mainnet, not public TN14, not an audit sign-off, and nothing was posted upstream. Evidence A unless marked Evidence B.
 
+## Audit addendum (2027-01-01)
+
+An independent cross-audit confirmed the data and statistics but found the protocol deviations and overstatements listed below. This addendum supersedes the original text where they differ; the original text is otherwise left unchanged.
+
+1. **Retrospective amendment:** Amendment 1 was committed at 21:48:10 CET on 2026-12-31, after 6 trials (started 21:10:26–21:44:55 CET) had begun. The skip-PoW Poisson fallback was already in the original MC-22 (`1e5a310`), but the amendment is retrospective for those six trials.
+2. **Exceeded off-target cap:** The 500 ms DK arm passed the cap of 4 off-target trials at trial 9, and the pre-registered requirement to halt and recalibrate was not followed. The arm ended with only 4 of the 10 planned valid trials, so it is underpowered and unbalanced (4 DK vs 10 GD). The 4 kept trials are the earliest ones (trials 1–4).
+3. **Undocumented rate changes:** The per-node Poisson rate was changed without documentation from 2.48 to 2.40 from 300 ms DK trial 6 through 500 ms GD trial 5, then back to 2.48 from 500 ms DK trial 6.
+4. **Errors:** The statement "0 errors" covers node logs only. The miner logs show at least 52–53 RPC-timeout errors across 10 of the 11 500 ms DK trials, and the miner stats are missing for DK 500 ms trials 7, 10 and 11.
+5. **Rate definition:** The "offered" rate is submissions divided by elapsed time, not independent offered load. Using the last active sample does not change any inclusion decision.
+6. **Unverified calibration:** The 2.59 blocks/s `kaspa-miner -t 2` calibration figure has no logged record, so it is unverified.
+7. **Convergence and initial peers:** None of the 500 ms trials converged within 30 s of settling. GD 500 ms trial 1 started with peers `[1,0,1]`.
+8. **Narrowed conclusion:** This skip-PoW setup recorded 0 tip storms in 42 trials. It does not show that mining CPU load caused the earlier storms. Run 24 differs in several ways at once (PoW, CPU, layout, session, and achieved rate: 3.62 blocks/s at 500 ms). 500 ms DK nodes reached 78% CPU and 149.5 ms/blk without storming, so high node CPU alone is not sufficient. The sentence "Phase A already answered whether `~7.2 blocks/s` alone (without CPU contention) reproduces DK tip storms." is withdrawn for 500 ms. The 95% upper bounds on the storm probability given 0 observed storms are: `n=10` 30.8%, `n=4` 60.2%, `n=11` 28.5%.
+
+**Rounding corrections (2027-01-01):** Three values in the per-arm summary table were corrected in place using round half-up (exact halves away from zero): 300 ms DK mean tips 1.965 → 1.97; 300 ms DK median lag 5.35 → 5.4; 500 ms DK valid median tips 2.015 → 2.02.
+
 Pre-registered plan: [`audits/MC-22-run28-rate-matched-preregistration.md`](../audits/MC-22-run28-rate-matched-preregistration.md), committed as `1e5a310` before calibration or trials, with Amendment 1 (`3a0a37e`, 21:48 CET) documenting the `skip_proof_of_work` Poisson miner method change and node-startup stagger. Data: [`linux/run28-rate-matched.csv`](run28-rate-matched.csv).
 
 ## Scope & Method Change Note (MC-22 Amendment 1)
@@ -23,9 +38,9 @@ Pre-registered plan: [`audits/MC-22-run28-rate-matched-preregistration.md`](../a
 
 | Arm | Engine | Delay | Valid `n` (Excl.) | Achieved bps mean ± sd (median) | Avg tips mean ± sd (median) | Avg lag mean ± sd (median) | Median CPU ms/blk | Storms `>10` | Laggy `>100` |
 | --- | --- | ---: | --- | --- | --- | --- | ---: | ---: | ---: |
-| `split-7.2` | DK | 300 ms | 10 (1) | 7.27 ± 0.30 (7.32) | 1.96 ± 0.03 (1.97) | 5.5 ± 1.0 (5.3) | 3.80 | 0 of 10 | 0 of 10 |
+| `split-7.2` | DK | 300 ms | 10 (1) | 7.27 ± 0.30 (7.32) | 1.97 ± 0.03 (1.97) | 5.5 ± 1.0 (5.4) | 3.80 | 0 of 10 | 0 of 10 |
 | `split-7.2` | GD | 300 ms | 10 (0) | 7.31 ± 0.24 (7.32) | 1.94 ± 0.04 (1.94) | 5.6 ± 0.6 (5.7) | 2.52 | 0 of 10 | 0 of 10 |
-| `split-7.2` | DK (valid) | 500 ms | 4 (7) | 6.83 ± 0.09 (6.83) | 2.01 ± 0.03 (2.01) | 146.0 ± 18.1 (143.3) | 49.19 | 0 of 4 | 4 of 4 |
+| `split-7.2` | DK (valid) | 500 ms | 4 (7) | 6.83 ± 0.09 (6.83) | 2.01 ± 0.03 (2.02) | 146.0 ± 18.1 (143.3) | 49.19 | 0 of 4 | 4 of 4 |
 | `split-7.2` | DK (all attempts) | 500 ms | 11 (—) | 6.22 ± 0.57 (6.18) | 2.03 ± 0.04 (2.03) | 142.3 ± 40.0 (138.0) | 87.61 | 0 of 11 | 10 of 11 |
 | `split-7.2` | GD | 500 ms | 10 (0) | 7.31 ± 0.18 (7.31) | 1.85 ± 0.11 (1.88) | 164.1 ± 50.8 (168.1) | 4.15 | 0 of 10 | 9 of 10 |
 

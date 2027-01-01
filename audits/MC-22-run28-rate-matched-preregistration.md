@@ -74,7 +74,8 @@ Run 28 separates **effective block rate** (roughly `2 * D * lambda`) from **CPU 
 
 - Complete Phase A (40 valid trials), then proceed to Phase B if time/session allows.
 - **Off-target rerun cap:** at most 4 reruns per arm; if an arm exceeds 4 off-target trials, halt and re-calibrate before continuing.
-- **Disk floor:** keep free space on `/workspace` above `15 GB`; prune node datadirs after each trial.
+- **Disk floor:** keep free space on the working volume above `15 GB`; prune node datadirs after each trial.
+  - Note (2027-01-01): Rule 15 tidy-up; the local host path in the disk-floor line was replaced with "the working volume". The 15 GB requirement is unchanged.
 - **Early stop:** if stopped before completing a phase, keep DK and GD counts balanced within each delay and report any shortfall honestly.
 - **Isolation & cleanup:** local loopback devnet on the Linux host only; stop every Run 28 process (nodes, miners, proxy, driver) upon completion and verify with `ps`.
 
