@@ -2,6 +2,19 @@
 
 > **Experimental only. [Disclaimer](../DISCLAIMER.md).** Closed-lab devnet on the Linux host, pinned to `kaspanet/rusty-kaspa@9e266408ab010890f31fb47a17571628010686e4` (`dagknight` branch). Not mainnet, not public TN14, not an audit sign-off, and nothing was posted upstream. Evidence A unless marked Evidence B.
 
+## Topology note (2027-01-01)
+
+**Runs 26 and 28 actually ran a star centered on n1: n2 ↔ n1 ↔ n3.** There was no direct link between n2 and n3. Traffic between n2 and n3 had to be relayed through n1, so the nominal propagation delay between them was twice the configured one-way delay (600 ms at the 300 ms setting, 1000 ms at 500 ms), plus any relay processing. See also [the root-cause note](../stage11/asymmetric-star-root-cause.md) (`89ae96c`).
+
+Evidence:
+- In `rusty-kaspa@9e26640`, `kaspad/src/daemon.rs:566-568` sets `inbound_limit = 0` whenever `--connect` is non-empty. Such a node runs in client-only mode and does not listen for inbound P2P connections.
+- Both harnesses (`run26_300ms.mjs` and `run28_ratematched.mjs`) started n1 with `--outpeers=0` and no `--connect`, n2 with `--connect` to n1, and n3 with two `--connect` flags, one to n1 and one to n2. All three nodes also received `--maxinpeers=6`, which did not override the zero inbound limit on n2 and n3.
+- The delay proxy did configure a route from n3 to n2, in addition to the two routes to n1. That route could not establish a connection because n2 did not accept inbound peers.
+- Across all logged trials (22 in Run 26, including its two unpinned trials, and 42 in Run 28, including excluded trials), only n1 logged `P2P Server starting`. n1 logged incoming connections from the other two nodes. n2 logged outgoing connections only to n1, and n3 logged outgoing connections only to n1, including after reconnects. Neither n2 nor n3 logged any incoming peer or any direct connection between them. No explicit inbound-limit rejection appears in the n2 or n3 logs, because those nodes never started a P2P server.
+- Run 28 recorded `peers_at_start = [2,1,1]` (n1, n2, n3) in 40 of 42 trials. The other two started with fewer peers: 300 ms DK trial 1 at `[0,0,0]` and 500 ms GD trial 1 at `[1,0,1]`. A full triangle would have started at `[2,2,2]`. Run 26 did not record `peers_at_start`; its node logs show the same connections.
+
+**Effect on conclusions:** Every arm and both engines within each run shared the same star, so within-run comparisons remain like-for-like with respect to topology. Comparisons with runs that had a different topology need a caveat, because topology is then an additional difference. Any wording describing these runs as a "3-node mesh", a triangle, or "meshed" should be read with the same caveat: the results describe this star topology. Runs 24, 25 and 26 used the same launch configuration, so comparisons among Runs 24, 25, 26 and 28 do not differ in topology. The original text below is left unchanged.
+
 ## Audit addendum (2027-01-01)
 
 An independent cross-audit confirmed the data and statistics but found the protocol deviations and overstatements listed below. This addendum supersedes the original text where they differ; the original text is otherwise left unchanged.
