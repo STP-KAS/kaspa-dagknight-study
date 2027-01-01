@@ -20,12 +20,12 @@ Direction keys on desk4:
 
 | Key | Meaning |
 |---|---|
-| 26115->26111 | node 2 toward node 1 |
-| 26111->26115 | node 1 toward node 2 |
-| 26116->26111 | node 3 toward node 1 |
-| 26111->26116 | node 1 toward node 3 |
-| 26215->26211 | node 3 toward node 2 |
-| 26211->26215 | node 2 toward node 3 |
+| n2_to_n1 | node 2 toward node 1 |
+| n1_to_n2 | node 1 toward node 2 |
+| n3_to_n1 | node 3 toward node 1 |
+| n1_to_n3 | node 1 toward node 3 |
+| n3_to_n2 | node 3 toward node 2 |
+| n2_to_n3 | node 2 toward node 3 |
 
 ## Sanity run
 

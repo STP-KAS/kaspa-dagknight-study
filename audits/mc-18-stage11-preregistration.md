@@ -489,3 +489,13 @@ The two h2 inbound handshake failures are unexplained. They happened during peer
 - Scoped to this desk4 private-devnet setup.
 
 **Decision point for Run 29b:** Run 29b was set to 1000 ms because that is where symmetric DK showed backlog. After Run 76, record whether 1000 ms stays the Run 29b delay or whether 667 ms is the better timing target. Do not change the delay silently.
+
+## Amendment 20 — Run 76 order change: interleave DK and GD at 667 ms (2027-01-01, 10:42 Brussels, before any Run 76 trial)
+
+Amendment 19 listed the DK arm and then the GD arm. Before any Run 76 trial, the order is changed so the two engines are interleaved in a seeded random order. This avoids back-to-back engine blocks.
+
+Seed: 20270101, Python `random.Random`. Order:
+
+`desk4:DK:5:667,desk4:GD:2:667,desk4:GD:5:667,desk4:DK:3:667,desk4:DK:2:667,desk4:DK:1:667,desk4:GD:1:667,desk4:GD:3:667,desk4:DK:4:667,desk4:GD:4:667`
+
+If time allows fewer than 5 trials per engine, the completed prefix of this order is kept, and the shorter sample is recorded as a deviation. Primary trials use info log level, per the marker pilot note. Endpoints and the Amendment 19 reading rule are unchanged.

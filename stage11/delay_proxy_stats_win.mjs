@@ -19,6 +19,10 @@ const links = process.argv.slice(5).map((s) => {
 const waitSamples = [];
 let totalChunks = 0, totalBytes = 0, inFlight = 0, maxInFlight = 0;
 const dirStats = new Map(); // key -> {chunks, bytes, inFlight, maxInFlight, maxWait}
+// Rule 15: stats output uses neutral link labels, never local port numbers.
+// Link order is the proxy argument order. In the symmetric harness that is n1->n2, n2->n3, n3->n1.
+const neutralForward = ["n1_to_n2", "n2_to_n3", "n3_to_n1"];
+const neutralReverse = ["n2_to_n1", "n3_to_n2", "n1_to_n3"];
 
 function dirEntry(key) {
   if (!dirStats.has(key)) dirStats.set(key, { chunks: 0, bytes: 0, inFlight: 0, maxInFlight: 0, maxWait: 0 });
@@ -72,17 +76,17 @@ function pipeDelayed(src, dst, key) {
   dst.on("close", cleanup);
 }
 
-for (const { listenHost, listenPort, targetHost, targetPort } of links) {
+links.forEach(({ listenHost, listenPort, targetHost, targetPort }, linkIdx) => {
   const srv = net.createServer((client) => {
     const upstream = net.connect(targetPort, targetHost);
-    pipeDelayed(client, upstream, listenPort + "->" + targetPort);
-    pipeDelayed(upstream, client, targetPort + "->" + listenPort);
+    pipeDelayed(client, upstream, neutralForward[linkIdx] || ("link_" + linkIdx + "_forward"));
+    pipeDelayed(upstream, client, neutralReverse[linkIdx] || ("link_" + linkIdx + "_reverse"));
     const kill = () => { client.destroy(); upstream.destroy(); };
     client.on("error", kill);
     upstream.on("error", kill);
   });
   srv.listen(listenPort, listenHost);
-}
+});
 
 http.createServer((req, res) => {
   const sorted = [...waitSamples].sort((a, b) => a - b);

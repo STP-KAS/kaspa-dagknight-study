@@ -10,7 +10,7 @@ Read [SUMMARY.md](SUMMARY.md) after this guide for the longer synthesis. Commits
 |---:|---|---|---|---|---|
 | 1 | Linux Runs 01–19, build, simpa, loopback | Build and unit tests passed. simpa DK slows sharply at high delay. Loopback DK and GD match within noise. | see [SUMMARY.md](SUMMARY.md) | [linux-crossaudit.md](audits/linux-crossaudit.md) | — |
 | 2 | Linux Runs 20 and 22, live latency | Run 20's single-trial 18.2x at 150 ms was not stable. Run 22 ratio of medians at 150 ms was 3.88x. | `9eac555` (Run 22) | [linux-crossaudit.md](audits/linux-crossaudit.md) | — |
-| 3 | Stage 9, Linux Run 24 | With dedicated cores, DK tip storms still occurred: 2 of 5 at 300 ms and 5 of 5 at 500 ms. | `c86037e` | [grok-bot-cross-audit-stage9-10.md](audits/grok-bot-cross-audit-stage9-10.md) | Star-topology note and 09:55 follow-up |
+| 3 | Stage 9, Linux Run 24 | At 150 ms, pinned versus unpinned: 0 of 10 DK storms. The same Run 24 report also records pinned repeats with dedicated cores: DK storms 2 of 5 at 300 ms and 5 of 5 at 500 ms. | `c86037e` | [grok-bot-cross-audit-stage9-10.md](audits/grok-bot-cross-audit-stage9-10.md) | Star-topology note and 09:55 follow-up |
 | 4 | Stage 10, Linux Run 25 | Split layout at 500 ms: DK storms 1 of 5. H2 refuted at 500 ms. BadMerkleRoot observed, cause not established. | `b6849bd` | [grok-bot-cross-audit-stage9-10.md](audits/grok-bot-cross-audit-stage9-10.md) | Star-topology note and 09:55 follow-up |
 | 5 | Stage 11, Run 27, desk4 500 ms | DK storms 7 of 10, GD 0 of 10. H4 refuted. | `354000c` | [grok-bot-cross-audit-h6-run27.md](audits/grok-bot-cross-audit-h6-run27.md) | Star-topology note and 09:55 follow-up |
 | 6 | Stage 11, Run 27b, desk4 300 ms | DK storms 0 of 10, GD 0 of 10. | `51f9ac5` | — | Star-topology note and 09:55 follow-up |
@@ -35,3 +35,14 @@ The earlier 3-node harness started nodes 2 and 3 with `--connect`, which sets `i
 - **h2 handshake:** inbound `h2 protocol error: error reading a body from connection` during setup remains an open harness issue (Amendment 17).
 - **BadMerkleRoot:** observed in Stage 10 and later unpinned or delayed trials. Cause not established. Not a vulnerability claim.
 - **Run 29b and Run 72:** not yet run. Run 29b delay is a decision point after Run 76.
+
+## Reading-guide correction (2027-01-01, 10:35 Brussels)
+
+The Run 75c audit (`0753243`) said Run 24 ran only at 150 ms and that the 300 ms and 500 ms storm counts belong to Run 25. The Run 24 report itself contains the sections "Pinned repeat at 300 ms" and "Pinned repeat at 500 ms", with DK storms 2 of 5 at 300 ms and 5 of 5 at 500 ms, and the Stage 9 index lists Run 24 as 40 trials. Row 3 is therefore clarified rather than moved: the 150 ms part of Run 24 had 0 of 10 DK storms, and the 300 ms and 500 ms counts stay with Run 24. Run 25 used those pinned Stage 9 counts as its comparison.
+
+## Added 2027-01-01, 10:42 Brussels
+
+| Run | What it found | Report |
+|---|---|---|
+| Marker pilot, symmetric DK 667 ms, 60 s | Targeted Dagknight debug logged marker lines 522/512/494. CPU ms/block 5.31 vs 5.88 in the matched info trial. Overhead not measured cleanly, so Run 76 primary trials stay at info. | [stage11/marker-pilot-note.md](stage11/marker-pilot-note.md) |
+| Run 75c follow-up | Overall 1000 ms backlog is DK-amplified. The DK-specific part is the tips, route-full, onset and CPU cascade. | [runs/2027-01-01-run75c-stage11-sym-gd-1000ms.md](runs/2027-01-01-run75c-stage11-sym-gd-1000ms.md) |
