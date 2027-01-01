@@ -33,3 +33,11 @@ split-7.2,GD,500,5,302,7.2,poisson,2201,7.28,7.32,7.32,7.28,True,3.4,4.67,1.9,3,
 split-7.2,DK,500,6,303,7.2,poisson,1582,5.23,5.25,5.23,5.23,False,78.1,149.53,2.03,3,False,False,False,111.2,293,True,False,False,0,0,238,514.3,568.7,False,0,0
 split-7.2,GD,500,6,302,7.2,poisson,2187,7.23,7.27,7.27,7.23,True,2.6,3.63,1.94,3,False,False,False,111.9,264,True,False,False,0,0,216,515.9,568.8,False,0,0
 split-7.2,DK,500,7,303,7.2,poisson,1650,5.45,-1,-1,5.45,False,76,139.45,2.02,3,False,False,False,128.9,470,True,False,False,0,0,243,515.1,568.3,False,0,0
+split-7.2,GD,500,7,302,7.2,poisson,2233,7.38,7.42,7.42,7.38,True,4.4,6.01,1.88,4,False,False,False,193.6,369,True,True,False,0,0,219,516,568.5,False,0,0
+split-7.2,DK,500,8,303,7.2,poisson,1801,5.95,5.98,5.97,5.95,False,60.8,102.23,2.01,3,False,False,False,242.4,591,True,True,True,0,0,307,514.7,568.1,False,0,0
+split-7.2,GD,500,8,302,7.2,poisson,2306,7.63,7.67,7.67,7.63,True,3.6,4.66,1.87,4,False,False,False,192.8,390,True,True,False,0,0,195,516.2,568.9,False,0,0
+split-7.2,DK,500,9,303,7.2,poisson,1889,6.24,6.28,6.26,6.24,False,53.6,85.8,2.03,3,False,False,False,140.9,325,True,False,False,0,0,208,516.2,568.5,False,0,0
+split-7.2,GD,500,9,302,7.2,poisson,2214,7.32,7.36,7.36,7.32,True,3.1,4.28,1.88,3,False,False,False,173.3,337,True,True,False,0,0,202,516,569.2,False,0,0
+split-7.2,DK,500,10,303,7.2,poisson,1850,6.11,-1,-1,6.11,False,64,104.72,2.1,3,False,False,False,123.6,338,True,False,False,0,0,244,514.9,568.6,False,0,0
+split-7.2,GD,500,10,302,7.2,poisson,2257,7.48,7.52,7.52,7.48,True,3,4.02,1.86,3,False,False,False,196.4,362,True,True,False,0,0,212,517.4,569.2,False,0,0
+split-7.2,DK,500,11,302,7.2,poisson,1804,5.96,-1,-1,5.96,False,52.3,87.61,2.1,3,False,False,False,84,161,False,False,False,0,0,169,514.9,568.3,False,0,0
