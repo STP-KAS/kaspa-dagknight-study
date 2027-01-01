@@ -51,3 +51,4 @@
 - Amendment 8 (plan only, Run 31 two-host factor separation) committed `98ffa18`.
 - 01:39: order 2 (300 ms DK t1) active_s 302, avg tips 1.91, route-full 0, CPU 4.69, realized 8.41. Checkpointed.
 - 01:46: order 3 (300 ms DK t2) active_s 302, avg tips 1.83, route-full 0, CPU 5.23, realized 8.10. Checkpointed. Desk C: 32.88 GB free.
+- 01:54: order 4 (500 ms DK t2) active_s 302, avg tips 5.30, max 54, route-full 101, CPU 88.92, realized 6.64, found 7.70, not converged. Checkpointed.
