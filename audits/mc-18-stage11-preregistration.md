@@ -378,3 +378,31 @@ Every node has identical CLI flags (no `--outpeers=0`), exact degree 2 (1 outbou
 
 ### Run 29b placement
 If Run 74a passes, Run 29b (exclusive timers build, Amendment 11 & 13) will run on this symmetric harness after Run 74b so timing attribution is free of the asymmetric topology confound. If Run 74a fails, Run 29b's placement will be decided after diagnosing the lag.
+
+---
+
+## Amendment 16 — Run 75: symmetric DK cross-check at 1000 ms per link (2027-01-01)
+
+Committed while Run 74b is in progress (5/20 rows written at 07:34 Brussels; the first two symmetric 500 ms DK trials were quiet). This amendment does not change Run 74b's endpoints, order, or decision rule.
+
+### Question
+In the old harness, `--connect` set `inbound_limit = 0`, so the three nodes formed a 2-hop star. At a 500 ms link delay, node 2 and node 3 were about 1000 ms apart. On the symmetric 3-cycle, every pair is one hop, about 500 ms apart. If the early quiet 500 ms pattern holds through 20/20, a remaining explanation is effective pairwise delay rather than the star shape itself.
+
+### Design (descriptive cross-check, not a confirmatory replacement)
+- Harness: `run74_symmetric.mjs`, directed 3-cycle, hard `PEER_TOPO` assertion, uninstrumented build, `override-dk.json` (`dagknight_activation = 0`), desk4, 300 s active window, 90 s settle.
+- Delay: **1000 ms ± 15%** per link, both directions.
+- **n = 5** DK trials: `desk4:DK:1:1000,desk4:DK:2:1000,desk4:DK:3:1000,desk4:DK:4:1000,desk4:DK:5:1000`.
+- Run only after Run 74b has finished and its report is committed. Do not start it while Run 74b is running.
+
+### Recorded measures (same four Amendment 9 primaries, plus lag)
+- Route-full rejects, CPU ms/block, found-minus-realized BPS, max tips.
+- Onset (combined and per node), storm flag, pairwise median block-count diffs, proxy p50/p95/max and per-direction maxWait.
+- Compare descriptively with Run 74b symmetric 500 ms and with Run 73 star 500 ms. No new significance claim is pre-registered for n = 5; report medians, ranges, and counts.
+
+### Reading rules
+- If symmetric 1000 ms shows the star-like 500 ms backlog (route-full rejects, CPU ms/block well above the symmetric 500 ms trials, max tips well above 4–5, or onset), that fits effective pairwise delay as a contributor.
+- If symmetric 1000 ms stays quiet like symmetric 500 ms, effective pairwise delay alone does not reproduce the star result, and the star asymmetry (or another star-specific condition) remains a candidate.
+- Either outcome is scoped to this desk4 private-devnet setup.
+
+### Open item carried forward
+Run 74a trial 2: node 1 logged 147 active-window orphan events vs 67 and 82 on nodes 2 and 3, alongside monotonic node-1 block-count drift. Cause not established. Keep per-node orphan counts in later reports.
