@@ -116,3 +116,11 @@
 - Run 73 finished 20/20. Report bc59c1e: confirmatory rule met, all four endpoints Holm 4.33e-5. tn-master 3f5575a.
 - Amendment 13 e872bfe: Run 29b extra logging for lag; existing logs show lag is in relayed blocks on nodes 2/3.
 - Run 29b agreement check passed for DK and GD. Run 29b trials not launched yet. Proxy per-direction stats extension (Amendment 13) not implemented yet.
+
+## Checkpoint 06:47 Brussels 1 Jan
+- Stopped orphaned Run 29b processes from the prior interrupted session (public TN14 node and miner untouched).
+- Committed Priority (a) deliverables (`3cd9bfe`): MC-18 Amendment 14 (Run 73 deviation record), Run 73 addendum (exact 95.67% Hodges-Lehmann CIs, Kaplan-Meier onset table, TN14/RAM covariate balance checks all p >= 0.54, confound acknowledgment), Run 27/73 metadata CSVs, and Rule-15-sanitized raw log extracts.
+- Pre-registered MC-18 Amendment 15 (`9853a7f`) for the symmetric directed 3-cycle harness (Run 74a GD 500 ms validation gate, then Run 74b DK 500 vs 300 ms confirmatory run with per-node onset logging).
+- **Root cause found for the 500 ms node-1 lag** (`stage11/asymmetric-star-root-cause.md`): `--connect` in rusty-kaspa disables the P2P listener, so all previous 3-node harnesses ran a 2-hop star centered on node 1 (`n2 <-> n1 <-> n3`) rather than a triangle.
+- Fixed in `run74_symmetric.mjs` using `--outpeers=1 --unsaferpc` + wRPC `addPeer` after startup, with a hard `PEER_TOPO` assertion (`[{total:2, out:1, in:1} x 3]`).
+- Run 74a (3 GD trials at 500 ms) launched detached at 06:46 Brussels (launcher PowerShell 13752, node 45540), verified 3/3 symmetric `PEER_TOPO`. Waiting for Trial 1 result.
