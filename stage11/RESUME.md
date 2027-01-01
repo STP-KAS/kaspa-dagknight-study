@@ -173,3 +173,11 @@
 - 500 ms CPU ms/block so far: 7.44, 9.70, 6.62, 9.93, 9.40, 9.57. 300 ms: 4.32, 4.32, 4.38, 3.92, 4.38, 4.19, 4.46.
 - Public TN14 node CPU seconds rose during orders 7–12 (154 to 263) and fell back to 41.77 on order 13. Miner CPU stayed about 2396. Note in the final report; not yet a verdict.
 - Next: finish 20/20, DK debug runtime marker after 74b, full report, Run 75, Run 29b, Run 72.
+
+## Checkpoint 09:08 Brussels 1 Jan
+- Run 74b finished 20/20. Amendment 9 rule not met: only CPU ms/block differs (median 9.485 vs 4.32, Holm 4.33e-5). Route-full and gap are 0 in all trials. Max tips Holm 0.418. Onset 0/10 and 0/10.
+- TN14 node CPU spike orders 7-12: 300 ms orders 7, 10, 12 and 500 ms orders 8, 9, 11. Covariate MW p: node 0.579, miner 0.779, RAM 0.288.
+- Retry fired on orders 15 (500 t7), 17 (500 t9), 18 (300 t9), each reaching symmetric topology before mining.
+- Debug marker trial: Dagknight selected candidate lines 145/145/126.
+- Report: runs/2027-01-01-run74b-stage11-sym-confirm.md.
+- Next: mirror tn-master, Run 75, Run 29b, Run 72.

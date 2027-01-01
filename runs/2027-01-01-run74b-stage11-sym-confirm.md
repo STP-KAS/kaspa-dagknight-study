@@ -1,0 +1,99 @@
+# Run 74b — Symmetric 3-cycle desk4 DK, 500 ms vs 300 ms
+
+> Experimental. [Disclaimer](../DISCLAIMER.md). Pre-registered in MC-18 Amendment 15 (`9853a7f`). Deviation record: Amendment 17 (`5d883e4`). Closed-lab private devnet on desk, uninstrumented build. Sanitized per Standing Rule 15.
+
+## Result
+
+Run 74b finished 20/20. The Amendment 9 decision rule is **not met**. Only CPU ms/block separates 500 ms from 300 ms. Route-full rejects and found-minus-realized BPS are 0 in every trial. Max tips is 4 in most trials (5 in two 500 ms trials, 3 in two 300 ms trials). No trial stormed, and no trial reached onset, so the log-rank onset comparison has no events.
+
+This is a result for this symmetric desk4 private-devnet setup only. It does not by itself rewrite the earlier star-harness results, but it does mean the 500 ms backlog seen on the star was not reproduced when every pair had one delayed hop.
+
+| Endpoint | Median 500 ms | Median 300 ms | HL difference | Exact 95.67% CI | Rank-biserial | Exact MW p | Holm p |
+|---|---:|---:|---:|---|---:|---:|---:|
+| Route-full rejects | 0 | 0 | 0 | [0, 0] | 0 | 1 | 1 |
+| CPU ms/block | 9.485 | 4.32 | 5.11 | [3.12, 5.65] | 1.000 | 1.08e-5 | 4.33e-5 |
+| Found-minus-realized BPS | 0 | 0 | 0 | [0, 0] | 0 | 1 | 1 |
+| Max tips | 4 | 4 | 0 | [0, 1] | 0.360 | 0.139 | 0.418 |
+
+Onset: 500 ms 0/10, 300 ms 0/10. Storms: 0/10 and 0/10.
+
+## Per-trial rows
+
+| Order | Delay | Trial | Route-full | CPU ms/block | Found BPS | Realized BPS | Gap | Max tips | Storm | Onset | Avg lag | Converged | TN14 node CPU s | TN14 miner CPU s | Free RAM GB |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---:|---|---:|---:|---:|
+| 1 | 300 | 1 | 0 | 4.32 | 8.29 | 8.29 | 0 | 4 | false | none | 3 | true | 44.86 | 2395.38 | 10.53 |
+| 2 | 500 | 1 | 0 | 7.44 | 8.09 | 8.09 | 0 | 5 | false | none | 29.1 | true | 42.7 | 2395.14 | 10.56 |
+| 3 | 300 | 2 | 0 | 4.32 | 8.31 | 8.31 | 0 | 4 | false | none | 3.1 | true | 43.53 | 2396.14 | 10.57 |
+| 4 | 300 | 3 | 0 | 4.38 | 8.08 | 8.08 | 0 | 4 | false | none | 2.8 | true | 45.61 | 2395.45 | 10.56 |
+| 5 | 500 | 2 | 0 | 9.7 | 8.23 | 8.23 | 0 | 4 | false | none | 28.1 | true | 40.19 | 2395.52 | 10.57 |
+| 6 | 300 | 4 | 0 | 3.92 | 8.06 | 8.06 | 0 | 4 | false | none | 2.8 | true | 43.03 | 2399.2 | 10.64 |
+| 7 | 300 | 5 | 0 | 4.38 | 8.1 | 8.1 | 0 | 4 | false | none | 2.8 | true | 154.06 | 2395.7 | 10.66 |
+| 8 | 500 | 3 | 0 | 6.62 | 8.15 | 8.15 | 0 | 4 | false | none | 24.8 | true | 246.42 | 2397.08 | 10.71 |
+| 9 | 500 | 4 | 0 | 9.93 | 8.18 | 8.18 | 0 | 4 | false | none | 43.3 | true | 250.69 | 2396.77 | 10.78 |
+| 10 | 300 | 6 | 0 | 4.19 | 8.17 | 8.17 | 0 | 4 | false | none | 3 | true | 262.73 | 2396.03 | 10.77 |
+| 11 | 500 | 5 | 0 | 9.4 | 8.1 | 8.1 | 0 | 4 | false | none | 28.3 | true | 255.19 | 2396.02 | 10.81 |
+| 12 | 300 | 7 | 0 | 4.46 | 7.94 | 7.94 | 0 | 4 | false | none | 2.9 | true | 201.88 | 2397.22 | 10.75 |
+| 13 | 500 | 6 | 0 | 9.57 | 8.27 | 8.27 | 0 | 4 | false | none | 41.6 | true | 41.77 | 2396.92 | 10.75 |
+| 14 | 300 | 8 | 0 | 4.16 | 7.78 | 7.78 | 0 | 3 | false | none | 3 | true | 39.66 | 2397.41 | 10.9 |
+| 15 | 500 | 7 | 0 | 10.27 | 8.39 | 8.39 | 0 | 5 | false | none | 29.5 | true | 41.92 | 2395.56 | 11.02 |
+| 16 | 500 | 8 | 0 | 9.03 | 8.05 | 8.05 | 0 | 4 | false | none | 40 | true | 46.44 | 2396.67 | 10.97 |
+| 17 | 500 | 9 | 0 | 7.28 | 8.06 | 8.06 | 0 | 4 | false | none | 31 | true | 36.98 | 2397.28 | 10.92 |
+| 18 | 300 | 9 | 0 | 4.16 | 8.49 | 8.49 | 0 | 3 | false | none | 3 | true | 41.53 | 2397.41 | 10.93 |
+| 19 | 300 | 10 | 0 | 5.2 | 8.11 | 8.11 | 0 | 4 | false | none | 3 | true | 47.81 | 2395.34 | 10.91 |
+| 20 | 500 | 10 | 0 | 10.72 | 8.3 | 8.3 | 0 | 4 | false | none | 31.5 | true | 41.95 | 2396.06 | 10.86 |
+
+Started times are UTC.
+
+## TN14 CPU spike
+
+Public TN14 node CPU seconds were elevated on orders 7–12:
+
+| Order | Delay | TN14 node CPU s |
+|---:|---:|---:|
+| 7 | 300 | 154.06 |
+| 8 | 500 | 246.42 |
+| 9 | 500 | 250.69 |
+| 10 | 300 | 262.73 |
+| 11 | 500 | 255.19 |
+| 12 | 300 | 201.88 |
+
+That is 3 trials at 300 ms and 3 at 500 ms. Order 13 (500 ms) was back to 41.77. The spike is not concentrated on one delay.
+
+Covariate balance, exact two-sided Mann-Whitney:
+
+| Covariate | Median 500 ms | Median 300 ms | U | p |
+|---|---:|---:|---:|---:|
+| Public TN14 node CPU s | 42.33 | 45.24 | 42 | 0.579 |
+| Public TN14 miner CPU s | 2396.37 | 2396.09 | 46 | 0.779 |
+| Desk free RAM at start GB | 10.80 | 10.71 | 64.5 | 0.288 |
+
+No covariate imbalance between the two delays.
+
+## Deviation and harness issue
+
+Amendment 17 records the mid-run addPeer retry. Orders 1–7 ran before it. The completed order 8 and later orders ran with the retry present.
+
+The retry actually fired, once each, on:
+- order 15, 500 ms trial 7
+- order 17, 500 ms trial 9
+- order 18, 300 ms trial 9
+
+Each retry was followed by the symmetric topology before miners started. Two earlier order-8 setup attempts failed the assertion and produced no row.
+
+Open harness issue: inbound h2 handshake failures (`h2 protocol error: error reading a body from connection`) occurred during setup on the two failed order-8 attempts, and again on 500 ms trial 7, 500 ms trial 9, and 300 ms trial 9. Cause not established.
+
+## DAG Knight runtime marker
+
+After Run 74b ended, one short symmetric trial at 500 ms was run with `--loglevel=kaspa_consensus=debug`, 60 s active window. It is a marker check, not part of the 20-trial comparison.
+
+`Dagknight selected candidate` lines: node 1: 145, node 2: 145, node 3: 126. `Dagknight conflict ordered parents` lines matched those counts.
+
+Supporting comparison, not proof: symmetric DK 500 ms CPU ms/block ranged 6.62–10.72, while Run 74a symmetric GD 500 ms was 3.53–4.04.
+
+## Scope
+
+Applies to desk4, symmetric directed 3-cycle, uninstrumented build, 500 vs 300 ms, this session. It does not identify the code path behind the CPU difference, and it does not test 1000 ms per link. Run 75 is the pre-registered cross-check for that.
+
+## Files
+
+- [runs/2027-01-01-run74b-stage11-sym-confirm.csv](2027-01-01-run74b-stage11-sym-confirm.csv)
