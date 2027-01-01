@@ -135,3 +135,23 @@
   1. Collect Run 74a Trial 3 (~07:03 Brussels), compute exact active-window relay/submit counts and pairwise median block-count gaps across all 3 trials, and write the Run 74a validation report (linking `DISCLAIMER.md`, mirroring to `tn-master`).
   2. If Run 74a passes all 3 Amendment 15 pass criteria, launch **Run 74b** (20-trial pre-registered symmetric DK 500 vs 300 ms confirmatory run, exact plan in Amendment 15 `9853a7f`) detached on desk using `run74_symmetric.mjs`. If Trial 2's -45/-39 block dip causes criterion 2 to fail, inspect Trial 2's `series.json` and `proxy_series.json` to diagnose why a single symmetric node briefly trailed by ~40 blocks at 500 ms before deciding whether to amend or proceed.
   3. After Run 74b, run **Run 29b** (exclusive timers, `KASPAD_EXE=...target-run29b\release\kaspad.exe`) on the symmetric harness (Priority c), then **Run 72** (Priority d).
+
+## Checkpoint 07:33 Brussels 1 Jan (session handoff)
+- **Root-cause note corrected** (`53057ba`): `stage11/asymmetric-star-root-cause.md` now cites `kaspad/src/daemon.rs:566-568` (`9e26640`), where `connect_peers` non-empty sets `inbound_limit = 0` and `outbound_target = 0`, and lists all touched runs (Stage 9/10 Runs 24–25, Stage 11 Runs 27/27b/30/30b/71/73/29, and TN10 ops2 Runs 26/28 on Linux).
+- **Run 74a (GD 500 ms symmetric 3-cycle validation, 3 trials) PASSED** (`2f75146`, mirrored to `tn-master` `0c472b5`):
+  - Criterion 1: 3/3 symmetric `PEER_TOPO` (`{total:2,out:1,in:1}`).
+  - Criterion 2: 3-trial median pairwise `|blockCount|` gaps 22 / 22 / 12 (< 25); no systematic single-node lead.
+  - Criterion 3: active-window relay max/min ratios 1.039 / 1.137 / 1.085 (<= 1.15); all converged 19.8–30.7 s, 0 route-full, max tips 4.
+  - Honest note in report: Trial 2 showed monotonic drift on n1 (`-25` to `-129`, 147 active orphans vs 67/82) and Trial 3 late drift (`-78`), even though proxy bytes toward n1 were highest (944–955 KB) and CPU was not starved.
+- **Run 74b (20-trial symmetric DK 500 vs 300 ms confirmatory run, Amendment 15 order) launched detached at 07:05 Brussels** (launcher PowerShell 39132, harness node 8568). Currently **5/20 done** (checkpoint CSV `runs/2027-01-01-run74b-stage11-sym-confirm.csv`), Order 6 (`300 ms`) running, estimated finish ~08:50 Brussels:
+  - Order 1 (300 ms, t1): route_full 0, cpu 4.32 ms/blk, bps 8.29 (gap 0), max_tips 4, onset null, converged 0.3 s, med_diffs {0,0,0}.
+  - Order 2 (500 ms, t1): route_full 0, cpu 7.44 ms/blk, bps 8.09 (gap 0), max_tips 5, onset null, converged 12.6 s, med_diffs {+22,0,-9}.
+  - Order 3 (300 ms, t2): route_full 0, cpu 4.32 ms/blk, bps 8.31 (gap 0), max_tips 4, onset null, converged 0.7 s, med_diffs {0,0,0}.
+  - Order 4 (300 ms, t3): route_full 0, cpu 4.38 ms/blk, bps 8.08 (gap 0), max_tips 4, onset null, converged 0.3 s, med_diffs {0,0,0}.
+  - Order 5 (500 ms, t2): route_full 0, cpu 9.70 ms/blk, bps 8.23 (gap 0), max_tips 4, onset null, converged 25.6 s, med_diffs {-7,-24,-4}.
+  - Interim only (5/20); no verdict until 20/20 complete.
+- **Host state (07:32 Brussels):** Desk C: 23.70 GB free (> 20 GB), RAM 10.43 GB free; public TN14 node (21676) and miner (45072) alive and untouched.
+- **Next steps:**
+  1. Let Run 74b finish 20/20 (~08:50 Brussels), checkpointing rows into `runs/2027-01-01-run74b-stage11-sym-confirm.csv`.
+  2. When 20/20 complete, write the full Run 74b confirmatory report (all Amendment 9/10/14/15 outputs: exact MW + Holm, HL point + 95.67% CI, rank-biserial, KM table + asymptotic & exact permutation log-rank, per-node onset, covariates, metadata CSV, series CSV, sanitized raw log extracts, `DISCLAIMER.md` link) and mirror to `tn-master`.
+  3. After Run 74b, run **Run 29b** (exclusive timers build, `KASPAD_EXE=...target-run29b\release\kaspad.exe`) on the symmetric 3-cycle harness (`run74_symmetric.mjs`), then **Run 72** (two-host, updated to remove `--connect` and use the same symmetric `--outpeers=1 --unsaferpc` + wRPC `addPeer` fix).

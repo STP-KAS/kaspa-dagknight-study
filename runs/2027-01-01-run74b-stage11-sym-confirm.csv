@@ -1,0 +1,6 @@
+order,delay_ms,trial,started_utc,active_s,route_full,cpu_ms_per_blk,found_bps,realized_bps,gap_bps,avg_tips,max_tips,storm,onset_s,onset_n1_s,onset_n2_s,onset_n3_s,nodes_ge10_at_onset,avg_lag,max_lag,med_n1_n2,med_n1_n3,med_n2_n3,converged,settle_ms,tn14_node_cpu_s,tn14_miner_cpu_s,desk_free_ram_gb_start
+1,300,1,2027-01-01T06:05:15.611Z,301,0,4.32,8.29,8.29,0,2.04,4,false,,,,,0,3,7,0,0,0,true,325,44.86,2395.38,10.53
+2,500,1,2027-01-01T06:10:26.383Z,301,0,7.44,8.09,8.09,0,2,5,false,,,,,0,29.1,58,22,0,-9,true,12560,42.7,2395.14,10.56
+3,300,2,2027-01-01T06:15:47.610Z,301,0,4.32,8.31,8.31,0,1.97,4,false,,,,,0,3.1,9,0,0,0,true,651,43.53,2396.14,10.57
+4,300,3,2027-01-01T06:20:56.825Z,301,0,4.38,8.08,8.08,0,2.01,4,false,,,,,0,2.8,11,0,0,0,true,323,45.61,2395.45,10.56
+5,500,2,2027-01-01T06:26:07.514Z,301,0,9.7,8.23,8.23,0,2.06,4,false,,,,,0,28.1,75,-7,-24,-4,true,25604,40.19,2395.52,10.57
