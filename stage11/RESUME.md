@@ -95,3 +95,9 @@
 - Amendment 11 (Run 29b instrument fix, plan only) committed daa5d95.
 - Run 73 launcher prepared on desk (stage11/launch_run73.ps1, copy of run30 harness, uninstrumented binary). Not launched yet.
 - 04:11 Brussels: Run 73 launched 04:07:59, launcher 17904, harness 29132, three private kaspad from the uninstrumented build, first trial desk4_dk_300ms_t1 (matches Amendment 10 order), DKTIMING lines 0. tn-master index updated.
+
+## Checkpoint 04:40 Brussels 1 Jan
+- Amendment 12 (a1598b7): order change, Run 29b before Run 72 after Run 73.
+- Run 73 running; trials so far all active_s 300-302.
+- Run 29b instrument built (separate source and target folders), BUILD_EXIT=0, SHA-256 4CC3CD18...45E9. Agreement check not yet done.
+- GD node-1 anomaly: settle-period catch-up on lagging nodes 2 and 3; active-window sums similar. Note stage11/run29b-build-and-gd-node1-note.md.

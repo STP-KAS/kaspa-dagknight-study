@@ -1,0 +1,411 @@
+diff --git a/consensus/src/pipeline/header_processor/processor.rs b/consensus/src/pipeline/header_processor/processor.rs
+index 02da5aa..35249ee 100644
+--- a/consensus/src/pipeline/header_processor/processor.rs
+@@ -355,6 +355,7 @@ impl HeaderProcessor {
+     fn ghostdag(&self, ctx: &mut HeaderProcessingContext) {
+         let coloring_ghostdag_data = self.coloring_ghostdag_store.get_data(ctx.hash).optional().unwrap().unwrap_or_else(|| {
+             Arc::new(if self.dagknight_activation.is_active(ctx.header.daa_score) {
++                    crate::processes::dagknight::manager::dktiming2::set_site(crate::processes::dagknight::manager::dktiming2::SITE_HEADER);
+                 let DagknightData { selected_parent: dk_sp, winning_ranks, .. } =
+                     self.dagknight_executor.dagknight(&ctx.known_direct_parents);
+                 ctx.dagknight_ranks = winning_ranks;
+diff --git a/consensus/src/pipeline/virtual_processor/processor.rs b/consensus/src/pipeline/virtual_processor/processor.rs
+index 85c2d27..0b9308d 100644
+--- a/consensus/src/pipeline/virtual_processor/processor.rs
+@@ -291,6 +291,13 @@ impl VirtualStateProcessor {
+     }
+ 
+     fn resolve_virtual(self: &Arc<Self>) {
++        let _dkt_guard = crate::processes::dagknight::manager::dktiming2::enter(crate::processes::dagknight::manager::dktiming2::R_RESOLVE_VIRTUAL);
++        crate::processes::dagknight::manager::dktiming2::rv_begin();
++        self.resolve_virtual_inner();
++        crate::processes::dagknight::manager::dktiming2::rv_end();
++    }
++
++    fn resolve_virtual_inner(self: &Arc<Self>) {
+         let pruning_point = self.pruning_point_store.read().pruning_point().unwrap();
+         let virtual_read = self.virtual_stores.upgradable_read();
+         let prev_state = virtual_read.state.get().unwrap();
+@@ -372,6 +379,12 @@ impl VirtualStateProcessor {
+             )
+             .expect("all possible rule errors are unexpected here");
+ 
++        {
++            let mut dkt_p: Vec<Hash> = new_virtual_state.parents.iter().copied().collect();
++            dkt_p.sort();
++            crate::processes::dagknight::manager::dktiming2::note_commit(dkt_p);
++        }
++
+         let compact_sink_ghostdag_data = if let Some(sink_ghostdag_data) = Lazy::get(&sink_ghostdag_data) {
+             // If we had to retrieve the full data, we convert it to compact
+             sink_ghostdag_data.to_compact()
+@@ -1134,6 +1147,7 @@ impl VirtualStateProcessor {
+                 //    sub_tips = {candidate} + parents
+                 // else:
+                 //    break inner loop with (candidate, parents)
++                    crate::processes::dagknight::manager::dktiming2::set_site(crate::processes::dagknight::manager::dktiming2::SITE_VIRTUAL);
+                 let DagknightData { selected_parent: inner_candidate, conflict_ordered_parents, .. } =
+                     self.dagknight_executor.dagknight(&sub_tips.iter().copied().collect_vec());
+ 
+@@ -1467,6 +1481,7 @@ impl VirtualStateProcessor {
+     ) -> (Vec<Hash>, GhostdagData, GhostdagData) {
+         let mut topology_ghostdag_data = self.topology_ghostdag_manager.ghostdag(&virtual_parents);
+         let mut coloring_ghostdag_data = {
++            crate::processes::dagknight::manager::dktiming2::set_site(crate::processes::dagknight::manager::dktiming2::SITE_VIRTUAL);
+             let DagknightData { selected_parent: dk_sp, .. } = self.dagknight_executor.dagknight(&virtual_parents);
+             self.coloring_ghostdag_manager.incremental_coloring(&virtual_parents, dk_sp)
+         };
+@@ -1498,6 +1513,7 @@ impl VirtualStateProcessor {
+             // Recompute ghostdag data since parents changed
+             topology_ghostdag_data = self.topology_ghostdag_manager.ghostdag(&virtual_parents);
+             coloring_ghostdag_data = {
++                crate::processes::dagknight::manager::dktiming2::set_site(crate::processes::dagknight::manager::dktiming2::SITE_VIRTUAL);
+                 let DagknightData { selected_parent: dk_sp, .. } = self.dagknight_executor.dagknight(&virtual_parents);
+                 self.coloring_ghostdag_manager.incremental_coloring(&virtual_parents, dk_sp)
+             };
+@@ -1647,6 +1663,7 @@ impl VirtualStateProcessor {
+         mut tx_selector: Box<dyn TemplateTransactionSelector>,
+         build_mode: TemplateBuildMode,
+     ) -> Result<BlockTemplate, RuleError> {
++        let dkt_req = crate::processes::dagknight::manager::dktiming2::template_request();
+         //
+         // TODO (relaxed): additional tests
+         //
+@@ -1656,8 +1673,11 @@ impl VirtualStateProcessor {
+         // are called within the lock in order to preserve validness of already validated txs
+         let mut txs = tx_selector.select_transactions();
+         let mut calculated_fees = Vec::with_capacity(txs.len());
++        let dkt_lock0 = std::time::Instant::now();
+         let virtual_read = self.virtual_stores.read();
++        let dkt_lock_wait_us = dkt_lock0.elapsed().as_micros() as u64;
+         let virtual_state = virtual_read.state.get().unwrap();
++        crate::processes::dagknight::manager::dktiming2::template_acquired(&dkt_req, &virtual_state.parents, dkt_lock_wait_us);
+         let virtual_utxo_view = &virtual_read.utxo_set;
+ 
+         let mut invalid_transactions = HashMap::new();
+@@ -1922,6 +1942,7 @@ impl VirtualStateProcessor {
+         let dk_active = self.dagknight_activation.is_active(new_pruning_point_header.daa_score);
+         let virtual_coloring_ghostdag_data = if dk_active {
+             // Ensure we compute coloring GD (for blue score decisions) with the DK selected parent
++            crate::processes::dagknight::manager::dktiming2::set_site(crate::processes::dagknight::manager::dktiming2::SITE_VIRTUAL);
+             let DagknightData { selected_parent: dk_sp, .. } = self.dagknight_executor.dagknight(&virtual_parents);
+             self.coloring_ghostdag_manager.incremental_coloring(&virtual_parents, dk_sp)
+         } else {
+diff --git a/consensus/src/processes/dagknight/manager/dktiming2.rs b/consensus/src/processes/dagknight/manager/dktiming2.rs
+new file mode 100644
+index 0000000..097f069
+--- /dev/null
++++ b/consensus/src/processes/dagknight/manager/dktiming2.rs
+@@ -0,0 +1,264 @@
++// DKTIMING2: Run 29b instrumentation (Amendment 11). Private devnet only. Does not change consensus results.
++use std::cell::Cell;
++use std::sync::atomic::{AtomicUsize, Ordering};
++use std::sync::{Mutex, OnceLock};
++use std::time::Instant;
++
++pub const R_RESOLVE_VIRTUAL: usize = 0;
++pub const DK_HEADER: usize = 1;
++pub const DK_VIRTUAL: usize = 2;
++pub const DK_OTHER: usize = 3;
++pub const LOCK_WAIT: usize = 4;
++pub const LOCK_HOLD: usize = 5;
++const NREG: usize = 6;
++const NBUCKETS: usize = 40;
++const NAMES: [&str; NREG] = ["resolve_virtual", "dagknight_header", "dagknight_virtual", "dagknight_other", "kcolour_wait", "kcolour_hold"];
++
++pub const SITE_HEADER: usize = DK_HEADER;
++pub const SITE_VIRTUAL: usize = DK_VIRTUAL;
++
++#[cfg(windows)]
++mod cpu {
++    #[repr(C)]
++    #[derive(Default, Clone, Copy)]
++    struct Ft {
++        lo: u32,
++        hi: u32,
++    }
++    unsafe extern "system" {
++        fn GetCurrentThread() -> isize;
++        fn GetThreadTimes(h: isize, c: *mut Ft, e: *mut Ft, k: *mut Ft, u: *mut Ft) -> i32;
++    }
++    pub fn thread_cpu_us() -> u64 {
++        let (mut c, mut e, mut k, mut u) = (Ft::default(), Ft::default(), Ft::default(), Ft::default());
++        unsafe {
++            GetThreadTimes(GetCurrentThread(), &mut c, &mut e, &mut k, &mut u);
++        }
++        let k = ((k.hi as u64) << 32) | k.lo as u64;
++        let u = ((u.hi as u64) << 32) | u.lo as u64;
++        (k + u) / 10
++    }
++}
++#[cfg(not(windows))]
++mod cpu {
++    pub fn thread_cpu_us() -> u64 {
++        0
++    }
++}
++pub use cpu::thread_cpu_us;
++
++fn now_ms() -> u64 {
++    static START: OnceLock<Instant> = OnceLock::new();
++    START.get_or_init(Instant::now).elapsed().as_millis() as u64
++}
++
++fn bucket(us: u64) -> usize {
++    if us == 0 {
++        0
++    } else {
++        (64 - us.leading_zeros() as usize).min(NBUCKETS - 1)
++    }
++}
++
++#[derive(Clone)]
++struct Region {
++    count: u64,
++    incl_wall: u64,
++    excl_wall: u64,
++    incl_cpu: u64,
++    excl_cpu: u64,
++    max_incl_wall: u64,
++    hist_excl_wall: [u64; NBUCKETS],
++}
++impl Region {
++    const fn new() -> Self {
++        Region { count: 0, incl_wall: 0, excl_wall: 0, incl_cpu: 0, excl_cpu: 0, max_incl_wall: 0, hist_excl_wall: [0; NBUCKETS] }
++    }
++}
++
++#[derive(Clone)]
++struct TemplateStats {
++    requests: u64,
++    rv_active_at_request: u64,
++    parents_changed_while_waiting: u64,
++    changed_and_rv_active_at_request: u64,
++    read_lock_wait_hist: [u64; NBUCKETS],
++    read_lock_wait_sum_us: u64,
++    read_lock_wait_when_rv_active_sum_us: u64,
++    age_at_request_hist: [u64; NBUCKETS],
++}
++
++struct Stats {
++    regions: [Region; NREG],
++    tpl: TemplateStats,
++    last_dump_ms: u64,
++}
++static STATS: Mutex<Stats> = Mutex::new(Stats {
++    regions: [const { Region::new() }; NREG],
++    tpl: TemplateStats {
++        requests: 0,
++        rv_active_at_request: 0,
++        parents_changed_while_waiting: 0,
++        changed_and_rv_active_at_request: 0,
++        read_lock_wait_hist: [0; NBUCKETS],
++        read_lock_wait_sum_us: 0,
++        read_lock_wait_when_rv_active_sum_us: 0,
++        age_at_request_hist: [0; NBUCKETS],
++    },
++    last_dump_ms: 0,
++});
++
++fn maybe_dump(s: &mut Stats) {
++    let t = now_ms();
++    if t.saturating_sub(s.last_dump_ms) < 30_000 {
++        return;
++    }
++    s.last_dump_ms = t;
++    for i in 0..NREG {
++        let r = &s.regions[i];
++        let h: Vec<String> = r.hist_excl_wall.iter().enumerate().filter(|(_, v)| **v > 0).map(|(b, v)| format!("{}:{}", b, v)).collect();
++        log::info!(
++            "DKTIMING2 region={} t_ms={} count={} incl_wall_us={} excl_wall_us={} incl_cpu_us={} excl_cpu_us={} max_incl_wall_us={} hist_excl_wall={}",
++            NAMES[i], t, r.count, r.incl_wall, r.excl_wall, r.incl_cpu, r.excl_cpu, r.max_incl_wall, h.join(",")
++        );
++    }
++    let p = &s.tpl;
++    let hw: Vec<String> = p.read_lock_wait_hist.iter().enumerate().filter(|(_, v)| **v > 0).map(|(b, v)| format!("{}:{}", b, v)).collect();
++    let ha: Vec<String> = p.age_at_request_hist.iter().enumerate().filter(|(_, v)| **v > 0).map(|(b, v)| format!("{}:{}", b, v)).collect();
++    log::info!(
++        "DKTIMING2 template t_ms={} requests={} rv_active_at_request={} parents_changed_while_waiting={} changed_and_rv_active_at_request={} read_lock_wait_sum_us={} read_lock_wait_when_rv_active_sum_us={} hist_read_lock_wait={} hist_age_at_request_ms={}",
++        t, p.requests, p.rv_active_at_request, p.parents_changed_while_waiting, p.changed_and_rv_active_at_request, p.read_lock_wait_sum_us, p.read_lock_wait_when_rv_active_sum_us, hw.join(","), ha.join(",")
++    );
++}
++
++#[derive(Clone, Copy)]
++struct Frame {
++    child_wall: u64,
++    child_cpu: u64,
++}
++thread_local! {
++    static STACK: std::cell::RefCell<Vec<Frame>> = const { std::cell::RefCell::new(Vec::new()) };
++    static SITE: Cell<usize> = const { Cell::new(DK_OTHER) };
++}
++
++pub fn set_site(site: usize) {
++    SITE.with(|s| s.set(site));
++}
++pub fn current_site() -> usize {
++    SITE.with(|s| s.replace(DK_OTHER))
++}
++
++pub struct Guard {
++    region: usize,
++    w0: Instant,
++    c0: u64,
++}
++pub fn enter(region: usize) -> Guard {
++    STACK.with(|s| s.borrow_mut().push(Frame { child_wall: 0, child_cpu: 0 }));
++    Guard { region, w0: Instant::now(), c0: thread_cpu_us() }
++}
++impl Drop for Guard {
++    fn drop(&mut self) {
++        let incl_wall = self.w0.elapsed().as_micros() as u64;
++        let incl_cpu = thread_cpu_us().saturating_sub(self.c0);
++        let frame = STACK.with(|s| s.borrow_mut().pop()).unwrap_or(Frame { child_wall: 0, child_cpu: 0 });
++        let excl_wall = incl_wall.saturating_sub(frame.child_wall);
++        let excl_cpu = incl_cpu.saturating_sub(frame.child_cpu);
++        STACK.with(|s| {
++            if let Some(parent) = s.borrow_mut().last_mut() {
++                parent.child_wall += incl_wall;
++                parent.child_cpu += incl_cpu;
++            }
++        });
++        let mut st = STATS.lock().unwrap();
++        let r = &mut st.regions[self.region];
++        r.count += 1;
++        r.incl_wall += incl_wall;
++        r.excl_wall += excl_wall;
++        r.incl_cpu += incl_cpu;
++        r.excl_cpu += excl_cpu;
++        r.max_incl_wall = r.max_incl_wall.max(incl_wall);
++        r.hist_excl_wall[bucket(excl_wall)] += 1;
++        maybe_dump(&mut st);
++    }
++}
++
++// Lock wait and hold are recorded as separate regions on the same stack, so the enclosing dagknight()
++// exclusive time excludes both. Every acquisition is recorded (no threshold).
++pub fn lock_wait(wall_us: u64, cpu_us: u64) {
++    record_leaf(LOCK_WAIT, wall_us, cpu_us);
++}
++pub fn lock_hold(wall_us: u64, cpu_us: u64) {
++    record_leaf(LOCK_HOLD, wall_us, cpu_us);
++}
++fn record_leaf(region: usize, wall_us: u64, cpu_us: u64) {
++    STACK.with(|s| {
++        if let Some(parent) = s.borrow_mut().last_mut() {
++            parent.child_wall += wall_us;
++            parent.child_cpu += cpu_us;
++        }
++    });
++    let mut st = STATS.lock().unwrap();
++    let r = &mut st.regions[region];
++    r.count += 1;
++    r.incl_wall += wall_us;
++    r.excl_wall += wall_us;
++    r.incl_cpu += cpu_us;
++    r.excl_cpu += cpu_us;
++    r.max_incl_wall = r.max_incl_wall.max(wall_us);
++    r.hist_excl_wall[bucket(wall_us)] += 1;
++    maybe_dump(&mut st);
++}
++
++// resolve_virtual in-progress counter and last committed virtual parents
++static RV_ACTIVE: AtomicUsize = AtomicUsize::new(0);
++static LAST_COMMIT_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++static LAST_PARENTS: Mutex<Vec<kaspa_hashes::Hash>> = Mutex::new(Vec::new());
++
++pub fn rv_begin() {
++    RV_ACTIVE.fetch_add(1, Ordering::SeqCst);
++}
++pub fn rv_end() {
++    RV_ACTIVE.fetch_sub(1, Ordering::SeqCst);
++}
++pub fn note_commit(parents: Vec<kaspa_hashes::Hash>) {
++    *LAST_PARENTS.lock().unwrap() = parents;
++    LAST_COMMIT_MS.store(now_ms(), Ordering::SeqCst);
++}
++
++pub struct TemplateReq {
++    parents: Vec<kaspa_hashes::Hash>,
++    rv_active: usize,
++    age_ms: i64,
++}
++pub fn template_request() -> TemplateReq {
++    let rv_active = RV_ACTIVE.load(Ordering::SeqCst);
++    let last = LAST_COMMIT_MS.load(Ordering::SeqCst);
++    let age_ms = if last == 0 { -1 } else { now_ms() as i64 - last as i64 };
++    let parents = LAST_PARENTS.lock().unwrap().clone();
++    TemplateReq { parents, rv_active, age_ms }
++}
++pub fn template_acquired(req: &TemplateReq, used: &[kaspa_hashes::Hash], read_lock_wait_us: u64) {
++    let mut u: Vec<kaspa_hashes::Hash> = used.to_vec();
++    u.sort();
++    let changed = u != req.parents;
++    let mut st = STATS.lock().unwrap();
++    let p = &mut st.tpl;
++    p.requests += 1;
++    if req.rv_active > 0 {
++        p.rv_active_at_request += 1;
++        p.read_lock_wait_when_rv_active_sum_us += read_lock_wait_us;
++    }
++    if changed {
++        p.parents_changed_while_waiting += 1;
++        if req.rv_active > 0 {
++            p.changed_and_rv_active_at_request += 1;
++        }
++    }
++    p.read_lock_wait_hist[bucket(read_lock_wait_us)] += 1;
++    p.read_lock_wait_sum_us += read_lock_wait_us;
++    if req.age_ms >= 0 {
++        p.age_at_request_hist[bucket(req.age_ms as u64 * 1000)] += 1;
++    }
++    maybe_dump(&mut st);
++}
+diff --git a/consensus/src/processes/dagknight/manager.rs b/consensus/src/processes/dagknight/manager.rs
+index 3945a1a..ee8ed2b 100644
+--- a/consensus/src/processes/dagknight/manager.rs
+@@ -4,6 +4,9 @@ use std::{
+ };
+ 
+ use dashmap::DashMap;
++
++// DKTIMING2 (Run 29b instrumentation, private devnet only)
++pub mod dktiming2;
+ use parking_lot::RwLock;
+ 
+ use kaspa_consensus_core::{
+@@ -447,7 +450,14 @@ impl<
+         let lock_key = KColouringLockKey { conflict_genesis: self.root, k: self.k };
+         let lock = get_k_colouring_locks().entry(lock_key).or_insert_with(|| Arc::new(RwLock::new(()))).clone();
+         {
++            let dkt_w0 = std::time::Instant::now();
++            let dkt_c0 = dktiming2::thread_cpu_us();
+             let _guard = lock.write();
++            let dkt_wait_wall = dkt_w0.elapsed().as_micros() as u64;
++            let dkt_wait_cpu = dktiming2::thread_cpu_us().saturating_sub(dkt_c0);
++            dktiming2::lock_wait(dkt_wait_wall, dkt_wait_cpu);
++            let dkt_h0 = std::time::Instant::now();
++            let dkt_hc0 = dktiming2::thread_cpu_us();
+             self.init_root();
+ 
+             for block in self.blocks_missing_colorings(tips) {
+@@ -462,6 +472,7 @@ impl<
+                     self.insert_coloring(block, ColoringKind::Committed, committed).idempotent().unwrap();
+                 }
+             }
++            dktiming2::lock_hold(dkt_h0.elapsed().as_micros() as u64, dktiming2::thread_cpu_us().saturating_sub(dkt_hc0));
+         }
+         drop(lock);
+         // TODO: Revisit how zone fills release and clean up their locks.
+diff --git a/consensus/src/processes/dagknight/protocol.rs b/consensus/src/processes/dagknight/protocol.rs
+index ee48476..5805be8 100644
+--- a/consensus/src/processes/dagknight/protocol.rs
+@@ -124,6 +124,7 @@ impl<
+ > DagknightExecutor<C, O, D, E, R, P>
+ {
+     pub fn dagknight(&self, parents: &[Hash]) -> DagknightData {
++        let _dkt_guard = crate::processes::dagknight::manager::dktiming2::enter(crate::processes::dagknight::manager::dktiming2::current_site());
+         /*
+             input: a set of block parents
+             output: the selected parent + incremental metadata
+
