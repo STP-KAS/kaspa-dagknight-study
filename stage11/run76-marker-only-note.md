@@ -15,3 +15,7 @@ Limits:
 
 - This is one marker trial per engine, run after the primary batch, not a per-trial check inside the primary trials. The primary trials stayed at info level, per the marker pilot note.
 - The DK marker-only trial had 0 route-full rejects, unlike all 5 primary DK trials at 667 ms (31 to 1153). Its CPU ms/block, 19.75, is close to the lowest primary DK trial (20.63). One trial does not change the primary result, but it shows that a symmetric DK trial at 667 ms can finish without route-full rejects. It is recorded here and not pooled.
+
+## Follow-up (2027-01-01, 12:07 Brussels)
+
+The DK marker-only trial proves that DK was on in that one trial only. It does not prove DK activation in the five primary DK trials. The GD marker-only trial shows that the marker was absent in that one GD trial.

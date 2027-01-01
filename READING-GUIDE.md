@@ -30,11 +30,11 @@ The earlier 3-node harness started nodes 2 and 3 with `--connect`, which sets `i
 
 ## Open questions
 
-- **Run 76, symmetric 667 ms:** done (`b2c061e`). DK route-full 5/5 and onset 3/5; GD 0/5 on both. Not yet audited.
+- **Run 76, symmetric 667 ms:** done (`b2c061e`). DK route-full 5/5 and onset 3/5; GD 0/5 on both. Audited in `f0d7617`; hub versus delay is not settled.
 - **GD 1000 ms control:** Run 75c (`d1b4cd7`) is committed and not yet independently audited.
 - **h2 handshake:** inbound `h2 protocol error: error reading a body from connection` during setup remains an open harness issue (Amendment 17).
 - **BadMerkleRoot:** observed in Stage 10 and later unpinned or delayed trials. Cause not established. Not a vulnerability claim.
-- **Run 29b and Run 72:** not yet run. Run 29b delay decision after Run 76: keep symmetric 1000 ms ([stage11/run29b-delay-decision.md](stage11/run29b-delay-decision.md)).
+- **Run 29b and Run 72:** not yet run. MC-18 Amendment 21 sets Run 29b to 1000 ms per link on the symmetric 3-cycle ([stage11/run29b-delay-decision.md](stage11/run29b-delay-decision.md)). Amendment 22 plans, after Run 29b, symmetric DK/GD at 583 ms and an asymmetric 500/500/1000 ms 3-cycle with no hub. Run 72 stays last ([pre-registration](audits/mc-18-stage11-preregistration.md)).
 
 ## Reading-guide correction (2027-01-01, 10:35 Brussels)
 
@@ -52,6 +52,15 @@ The Run 75c audit (`0753243`) said Run 24 ran only at 150 ms and that the 300 ms
 
 | Run | What it found | Report |
 |---|---|---|
-| Run 76, symmetric 667 ms, interleaved DK and GD, n=5 each | DK route-full 5/5, onset 3/5, storms 1/5. GD route-full 0/5, onset 0/5. DK vs GD differs on route-full, CPU ms/block and max tips (Holm 0.0317), not on found-minus-realized BPS (Holm 0.421). Amendment 19 reading rule: DK met onset or route-full in 5/5, so the backlog appears at a symmetric mean pairwise delay comparable to the 500 ms star, which fits delay rather than the hub as the main contributor. DK was heterogeneous: one storm with 1153 route-full, four milder trials. | [runs/2027-01-01-run76-stage11-sym-667ms.md](runs/2027-01-01-run76-stage11-sym-667ms.md) (`b2c061e`), not yet audited |
-| Run 76 marker-only trials | DK marker lines 2402/2295/2250, GD 0/0/0. The DK marker trial had 0 route-full rejects; not pooled. | [stage11/run76-marker-only-note.md](stage11/run76-marker-only-note.md) |
+| Run 76, symmetric 667 ms, interleaved DK and GD, n=5 each | DK route-full 5/5, onset 3/5, storms 1/5. GD route-full 0/5, onset 0/5. DK vs GD differs on route-full, CPU ms/block and max tips (Holm 0.0317), not on found-minus-realized BPS (Holm 0.421). Amendment 19 reading rule (wording corrected 2027-01-01, 12:07 Brussels): The pre-registered rule was met, on route-full rejects (DK 5/5, GD 0/5). Onset occurred in only 3/5 DK trials. Four of the five DK trials were milder than star Run 73's median: 31, 56, 69 and 216 route-full rejects against 250.5. Matching the star's mean pairwise delay (about 667 ms) is not the same as matching its delay pattern (two pairs about 500 ms, one about 1000 ms). Hub versus delay is not settled. The order-5 exclusion is descriptive only. The DK marker proves DK was on in that one marker trial only. DK was heterogeneous: one storm with 1153 route-full, four milder trials. | [runs/2027-01-01-run76-stage11-sym-667ms.md](runs/2027-01-01-run76-stage11-sym-667ms.md) (`b2c061e`); audit [grok-bot-cross-audit-run76.md](audits/grok-bot-cross-audit-run76.md) (`f0d7617`) |
+| Run 76 marker-only trials | DK marker lines 2402/2295/2250, GD 0/0/0. The DK marker proves DK was on in that one trial only (clarified 2027-01-01, 12:07 Brussels). The DK marker trial had 0 route-full rejects; not pooled. | [stage11/run76-marker-only-note.md](stage11/run76-marker-only-note.md) |
 | Run 29b delay decision | Run 29b stays at symmetric 1000 ms, where the DK cascade was present in every trial. 667 ms is a possible later timing target. Run 29b not started. | [stage11/run29b-delay-decision.md](stage11/run29b-delay-decision.md) |
+
+## Follow-up on Run 76 (2027-01-01, 12:07 Brussels)
+
+After the [Run 76 cross-audit](https://github.com/STP-KAS/kaspa-dagknight-study/commit/f0d7617376dfc652fd97015ff2e342d7503e991c) (`f0d7617`), the interpretation is narrowed. Scoped to desk4, n=5 per engine, symmetric 667 ms:
+
+- **Reading rule:** The pre-registered rule was met, on route-full rejects (DK 5/5, GD 0/5). Onset occurred in only 3/5 DK trials. Four of the five DK trials were milder than star Run 73's median: 31, 56, 69 and 216 route-full rejects against 250.5. Matching the star's mean pairwise delay (about 667 ms) is not the same as matching its delay pattern (two pairs about 500 ms, one about 1000 ms). Hub versus delay is not settled. This is consistent with delay contributing to backlog without a hub. It does not establish delay as the main contributor.
+- **Order-5 exclusion:** leaving out order 5 is a post hoc, descriptive sensitivity check only. All five DK trials, including order 5, remain in the primary analysis and in the reading rule.
+- **Marker:** the separate DK marker-only trial proves that DK was on in that one trial only. It does not prove DK activation in the five primary DK trials, which ran at info log level.
+- **Delay series:** Runs 74a, 74b, 75, 75c and 76 are not a controlled dose series. They ran in separate sessions, only Run 76 interleaved DK and GD, and sample sizes differ. There is no data between 500 and 667 ms, and no threshold is claimed between them.
