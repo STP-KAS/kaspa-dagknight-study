@@ -1,0 +1,364 @@
+WINDOWS
+ORDER 1 GD t1 found 2484
+    0- 30 found_bps=8.00 node_cores=0.05 miner_cores=2.66 tips=1.5 lag=8.4
+   30- 60 found_bps=7.43 node_cores=0.06 miner_cores=2.80 tips=1.8 lag=14.9
+   60- 90 found_bps=8.23 node_cores=0.06 miner_cores=2.82 tips=1.6 lag=42.3
+   90-120 found_bps=8.40 node_cores=0.08 miner_cores=2.83 tips=1.7 lag=50.7
+  120-150 found_bps=8.37 node_cores=0.09 miner_cores=2.83 tips=1.6 lag=66.3
+  150-180 found_bps=8.63 node_cores=0.07 miner_cores=2.78 tips=1.6 lag=105.2
+  180-210 found_bps=8.93 node_cores=0.13 miner_cores=2.88 tips=1.6 lag=122.5
+  210-240 found_bps=7.70 node_cores=0.12 miner_cores=2.85 tips=1.7 lag=121.5
+  240-270 found_bps=8.60 node_cores=0.08 miner_cores=2.63 tips=1.6 lag=127.7
+  270-300 found_bps=8.27 node_cores=0.09 miner_cores=2.85 tips=1.6 lag=122.5
+ORDER 2 DK t1 found 2451
+    0- 30 found_bps=7.73 node_cores=0.12 miner_cores=2.66 tips=1.9 lag=12.4
+   30- 60 found_bps=9.03 node_cores=0.10 miner_cores=2.82 tips=1.6 lag=13.9
+   60- 90 found_bps=9.50 node_cores=0.14 miner_cores=2.83 tips=1.4 lag=19.2
+   90-120 found_bps=8.27 node_cores=0.18 miner_cores=2.84 tips=1.9 lag=22.5
+  120-150 found_bps=8.27 node_cores=0.20 miner_cores=2.85 tips=1.6 lag=30.7
+  150-180 found_bps=7.87 node_cores=0.24 miner_cores=2.83 tips=1.8 lag=43.9
+  180-210 found_bps=8.13 node_cores=0.28 miner_cores=2.85 tips=1.7 lag=40.2
+  210-240 found_bps=7.67 node_cores=0.32 miner_cores=2.82 tips=1.9 lag=69.3
+  240-270 found_bps=8.13 node_cores=0.31 miner_cores=2.62 tips=1.8 lag=69.1
+  270-300 found_bps=6.93 node_cores=0.37 miner_cores=2.85 tips=1.9 lag=61.5
+ORDER 3 GD t2 found 2490
+    0- 30 found_bps=8.30 node_cores=0.08 miner_cores=2.63 tips=1.9 lag=18.6
+   30- 60 found_bps=8.50 node_cores=0.06 miner_cores=2.82 tips=1.5 lag=24.8
+   60- 90 found_bps=7.60 node_cores=0.09 miner_cores=2.81 tips=1.8 lag=21.7
+   90-120 found_bps=8.53 node_cores=0.06 miner_cores=2.82 tips=1.6 lag=33.7
+  120-150 found_bps=7.43 node_cores=0.09 miner_cores=2.80 tips=1.6 lag=39.1
+  150-180 found_bps=8.47 node_cores=0.12 miner_cores=2.86 tips=1.8 lag=43.3
+  180-210 found_bps=8.23 node_cores=0.08 miner_cores=2.79 tips=1.7 lag=69.9
+  210-240 found_bps=8.10 node_cores=0.09 miner_cores=2.82 tips=1.6 lag=62.2
+  240-270 found_bps=8.83 node_cores=0.09 miner_cores=2.65 tips=1.6 lag=41.2
+  270-300 found_bps=8.90 node_cores=0.11 miner_cores=2.82 tips=1.6 lag=27.7
+ORDER 4 DK t2 found 2319
+    0- 30 found_bps=8.60 node_cores=0.10 miner_cores=2.64 tips=1.7 lag=11.2
+   30- 60 found_bps=7.90 node_cores=1.34 miner_cores=2.85 tips=2.5 lag=45.6
+   60- 90 found_bps=7.07 node_cores=4.08 miner_cores=2.91 tips=6.2 lag=65.9
+   90-120 found_bps=6.97 node_cores=8.01 miner_cores=2.98 tips=23.6 lag=38.9
+  120-150 found_bps=8.20 node_cores=8.68 miner_cores=3.00 tips=37.3 lag=20.7
+  150-180 found_bps=7.33 node_cores=7.19 miner_cores=2.98 tips=59.6 lag=19.0
+  180-210 found_bps=7.70 node_cores=4.28 miner_cores=2.88 tips=73.7 lag=41.5
+  210-240 found_bps=7.73 node_cores=3.53 miner_cores=2.82 tips=78.0 lag=101.1
+  240-270 found_bps=7.20 node_cores=3.73 miner_cores=2.85 tips=82.9 lag=104.8
+  270-300 found_bps=8.47 node_cores=4.27 miner_cores=2.68 tips=89.9 lag=14.8
+ORDER 5 DK t3 found 2352
+    0- 30 found_bps=7.77 node_cores=0.11 miner_cores=2.64 tips=1.6 lag=15.1
+   30- 60 found_bps=7.90 node_cores=0.19 miner_cores=2.85 tips=1.9 lag=42.9
+   60- 90 found_bps=7.37 node_cores=0.33 miner_cores=2.84 tips=2.0 lag=63.1
+   90-120 found_bps=9.10 node_cores=0.48 miner_cores=2.83 tips=1.9 lag=65.1
+  120-150 found_bps=8.00 node_cores=0.41 miner_cores=2.84 tips=1.8 lag=69.8
+  150-180 found_bps=7.90 node_cores=1.20 miner_cores=2.83 tips=2.2 lag=72.1
+  180-210 found_bps=7.67 node_cores=1.92 miner_cores=2.83 tips=4.9 lag=83.1
+  210-240 found_bps=7.57 node_cores=1.96 miner_cores=2.89 tips=8.7 lag=44.9
+  240-270 found_bps=7.00 node_cores=2.06 miner_cores=2.63 tips=9.0 lag=174.4
+  270-300 found_bps=8.00 node_cores=3.22 miner_cores=2.89 tips=14.7 lag=289.1
+ORDER 6 GD t3 found 2487
+    0- 30 found_bps=8.17 node_cores=0.05 miner_cores=2.60 tips=1.7 lag=11.3
+   30- 60 found_bps=7.53 node_cores=0.06 miner_cores=2.81 tips=1.8 lag=36.6
+   60- 90 found_bps=8.40 node_cores=0.08 miner_cores=2.80 tips=1.7 lag=51.9
+   90-120 found_bps=8.40 node_cores=0.08 miner_cores=2.81 tips=1.5 lag=50.5
+  120-150 found_bps=8.43 node_cores=0.09 miner_cores=2.81 tips=1.7 lag=28.7
+  150-180 found_bps=8.53 node_cores=0.11 miner_cores=2.85 tips=1.7 lag=22.7
+  180-210 found_bps=8.10 node_cores=0.12 miner_cores=2.86 tips=1.8 lag=51.8
+  210-240 found_bps=8.63 node_cores=0.10 miner_cores=2.83 tips=1.7 lag=77.3
+  240-270 found_bps=8.40 node_cores=0.09 miner_cores=2.65 tips=1.6 lag=89.8
+  270-300 found_bps=8.20 node_cores=0.09 miner_cores=2.82 tips=1.7 lag=84.1
+ORDER 7 GD t4 found 2362
+    0- 30 found_bps=7.13 node_cores=0.06 miner_cores=2.60 tips=2.0 lag=16.3
+   30- 60 found_bps=7.13 node_cores=0.08 miner_cores=2.81 tips=1.8 lag=41.9
+   60- 90 found_bps=8.77 node_cores=0.06 miner_cores=2.84 tips=1.6 lag=54.5
+   90-120 found_bps=7.97 node_cores=0.08 miner_cores=2.84 tips=1.8 lag=47.3
+  120-150 found_bps=8.50 node_cores=0.10 miner_cores=2.80 tips=1.4 lag=57.0
+  150-180 found_bps=7.63 node_cores=0.10 miner_cores=2.81 tips=1.7 lag=31.7
+  180-210 found_bps=7.27 node_cores=0.07 miner_cores=2.82 tips=1.7 lag=19.3
+  210-240 found_bps=8.23 node_cores=0.09 miner_cores=2.84 tips=1.6 lag=21.6
+  240-270 found_bps=8.67 node_cores=0.10 miner_cores=2.65 tips=1.8 lag=53.2
+  270-300 found_bps=7.40 node_cores=0.10 miner_cores=2.83 tips=1.7 lag=21.9
+ORDER 8 DK t4 found 2265
+    0- 30 found_bps=8.10 node_cores=0.16 miner_cores=2.62 tips=1.9 lag=21.8
+   30- 60 found_bps=8.47 node_cores=0.55 miner_cores=2.85 tips=1.6 lag=65.1
+   60- 90 found_bps=7.90 node_cores=1.85 miner_cores=2.87 tips=2.7 lag=92.4
+   90-120 found_bps=7.80 node_cores=3.87 miner_cores=2.91 tips=8.5 lag=59.3
+  120-150 found_bps=6.67 node_cores=4.20 miner_cores=2.91 tips=13.8 lag=52.8
+  150-180 found_bps=6.73 node_cores=6.37 miner_cores=2.97 tips=21.6 lag=72.4
+  180-210 found_bps=7.70 node_cores=7.66 miner_cores=2.98 tips=31.6 lag=80.0
+  210-240 found_bps=6.87 node_cores=7.60 miner_cores=2.95 tips=43.1 lag=80.0
+  240-270 found_bps=8.13 node_cores=5.00 miner_cores=2.72 tips=57.2 lag=51.9
+  270-300 found_bps=7.10 node_cores=3.33 miner_cores=2.83 tips=67.5 lag=78.0
+ORDER 9 DK t5 found 2258
+    0- 30 found_bps=8.47 node_cores=0.13 miner_cores=2.64 tips=1.8 lag=17.2
+   30- 60 found_bps=7.37 node_cores=0.43 miner_cores=2.85 tips=2.2 lag=41.3
+   60- 90 found_bps=8.00 node_cores=2.54 miner_cores=2.87 tips=6.1 lag=40.5
+   90-120 found_bps=7.70 node_cores=4.54 miner_cores=2.92 tips=11.9 lag=83.2
+  120-150 found_bps=6.70 node_cores=7.09 miner_cores=2.98 tips=23.6 lag=148.5
+  150-180 found_bps=8.00 node_cores=7.64 miner_cores=2.98 tips=40.3 lag=154.1
+  180-210 found_bps=7.67 node_cores=7.90 miner_cores=3.01 tips=52.5 lag=127.3
+  210-240 found_bps=6.67 node_cores=7.68 miner_cores=3.00 tips=64.8 lag=39.0
+  240-270 found_bps=6.97 node_cores=4.51 miner_cores=2.72 tips=70.6 lag=133.4
+  270-300 found_bps=7.50 node_cores=7.27 miner_cores=2.98 tips=73.3 lag=209.7
+ORDER 10 GD t5 found 2393
+    0- 30 found_bps=8.33 node_cores=0.05 miner_cores=2.63 tips=1.8 lag=23.3
+   30- 60 found_bps=8.90 node_cores=0.05 miner_cores=2.81 tips=1.3 lag=70.7
+   60- 90 found_bps=7.47 node_cores=0.06 miner_cores=2.81 tips=1.6 lag=76.7
+   90-120 found_bps=8.17 node_cores=0.10 miner_cores=2.83 tips=1.5 lag=77.6
+  120-150 found_bps=7.57 node_cores=0.11 miner_cores=2.83 tips=1.8 lag=84.9
+  150-180 found_bps=8.43 node_cores=0.08 miner_cores=2.82 tips=1.6 lag=102.9
+  180-210 found_bps=6.93 node_cores=0.08 miner_cores=2.80 tips=2.0 lag=95.2
+  210-240 found_bps=7.70 node_cores=0.08 miner_cores=2.80 tips=1.9 lag=114.2
+  240-270 found_bps=7.77 node_cores=0.10 miner_cores=2.64 tips=1.8 lag=112.8
+  270-300 found_bps=8.43 node_cores=0.10 miner_cores=2.84 tips=1.7 lag=96.1
+HOST
+ORDER 1 GD t1 phases [('active', 0.0), ('settle', 299.9), ('shutdown', 391.8)]
+  public_span_s 407.1 pub_node_cores 0.15 pub_miner_cores 7.98
+  EV settle H2 settle_timeout t 390.2 {}
+  EV shutdown H1 os_events_recorded t 393.7 {'count': 6}
+  active_host 61 cpu_mean 48.4 cpu_min 40.8 cpu_max 50.3 queue_max 2
+  host   0- 30 n=7 cpu=47.6 qmax=1
+  host  30- 60 n=6 cpu=48.3 qmax=1
+  host  60- 90 n=6 cpu=48.3 qmax=1
+  host  90-120 n=6 cpu=48.4 qmax=0
+  host 120-150 n=6 cpu=48.5 qmax=2
+  host 150-180 n=6 cpu=48.3 qmax=1
+  host 180-210 n=6 cpu=49.0 qmax=0
+  host 210-240 n=6 cpu=49.2 qmax=1
+  host 240-270 n=6 cpu=48.4 qmax=0
+  host 270-300 n=6 cpu=48.4 qmax=2
+  stalls 0 intervals [] found_bps_stall None found_bps_outside 8.27
+  end_active_blocks [1671, 1796, 1688] spread 125 t 300.4
+  clock_wall_minus_mono_absmax_s 0.097
+ORDER 2 DK t1 phases [('active', 0.0), ('settle', 299.8), ('shutdown', 392.1)]
+  public_span_s 421.4 pub_node_cores 0.14 pub_miner_cores 7.98
+  EV settle H2 settle_timeout t 390.2 {}
+  EV shutdown H1 os_events_recorded t 393.4 {'count': 4}
+  active_host 61 cpu_mean 49.2 cpu_min 42.7 cpu_max 51.3 queue_max 19
+  host   0- 30 n=7 cpu=48.4 qmax=19
+  host  30- 60 n=6 cpu=48.4 qmax=1
+  host  60- 90 n=6 cpu=48.4 qmax=1
+  host  90-120 n=6 cpu=49.0 qmax=1
+  host 120-150 n=6 cpu=49.3 qmax=1
+  host 150-180 n=6 cpu=49.7 qmax=1
+  host 180-210 n=6 cpu=49.5 qmax=1
+  host 210-240 n=6 cpu=50.1 qmax=0
+  host 240-270 n=6 cpu=49.9 qmax=0
+  host 270-300 n=6 cpu=49.8 qmax=1
+  stalls 0 intervals [] found_bps_stall None found_bps_outside 8.16
+  end_active_blocks [1667, 1609, 1686] spread 77 t 300.3
+  clock_wall_minus_mono_absmax_s 0.096
+ORDER 3 GD t2 phases [('active', 0.0), ('settle', 299.8), ('shutdown', 391.7)]
+  public_span_s 405.6 pub_node_cores 0.12 pub_miner_cores 7.98
+  EV settle H2 settle_timeout t 390.1 {}
+  EV shutdown H1 os_events_recorded t 393.1 {'count': 7}
+  active_host 61 cpu_mean 48.4 cpu_min 42.9 cpu_max 50.2 queue_max 2
+  host   0- 30 n=7 cpu=48.2 qmax=2
+  host  30- 60 n=6 cpu=48.7 qmax=2
+  host  60- 90 n=6 cpu=48.5 qmax=1
+  host  90-120 n=6 cpu=48.2 qmax=1
+  host 120-150 n=6 cpu=48.5 qmax=1
+  host 150-180 n=6 cpu=48.7 qmax=1
+  host 180-210 n=6 cpu=48.1 qmax=2
+  host 210-240 n=6 cpu=48.2 qmax=1
+  host 240-270 n=6 cpu=48.0 qmax=1
+  host 270-300 n=6 cpu=48.6 qmax=2
+  stalls 0 intervals [] found_bps_stall None found_bps_outside 8.27
+  end_active_blocks [1689, 1723, 1716] spread 34 t 300.3
+  clock_wall_minus_mono_absmax_s 0.095
+ORDER 4 DK t2 phases [('active', 0.0), ('settle', 299.7), ('shutdown', 391.7)]
+  public_span_s 405.9 pub_node_cores 0.14 pub_miner_cores 7.98
+  EV active H2 block_count_stall t 104.6 {'node': 'b3', 'since_s': 95.1, 't_s': 105.1}
+  EV active H2 block_count_stall t 116.7 {'node': 'b1', 'since_s': 107.2, 't_s': 117.2}
+  EV active H2 block_count_stall t 118.7 {'node': 'b3', 'since_s': 109.2, 't_s': 119.2}
+  EV active H2 block_count_stall t 122.7 {'node': 'b2', 'since_s': 113.2, 't_s': 123.2}
+  EV active H2 block_count_stall t 140.8 {'node': 'b2', 'since_s': 131.3, 't_s': 141.3}
+  EV active H2 block_count_stall t 193.1 {'node': 'b1', 'since_s': 183.6, 't_s': 193.7}
+  EV active H2 block_count_stall t 209.2 {'node': 'b2', 'since_s': 199.7, 't_s': 209.7}
+  EV active H2 block_count_stall t 225.3 {'node': 'b3', 'since_s': 215.8, 't_s': 225.8}
+  EV active H2 block_count_stall t 261.5 {'node': 'b1', 'since_s': 251.9, 't_s': 262}
+  EV active H2 block_count_stall t 275.6 {'node': 'b3', 'since_s': 266, 't_s': 276.1}
+  EV active H2 block_count_stall t 283.6 {'node': 'b2', 'since_s': 274.1, 't_s': 284.1}
+  EV active H2 block_count_stall t 287.6 {'node': 'b1', 'since_s': 278.1, 't_s': 288.1}
+  EV active H2 block_count_stall t 299.7 {'node': 'b3', 'since_s': 290.1, 't_s': 300.2}
+  EV settle H2 settle_timeout t 390.0 {}
+  EV shutdown H1 os_events_recorded t 393.0 {'count': 6}
+  active_host 61 cpu_mean 66.9 cpu_min 43.2 cpu_max 90.5 queue_max 16
+  host   0- 30 n=7 cpu=48.3 qmax=0
+  host  30- 60 n=6 cpu=53.8 qmax=0
+  host  60- 90 n=6 cpu=64.5 qmax=1
+  host  90-120 n=6 cpu=82.0 qmax=16
+  host 120-150 n=6 cpu=85.3 qmax=11
+  host 150-180 n=6 cpu=78.4 qmax=5
+  host 180-210 n=6 cpu=66.7 qmax=1
+  host 210-240 n=6 cpu=63.2 qmax=1
+  host 240-270 n=6 cpu=63.5 qmax=1
+  host 270-300 n=6 cpu=66.8 qmax=2
+  stalls 13 intervals [(95.1, 105.1), (107.2, 123.2), (131.3, 141.3), (183.6, 193.7), (199.7, 209.7), (215.8, 225.8), (251.9, 262.0), (266.0, 300.2)] found_bps_stall 7.77 found_bps_outside 7.68
+  end_active_blocks [730, 733, 740] spread 10 t 300.2
+  clock_wall_minus_mono_absmax_s 0.091
+ORDER 5 DK t3 phases [('active', 0.0), ('settle', 299.8), ('shutdown', 392.0)]
+  public_span_s 406.2 pub_node_cores 0.14 pub_miner_cores 7.98
+  EV active H2 block_count_stall t 217.3 {'node': 'b1', 'since_s': 207.7, 't_s': 217.8}
+  EV active H2 block_count_stall t 233.4 {'node': 'b1', 'since_s': 223.8, 't_s': 233.9}
+  EV active H2 block_count_stall t 283.7 {'node': 'b1', 'since_s': 274.1, 't_s': 284.2}
+  EV settle H2 settle_timeout t 390.2 {}
+  EV shutdown H1 os_events_recorded t 393.3 {'count': 6}
+  active_host 61 cpu_mean 53.2 cpu_min 42.9 cpu_max 67.4 queue_max 4
+  host   0- 30 n=7 cpu=48.7 qmax=1
+  host  30- 60 n=6 cpu=49.1 qmax=1
+  host  60- 90 n=6 cpu=49.2 qmax=1
+  host  90-120 n=6 cpu=49.7 qmax=2
+  host 120-150 n=6 cpu=49.8 qmax=1
+  host 150-180 n=6 cpu=53.0 qmax=0
+  host 180-210 n=6 cpu=56.2 qmax=4
+  host 210-240 n=6 cpu=57.0 qmax=3
+  host 240-270 n=6 cpu=57.5 qmax=2
+  host 270-300 n=6 cpu=62.2 qmax=1
+  stalls 3 intervals [(207.7, 217.8), (223.8, 233.9), (274.1, 284.2)] found_bps_stall 6.67 found_bps_outside 7.95
+  end_active_blocks [1233, 1473, 1597] spread 364 t 300.3
+  clock_wall_minus_mono_absmax_s 0.095
+ORDER 6 GD t3 phases [('active', 0.0), ('settle', 299.8), ('shutdown', 391.8)]
+  public_span_s 406.2 pub_node_cores 0.13 pub_miner_cores 7.98
+  EV settle H2 settle_timeout t 390.2 {}
+  EV shutdown H1 os_events_recorded t 393.0 {'count': 4}
+  active_host 61 cpu_mean 48.3 cpu_min 41.0 cpu_max 50.8 queue_max 3
+  host   0- 30 n=7 cpu=47.1 qmax=0
+  host  30- 60 n=6 cpu=48.2 qmax=1
+  host  60- 90 n=6 cpu=48.7 qmax=1
+  host  90-120 n=6 cpu=48.1 qmax=1
+  host 120-150 n=6 cpu=48.3 qmax=1
+  host 150-180 n=6 cpu=48.7 qmax=2
+  host 180-210 n=6 cpu=49.2 qmax=1
+  host 210-240 n=6 cpu=48.3 qmax=3
+  host 240-270 n=6 cpu=48.3 qmax=0
+  host 270-300 n=6 cpu=48.0 qmax=1
+  stalls 0 intervals [] found_bps_stall None found_bps_outside 8.28
+  end_active_blocks [1748, 1683, 1649] spread 99 t 300.3
+  clock_wall_minus_mono_absmax_s 0.096
+ORDER 7 GD t4 phases [('active', 0.0), ('settle', 299.8), ('shutdown', 391.7)]
+  public_span_s 421.2 pub_node_cores 0.14 pub_miner_cores 7.98
+  EV settle H2 settle_timeout t 390.2 {}
+  EV shutdown H1 os_events_recorded t 393.1 {'count': 8}
+  active_host 61 cpu_mean 48.4 cpu_min 41.4 cpu_max 50.6 queue_max 2
+  host   0- 30 n=7 cpu=47.2 qmax=1
+  host  30- 60 n=6 cpu=48.5 qmax=1
+  host  60- 90 n=6 cpu=48.4 qmax=1
+  host  90-120 n=6 cpu=48.6 qmax=2
+  host 120-150 n=6 cpu=48.8 qmax=1
+  host 150-180 n=6 cpu=48.9 qmax=0
+  host 180-210 n=6 cpu=48.4 qmax=1
+  host 210-240 n=6 cpu=48.3 qmax=1
+  host 240-270 n=6 cpu=48.3 qmax=0
+  host 270-300 n=6 cpu=48.6 qmax=2
+  stalls 0 intervals [] found_bps_stall None found_bps_outside 7.85
+  end_active_blocks [1694, 1677, 1689] spread 17 t 300.3
+  clock_wall_minus_mono_absmax_s 0.093
+ORDER 8 DK t4 phases [('active', 0.0), ('settle', 299.8), ('shutdown', 391.9)]
+  public_span_s 406.1 pub_node_cores 0.14 pub_miner_cores 7.98
+  EV active H2 block_count_stall t 130.7 {'node': 'b1', 'since_s': 121.2, 't_s': 131.3}
+  EV active H2 block_count_stall t 162.9 {'node': 'b1', 'since_s': 153.4, 't_s': 163.5}
+  EV active H2 block_count_stall t 162.9 {'node': 'b2', 'since_s': 153.4, 't_s': 163.5}
+  EV active H2 block_count_stall t 169.0 {'node': 'b3', 'since_s': 159.4, 't_s': 169.5}
+  EV active H2 block_count_stall t 187.1 {'node': 'b2', 'since_s': 177.6, 't_s': 187.6}
+  EV active H2 block_count_stall t 187.1 {'node': 'b3', 'since_s': 177.6, 't_s': 187.6}
+  EV active H2 block_count_stall t 255.5 {'node': 'b1', 'since_s': 246, 't_s': 256.1}
+  EV active H2 block_count_stall t 275.7 {'node': 'b3', 'since_s': 266.1, 't_s': 276.2}
+  EV settle H2 settle_timeout t 390.2 {}
+  EV shutdown H1 os_events_recorded t 393.2 {'count': 4}
+  active_host 61 cpu_mean 65.2 cpu_min 43.1 cpu_max 85.8 queue_max 11
+  host   0- 30 n=7 cpu=48.1 qmax=1
+  host  30- 60 n=6 cpu=50.4 qmax=1
+  host  60- 90 n=6 cpu=56.4 qmax=1
+  host  90-120 n=6 cpu=64.4 qmax=9
+  host 120-150 n=6 cpu=66.1 qmax=11
+  host 150-180 n=6 cpu=75.9 qmax=4
+  host 180-210 n=6 cpu=80.9 qmax=3
+  host 210-240 n=6 cpu=80.7 qmax=5
+  host 240-270 n=6 cpu=70.7 qmax=8
+  host 270-300 n=6 cpu=61.7 qmax=1
+  stalls 8 intervals [(121.2, 131.3), (153.4, 169.5), (177.6, 187.6), (246.0, 256.1), (266.1, 276.2)] found_bps_stall 7.45 found_bps_outside 7.56
+  end_active_blocks [771, 808, 849] spread 78 t 300.3
+  clock_wall_minus_mono_absmax_s 0.096
+ORDER 9 DK t5 phases [('active', 0.0), ('settle', 299.8), ('shutdown', 391.8)]
+  public_span_s 406.1 pub_node_cores 0.14 pub_miner_cores 7.98
+  EV active H2 block_count_stall t 100.5 {'node': 'b1', 'since_s': 91, 't_s': 101}
+  EV active H2 block_count_stall t 116.6 {'node': 'b1', 'since_s': 107.1, 't_s': 117.1}
+  EV active H2 block_count_stall t 136.7 {'node': 'b1', 'since_s': 127.2, 't_s': 137.3}
+  EV active H2 block_count_stall t 140.8 {'node': 'b3', 'since_s': 131.2, 't_s': 141.3}
+  EV active H2 block_count_stall t 152.8 {'node': 'b3', 'since_s': 143.3, 't_s': 153.4}
+  EV active H2 block_count_stall t 156.9 {'node': 'b1', 'since_s': 147.3, 't_s': 157.4}
+  EV active H2 block_count_stall t 156.9 {'node': 'b2', 'since_s': 147.3, 't_s': 157.4}
+  EV active H2 block_count_stall t 168.9 {'node': 'b3', 'since_s': 159.4, 't_s': 169.5}
+  EV active H2 block_count_stall t 177.0 {'node': 'b2', 'since_s': 167.4, 't_s': 177.5}
+  EV active H2 block_count_stall t 189.0 {'node': 'b1', 'since_s': 179.5, 't_s': 189.6}
+  EV active H2 block_count_stall t 189.0 {'node': 'b2', 'since_s': 179.5, 't_s': 189.6}
+  EV active H2 block_count_stall t 201.1 {'node': 'b2', 'since_s': 191.6, 't_s': 201.6}
+  EV active H2 block_count_stall t 211.2 {'node': 'b1', 'since_s': 201.6, 't_s': 211.7}
+  EV active H2 block_count_stall t 233.3 {'node': 'b2', 'since_s': 223.8, 't_s': 233.8}
+  EV active H2 block_count_stall t 261.5 {'node': 'b1', 'since_s': 252, 't_s': 262}
+  EV active H2 block_count_stall t 281.6 {'node': 'b1', 'since_s': 272.1, 't_s': 282.2}
+  EV active H2 block_count_stall t 283.7 {'node': 'b2', 'since_s': 274.1, 't_s': 284.2}
+  EV settle H2 settle_timeout t 390.1 {}
+  EV shutdown H1 os_events_recorded t 393.2 {'count': 4}
+  active_host 61 cpu_mean 69.2 cpu_min 41.4 cpu_max 87.5 queue_max 12
+  host   0- 30 n=7 cpu=47.6 qmax=1
+  host  30- 60 n=6 cpu=50.1 qmax=1
+  host  60- 90 n=6 cpu=59.2 qmax=1
+  host  90-120 n=6 cpu=66.8 qmax=11
+  host 120-150 n=6 cpu=78.8 qmax=12
+  host 150-180 n=6 cpu=80.3 qmax=3
+  host 180-210 n=6 cpu=81.3 qmax=8
+  host 210-240 n=6 cpu=82.3 qmax=4
+  host 240-270 n=6 cpu=68.5 qmax=5
+  host 270-300 n=6 cpu=80.3 qmax=8
+  stalls 17 intervals [(91.0, 101.0), (107.1, 117.1), (127.2, 211.7), (223.8, 233.8), (252.0, 262.0), (272.1, 284.2)] found_bps_stall 7.33 found_bps_outside 7.62
+  end_active_blocks [977, 964, 755] spread 222 t 300.3
+  clock_wall_minus_mono_absmax_s 0.093
+ORDER 10 GD t5 phases [('active', 0.0), ('settle', 299.8), ('shutdown', 391.7)]
+  public_span_s 405.7 pub_node_cores 0.15 pub_miner_cores 7.98
+  EV settle H2 settle_timeout t 390.2 {}
+  EV shutdown H1 os_events_recorded t 393.0 {'count': 8}
+  active_host 61 cpu_mean 48.3 cpu_min 42.4 cpu_max 50.4 queue_max 3
+  host   0- 30 n=7 cpu=47.9 qmax=1
+  host  30- 60 n=6 cpu=48.0 qmax=1
+  host  60- 90 n=6 cpu=48.7 qmax=1
+  host  90-120 n=6 cpu=48.7 qmax=1
+  host 120-150 n=6 cpu=48.5 qmax=2
+  host 150-180 n=6 cpu=48.0 qmax=1
+  host 180-210 n=6 cpu=48.6 qmax=1
+  host 210-240 n=6 cpu=48.1 qmax=1
+  host 240-270 n=6 cpu=48.5 qmax=1
+  host 270-300 n=6 cpu=48.5 qmax=3
+  stalls 0 intervals [] found_bps_stall None found_bps_outside 7.96
+  end_active_blocks [1726, 1702, 1635] spread 91 t 300.3
+  clock_wall_minus_mono_absmax_s 0.095
+SETTLE_DERIVED
+1 GD t1 n1 split_after 229 unique 1 own_last_found true late_lines 56 late_in_found 56 delay_med 170.0
+1 GD t1 n2 split_after 208 unique 1 own_last_found true late_lines 54 late_in_found 54 delay_med 146.3
+1 GD t1 n3 split_after 244 unique 1 own_last_found true late_lines 60 late_in_found 60 delay_med 167.8
+2 DK t1 n1 split_after 3 unique 1 own_last_found true late_lines 1 late_in_found 1 delay_med 151.9
+2 DK t1 n2 split_after 82 unique 1 own_last_found true late_lines 22 late_in_found 22 delay_med 169.9
+2 DK t1 n3 split_after 133 unique 1 own_last_found true late_lines 36 late_in_found 36 delay_med 167.0
+3 GD t2 n1 split_after 211 unique 1 own_last_found true late_lines 52 late_in_found 52 delay_med 172.5
+3 GD t2 n2 split_after 201 unique 1 own_last_found true late_lines 54 late_in_found 54 delay_med 168.9
+3 GD t2 n3 split_after 259 unique 1 own_last_found true late_lines 63 late_in_found 63 delay_med 162.4
+4 DK t2 n1 split_after 2 unique 2 own_last_found false late_lines 2 late_in_found 2 delay_med 240.0
+4 DK t2 n2 split_after 2 unique 2 own_last_found false late_lines 2 late_in_found 2 delay_med 237.9
+4 DK t2 n3 split_after 2 unique 2 own_last_found false late_lines 2 late_in_found 2 delay_med 228.8
+5 DK t3 n1 split_after 0 unique 0 own_last_found  late_lines 0 late_in_found 0 delay_med 
+5 DK t3 n2 split_after 0 unique 0 own_last_found  late_lines 0 late_in_found 0 delay_med 
+5 DK t3 n3 split_after 3 unique 1 own_last_found true late_lines 2 late_in_found 2 delay_med 176.6
+6 GD t3 n1 split_after 252 unique 1 own_last_found true late_lines 57 late_in_found 57 delay_med 150.2
+6 GD t3 n2 split_after 184 unique 1 own_last_found true late_lines 53 late_in_found 53 delay_med 175.6
+6 GD t3 n3 split_after 223 unique 1 own_last_found true late_lines 62 late_in_found 62 delay_med 178.0
+7 GD t4 n1 split_after 219 unique 1 own_last_found true late_lines 56 late_in_found 56 delay_med 136.0
+7 GD t4 n2 split_after 270 unique 1 own_last_found true late_lines 62 late_in_found 62 delay_med 148.9
+7 GD t4 n3 split_after 226 unique 1 own_last_found true late_lines 49 late_in_found 49 delay_med 148.0
+8 DK t4 n1 split_after 0 unique 0 own_last_found  late_lines 0 late_in_found 0 delay_med 
+8 DK t4 n2 split_after 1 unique 1 own_last_found false late_lines 2 late_in_found 2 delay_med 240.3
+8 DK t4 n3 split_after 0 unique 0 own_last_found  late_lines 0 late_in_found 0 delay_med 
+9 DK t5 n1 split_after 1 unique 1 own_last_found false late_lines 0 late_in_found 0 delay_med 
+9 DK t5 n2 split_after 4 unique 2 own_last_found false late_lines 3 late_in_found 3 delay_med 125.7
+9 DK t5 n3 split_after 3 unique 3 own_last_found false late_lines 4 late_in_found 4 delay_med 183.3
+10 GD t5 n1 split_after 246 unique 1 own_last_found true late_lines 61 late_in_found 61 delay_med 140.6
+10 GD t5 n2 split_after 268 unique 1 own_last_found true late_lines 65 late_in_found 65 delay_med 151.6
+10 GD t5 n3 split_after 244 unique 1 own_last_found true late_lines 61 late_in_found 61 delay_med 159.9

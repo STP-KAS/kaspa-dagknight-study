@@ -1,0 +1,11 @@
+order,engine,trial,cpu_s_n1,cpu_s_n2,cpu_s_n3,cpu_s_per_wall_s,affinity_nodes,affinity_miners,affinity_proxy,affinity_harness,peer_topo_retries,loglevel
+1,GD,1,8.922,8.563,8.172,0.0284,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,0,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
+2,DK,1,20.359,22.797,25.719,0.0764,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,1,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
+3,GD,2,8.531,8.063,9.547,0.029,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,0,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
+4,DK,2,461.625,451.453,454.109,1.5164,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,0,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
+5,DK,3,206.031,121.375,34.141,0.4009,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,0,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
+6,GD,3,8.547,8.125,9.453,0.029,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,0,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
+7,GD,4,8.781,7.656,9.063,0.0283,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,1,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
+8,DK,4,408.641,410.797,406.25,1.359,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,0,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
+9,DK,5,472.313,522.594,519.484,1.6794,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,0,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
+10,GD,5,8.313,7.719,8.406,0.0271,0xf 0xf0 0xf00,0xf000 0xf000 0xf000,0xf000,0xffffff,0,"info,kaspa_consensus::pipeline::virtual_processor::processor=debug"
