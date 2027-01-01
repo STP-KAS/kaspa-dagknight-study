@@ -465,3 +465,27 @@ The two h2 inbound handshake failures are unexplained. They happened during peer
 - Either way, report the four continuous endpoints and the exact tests. A count rule alone does not decide the size of any difference.
 
 **Order:** Run 75c runs before Run 29b.
+
+
+## Amendment 19 — Run 76: symmetric DK at 667 ms per link, matched to the 500 ms star's mean pairwise delay (2027-01-01, 09:56 Brussels, before any symmetric 667 ms trial)
+
+**Why:** In the 500 ms star, two pairs were one hop apart (about 500 ms) and the node 2 to node 3 pair was two hops apart (about 1000 ms). The mean pairwise delay was about 667 ms. Run 74b tested symmetric 500 ms, and Run 75 tested symmetric 1000 ms. Neither matches that mean. Run 75 shows a hub is not necessary for backlog at 1000 ms, but it does not separate hub from delay at 500 ms.
+
+**Design:**
+- Harness: `run74_symmetric.mjs` directed 3-cycle, hard `PEER_TOPO` assertion, uninstrumented build, desk4, 300 s active window, 90 s settle, info log level.
+- Delay: **667 ms ± 15%** per link, both directions.
+- DK: n = 5, `desk4:DK:1:667` through `desk4:DK:5:667`.
+- GD at the same delay, n = 5, if time allows: `desk4:GD:1:667` through `desk4:GD:5:667`. If the GD arm is not run, the DK arm is reported descriptively against Run 74b symmetric 500 ms and Run 75 symmetric 1000 ms, and the missing GD arm is stated.
+- Order: after Run 75c and before Run 29b.
+
+**Primary endpoints (Amendment 9):** route-full rejects, CPU ms/block, found-minus-realized BPS, max tips. Also onset, storm count, convergence, `peer_topology`, `peer_topo_retries`.
+
+**Comparison:** if both arms run, DK vs GD at 667 ms, two-sided exact Mann-Whitney U, Holm across the four primary endpoints.
+
+**Reading rule, fixed before any trial:**
+- If symmetric DK at 667 ms shows onset or route-full rejects in 3 or more of 5 trials, the backlog appears at a symmetric mean pairwise delay comparable to the 500 ms star, which fits delay rather than the hub as the main contributor.
+- If symmetric DK at 667 ms shows onset or route-full rejects in fewer than 3 of 5 trials, backlog at the star's 500 ms setting is not reproduced by matching its mean pairwise delay alone, and the hub, the doubled n2-n3 delay, or another star-specific condition remains a candidate.
+- If the GD arm runs and GD also shows onset or route-full rejects in 3 or more of 5 trials, any 667 ms backlog is not DK-specific.
+- Scoped to this desk4 private-devnet setup.
+
+**Decision point for Run 29b:** Run 29b was set to 1000 ms because that is where symmetric DK showed backlog. After Run 76, record whether 1000 ms stays the Run 29b delay or whether 667 ms is the better timing target. Do not change the delay silently.

@@ -111,3 +111,13 @@ Amendments 15 and 17 expected each completed row to carry the peer topology, and
 The 2 s series is [runs/2027-01-01-run74b-stage11-series.csv](2027-01-01-run74b-stage11-series.csv). The sanitized log extracts are [runs/2027-01-01-run74b-raw-log-extracts.md](2027-01-01-run74b-raw-log-extracts.md). No promised field was left unrecovered.
 
 The debug-marker trial had exited before this addendum: its JSONL row is complete, and no study kaspad or miner process from that trial was still running.
+
+## Follow-up correction (2027-01-01, 09:55 Brussels)
+
+This dated follow-up narrows three sentences in the correction note above. The earlier text is left in place.
+
+- The earlier delay-dependent DAG Knight backlog and storm results were obtained on the star topology (`--connect`, `inbound_limit = 0`), with an effective delay of about twice the link delay on the node 2 to node 3 pair. They were not reproduced at 500 ms per link on the symmetric 3-cycle (Run 74b). Run 75 shows that backlog also occurs on the symmetric 3-cycle at 1000 ms per link.
+- In Run 74b, among the four pre-registered primary endpoints, only CPU ms/block differed (median 9.485 vs 4.32). Steady-state lag and settle time, which are not primary endpoints, also differed.
+- Run 74b changed two factors together (it removed the hub and halved the maximum pairwise delay). Run 75 shows that a hub is not necessary for backlog at 1000 ms per link. Run 75 does not separate the two factors at 500 ms: it set all three links to 1000 ms, so its mean pairwise delay is about 1000 ms, against about 667 ms in the 500 ms star, and it had no GHOSTDAG arm. Run 75c is the pre-registered GHOSTDAG control at symmetric 1000 ms.
+
+See [audits/grok-bot-cross-audit-run75.md](../audits/grok-bot-cross-audit-run75.md) (`4c75368`).
