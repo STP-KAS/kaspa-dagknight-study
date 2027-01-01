@@ -46,3 +46,4 @@ The Run 75c audit (`0753243`) said Run 24 ran only at 150 ms and that the 300 ms
 |---|---|---|
 | Marker pilot, symmetric DK 667 ms, 60 s | Targeted Dagknight debug logged marker lines 522/512/494. CPU ms/block 5.31 vs 5.88 in the matched info trial. Overhead not measured cleanly, so Run 76 primary trials stay at info. | [stage11/marker-pilot-note.md](stage11/marker-pilot-note.md) |
 | Run 75c follow-up | Overall 1000 ms backlog is DK-amplified. The DK-specific part is the tips, route-full, onset and CPU cascade. | [runs/2027-01-01-run75c-stage11-sym-gd-1000ms.md](runs/2027-01-01-run75c-stage11-sym-gd-1000ms.md) |
+| Run 76 checkpoint, symmetric 667 ms | Incomplete: DK t5 had onset and 69 route-full rejects; two GD trials had neither. Not a reading-rule outcome. | [runs/2027-01-01-run76-stage11-checkpoint.md](runs/2027-01-01-run76-stage11-checkpoint.md) |
