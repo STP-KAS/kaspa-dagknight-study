@@ -145,3 +145,27 @@ Generated before Trial 1 with Mulberry32 PRNG (seeds `3101`, `3102`, `3103`):
    - **Key secondary endpoint:** Absolute node CPU (`cpu_s_per_wall_s`) is tested in its own Holm–Bonferroni family (`m = number of desk arms analysed`), with per-node CPU (`cpu_s_n1`, `cpu_s_n2`, `cpu_s_n3`) logged on every trial.
    - **Onset & drift:** Primary onset (`onset_5c_s`) requires 5 consecutive 2 s samples with at least one node at `>= 10` tips, with `nodes_ge10_at_onset` and late-window drift (`tips_first240`, `tips_last60`, `lag_first240`, `lag_last60`) logged on every trial.
    - **Precision caveat:** Exact 95% Clopper–Pearson upper bound for `0/10` binary events is `30.8%` (`0/10` is not proof of zero).
+
+---
+
+## Amendment 3 (2027-01-01 — wRPC route-full is not a measurement; replacement primary family for Arms B and C)
+
+> **Timing note:** Written and pushed on 2027-01-01 after Arm A and most Arm B trials had run, and before any Run 31 analysis or report. Some per-trial rows had already been displayed during progress checks earlier in the session; no summary statistics or comparisons had been computed. Applies to the Linux arms and to the desk replicas in Amendment 2. Earlier text is left unchanged; this amendment supersedes it where they differ.
+
+**Source check (read-only, `rusty-kaspa@9e266408`):**
+- The `RouteIsFull` submit-block reject is produced only by the gRPC server's bounded SubmitBlock route: `rpc/grpc/server/src/request_handler/factory.rs:145-152` sets `KaspadRoutingPolicy::DropIfFull` and returns `SubmitBlockReport::Reject(SubmitBlockRejectReason::RouteIsFull)`.
+- The shared submit handler `rpc/service/src/service.rs:292-370` (`submit_block_call`) never returns `RouteIsFull`. Its rejects are `IsInIBD` and `BlockInvalid`.
+- The wRPC server registers `SubmitBlock` directly (`rpc/wrpc/server/src/router.rs`) and has no `DropIfFull` policy. A search of the source finds `DropIfFull` only under `rpc/grpc/server`.
+- Therefore a wRPC `submitBlock` cannot return the route-full reject. The Poisson submitter used in Arms B and C sends `submitBlock` over wRPC JSON, and the harness counts a reject only if the response contains `RouteIsFull` or `route is full`. That counter cannot fire in Arms B and C. A recorded 0 there is not evidence of no route-full rejects. No separate overload test was run, so as not to disturb the live trials; the conclusion is from source.
+
+**Arm A:** Arm A uses `kaspa-miner -t 1` connected to each node's gRPC port. On gRPC, `RouteIsFull` is carried as the error message `Block was not submitted: route is full` (`rpc/core/src/error.rs:91`, `rpc/grpc/core/src/convert/message.rs`), and `kaspa-miner` logs a failed submission as `Failed submitting block: ...`. The harness counts `route is full` / `RouteIsFull` in the Arm A miner logs. Arm A `route_full_rejects` is therefore a real measurement and stays in Arm A's primary family.
+
+**Replacement primary family for Arms B and C (Linux and desk replicas):**
+1. `max_tips`
+2. `avg_lag` (average block-count lag over the active window); `max_lag` is reported alongside
+3. `onset_5c_s` (5 consecutive samples with at least one node at >= 10 tips), compared as a binary onset / no-onset count with Fisher's exact test, and as time-to-onset only descriptively, with trials that never reach onset treated as censored
+4. `cpu_ms_per_blk`
+
+`route_full_rejects` remains descriptive only for Arms B and C and is labelled "not measured (wRPC)".
+
+**Reading rule unchanged:** DK and GD are separated in an arm only if at least 3 of that arm's 4 primary endpoints have Holm-adjusted `p < 0.05`. Holm runs across all arms analysed. For Arms B and C the four endpoints are the replacement set above. For Arm A the four endpoints remain `route_full_rejects`, `cpu_ms_per_blk`, `bps_gap`, and `max_tips`. Because Arm A's family differs from the B/C family, the Holm family is computed within each family definition and the difference is stated. Absolute CPU `cpu_s_per_wall_s` stays a key secondary endpoint in its own Holm family. Storm and laggy counts stay secondary.
