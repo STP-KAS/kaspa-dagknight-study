@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Run 29 — per-function timing trials, desk4, 500 ms, instrumented build (Stage 11, Amendment 6)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Private devnet on desk only. Not mainnet, not public TN14. Diagnostic run; not added to Run 27 storm counts.

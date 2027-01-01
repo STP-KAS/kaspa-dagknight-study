@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 02 — Closed 3-Node Loopback Devnet (Sync, Partition-Heal, IBD, Crash Recovery, Live DK Divergence)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Evidence A. Closed loopback only (zero public peers, DNS seeding off, UPnP off, no mainnet). Ports, addresses, and keys omitted per Rule 15.

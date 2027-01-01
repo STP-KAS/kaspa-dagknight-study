@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Run 29 agreement check: instrumented vs uninstrumented nodes (Stage 11)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Private devnet on desk only. Not mainnet, not public TN14.

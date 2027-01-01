@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # 400 ms bracket (Stage 11, descriptive): desk4 DK, four trials
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab private devnet on desk, rusty-kaspa@9e266408. Not mainnet, not public TN14. Nothing posted upstream.

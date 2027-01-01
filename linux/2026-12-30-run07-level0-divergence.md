@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 07 — Reproducible Level-0 Selected-Parent Divergence Proof (3-Node Loopback)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab `--devnet` run on Linux (`rusty-kaspa@9e266408`, `override-dk.json`). Not mainnet, not TN14.

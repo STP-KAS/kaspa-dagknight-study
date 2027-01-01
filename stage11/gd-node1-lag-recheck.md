@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # GD node-1 block-count lag: recheck of the Run 29 finding
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Private devnet only.

@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 22 — Run 20 Audit: Repeated 5-Minute Live Latency Trials (DK vs. GD)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab audit on the Linux host against `rusty-kaspa@9e266408`, `--devnet`. Run 20 was a single 90 s trial per delay and is treated as preliminary. This run repeats the live delayed mesh with 5-minute windows and 3 trials per engine. Not mainnet, not TN14. Evidence A.

@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 06 — Controlled A/B `simpa` Comparison (DAGKnight vs GHOSTDAG) & `2Dλ` Scaling Law
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Evidence A. Identical binary (`9e266408ab010890f31fb47a17571628010686e4`) compiled with `dagknight_activation = always()` (`simpa-dk`) vs `ForkActivation::never()` (`simpa-gd`, local temporary build; git tree restored to 0 dirty files immediately).

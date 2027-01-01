@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 05 — Live 10-BPS Short-Depth Pruning & Pruned-Node IBD under Active DAGKnight
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Evidence A. Closed loopback only. Ports and addresses omitted per Rule 15.

@@ -1,5 +1,32 @@
 # Applied DAG Knight Study
 
+## Study status, 1 Jan 2027
+
+> **Dated 2027-01-01, 16:02 Brussels; decision recorded at 16:00 Brussels.** We are starting a clean measured series on **desk and Mini only**, retaining all earlier reports, data and commits as history. The governing protocol is [MC-24](audits/MC-24-confirmatory-series-preregistration.md). The Linux box is never used for trials from this decision onward.
+>
+> **1. Exploratory, superseded — historical measurements.** Every Linux-box run (Stages 1–10, including TN10 ops2's Linux Runs 26, 28 and 31) and every `--connect` star run (Stage 11 Runs 27, 27b, 29, 30, the 400 ms bracket, 71 and 73). These are no longer evidence for confirmatory conclusions.
+>
+> - **Topology:** `--connect` disables inbound connections, leaving a two-hop star centered on node 1 rather than the intended triangle ([root cause](stage11/asymmetric-star-root-cause.md)).
+> - **Linux host:** VM freezes and virtio balloon reclaim make Linux CPU readings untrustworthy even outside the freezes ([Linux host investigation, 987b6b5](audits/host-outage-investigation-linux-2027-01-01.md)).
+> - **Measurement:** route-full counts miner-RPC admission drops. It is not a node-state measure.
+>
+> These reasons apply to the affected setups; Linux Run 31 used a symmetric topology but remains superseded as a Linux-box run.
+>
+> **2. Pilot basis — desk symmetric runs.** [74a](runs/2027-01-01-run74a-stage11-sym-gd-validation.md), [74b](runs/2027-01-01-run74b-stage11-sym-confirm.md), [75](runs/2027-01-01-run75-stage11-sym-1000ms.md), [75c](runs/2027-01-01-run75c-stage11-sym-gd-1000ms.md) and [76](runs/2027-01-01-run76-stage11-sym-667ms.md), with the verified directed 3-cycle (2 peers, 1 inbound, 1 outbound per node). They inform the new protocol and are not pooled with confirmatory trials.
+>
+> Known limits: small samples, on desk only and across separate sessions; 74a and 74b used a single engine, 74a having unexplained node-1 drift; 75 and 75c ran as sequential engine blocks with unmatched found rates; only 76 interleaved DK and GD. h2 handshake failures and addPeer retries occurred during setup. Runtime DK activation was checked only in separate marker trials. Several older reading rules used route-full, and continuous host telemetry was not recorded. Settling failed in many trials of both engines at high delay. Hub versus delay remains unsettled.
+>
+> **3. Confirmatory series — desk and Mini only.** Every phase requires a pre-registration committed before launch, seeded interleaved order, a DK activation marker in every trial, Amendment 23 host telemetry and setup gate, and **node-state primary endpoints**. Private devnet only.
+>
+> 1. **Amendment 26:** interleaved DK/GD repeat at 1000 ms.
+> 2. **Run 29b:** instrumented timers.
+> 3. **Amendment 24:** adaptation, with k logging and latency steps.
+> 4. **Amendment 22:** symmetric 583 ms, then asymmetric 500/500/1000 ms with no hub.
+> 5. **Amendment 25:** jitter/packet loss, partition and heal, and withheld release.
+> 6. **Run 72:** two-host run with **one private Mini node**; Mini requires at least **1.5 GB available RAM**.
+>
+> This status supersedes earlier headline descriptions and run orders in the historical text below. [Disclaimer](DISCLAIMER.md).
+
 > **Experimental only. [Disclaimer](DISCLAIMER.md).** Closed-lab independent technical study of a draft development branch (`kaspanet/dk-applied` + `kaspanet/rusty-kaspa` branch `dagknight`). Not a network launch, not mainnet, not an audit sign-off, and not a wallet.
 
 **Reading guide (stages and runs in order, commits, corrections, open questions):** [`READING-GUIDE.md`](READING-GUIDE.md).

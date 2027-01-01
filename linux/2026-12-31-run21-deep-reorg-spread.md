@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 21 — Multi-Trial Deep Near-Symmetric Reorg Spread (`250v200` and `350v280`, 5 Trials/Engine)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab run on the Linux host against `rusty-kaspa@9e266408`, `--devnet` (`dagknight_activation = 0` vs. `never`). Extends Run 18's single-trial `1.89x` deep-reorg finding with 5 independent trials per engine at `250v200` (non-IBD) and deeper `350v280` (IBD-triggered). Not mainnet, not TN14. Evidence A.

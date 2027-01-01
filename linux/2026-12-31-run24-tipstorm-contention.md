@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 24 — Tip-storm investigation: CPU pinning versus shared cores at 150 ms
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab devnet on the Linux host, `rusty-kaspa@9e266408`. Not mainnet, not public TN14. Evidence A. Preliminary: 5 trials per engine and arm.

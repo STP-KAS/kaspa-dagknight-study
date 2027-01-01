@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Run 71 (Stage 11): two-host desk + Mini at 500 ms, 10 DK + 10 GD
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab private devnet across desk and Mini, `rusty-kaspa@9e266408`. Not mainnet, not public TN14. Nothing posted upstream.

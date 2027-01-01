@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 16 — Two-Node Loopback Partition and Rejoin, by Side Length
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab run on the Linux host against `rusty-kaspa@9e266408`, `--devnet` with `dagknight_activation = 0`. Evidence A. Not mainnet, not TN14.

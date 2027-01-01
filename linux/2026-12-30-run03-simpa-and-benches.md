@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 03 — Criterion `dagknight_benches`, `simpa` Latency Cliff Sweep & Pruning Test
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Evidence A. All runs executed on Linux x86_64 (8 vCPU, 15 GB RAM) from release build `9e266408ab010890f31fb47a17571628010686e4`.

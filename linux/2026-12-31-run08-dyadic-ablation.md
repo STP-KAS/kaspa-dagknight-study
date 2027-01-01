@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 08 — Controlled Dyadic-Rank Ablation (`dk-applied` Spec vs. `9e266408` Integer Binary Search)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab controlled ablation on Linux against `rusty-kaspa@9e266408`. Local tree was immediately restored clean (`git checkout -- .`) after building the temporary ablation binary. Not mainnet, not TN14.

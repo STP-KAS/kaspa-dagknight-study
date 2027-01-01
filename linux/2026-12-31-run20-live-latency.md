@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 20 — Real Injected Latency on Live 3-Node Devnets (DK vs. GD at 50, 150, 300, 500 ms One-Way Delay)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab run on the Linux host against `rusty-kaspa@9e266408`, `--devnet` (`dagknight_activation = 0` vs. `never`). Directly tests Method Challenges #1 & #2 (`simpa` constant delay vs. live P2P latency; loopback rank-0 suppression). Not mainnet, not TN14. Evidence A.

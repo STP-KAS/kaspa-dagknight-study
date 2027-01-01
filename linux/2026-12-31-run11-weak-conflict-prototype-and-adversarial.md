@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 11 — Experimental Weak-Conflict Early-Stop Prototype & Closed-Lab Adversarial Tests
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). **Our experimental prototype (`prototypes/weak-conflict-shortcut-9e266408.patch`), NOT upstream `rusty-kaspa` code.** Tested strictly in our closed Linux lab against `rusty-kaspa@9e266408`; local `rusty-kaspa` checkout restored clean to `9e266408` after extracting the patch. Never pushed upstream.

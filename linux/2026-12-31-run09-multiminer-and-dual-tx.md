@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 09 — Multi-Miner `simpa` Invariance (`m = 1..8`) & Dual-Sender `rothschild` TX Load (7,045 Blocks)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab runs on Linux against `rusty-kaspa@9e266408`. Not mainnet, not TN14.

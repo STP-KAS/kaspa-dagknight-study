@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 10 — Stage 3 Self-Audit: Multi-Trial Pure-Consensus A/B `simpa` Spreads (GHOSTDAG vs. DAGKnight)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab multi-trial `simpa` benchmark on Linux (`rusty-kaspa@9e266408` vs `simpa-gd` with `dagknight_activation = never()`). Not mainnet, not TN14.

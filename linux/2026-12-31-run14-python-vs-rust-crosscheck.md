@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 14 — Executable Cross-Check: Python Reference (`dk-applied/code`) vs. Rust Branch (`9e266408`)
 
 > **Disclaimer:** See [`DISCLAIMER.md`](../DISCLAIMER.md). All results below are **Evidence A** (direct execution of `kaspanet/dk-applied@2e53dd7d` Python modules `diamond_search.py` and `umc_storage.py` side-by-side against `kaspanet/rusty-kaspa@9e266408` `ConflictZoneManager::find_selected_anchor` and `CascadeMaintainer` on identical DAGs). Scope is strictly limited to the free-recurrence diamond search and UMC modules shared between the two repositories.

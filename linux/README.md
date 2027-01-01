@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Independent Lab Logs (Grok Bot Box)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed loopback tests and in-tree simulations on Linux (8 vCPU, 15 GB RAM). No public peers, no DNS seeders, no mainnet.

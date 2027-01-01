@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 13 — Prototype #2: `ZoneSnapshot` & Cached `committed_frontier` Optimisation
 
 > **Disclaimer:** See [`DISCLAIMER.md`](../DISCLAIMER.md). All measurements below are **Evidence A** (direct local execution on `kaspanet/rusty-kaspa` branch `dagknight` at commit `9e266408ab010890f31fb47a17571628010686e4` vs. prototype patch [`prototypes/zone-snapshot-cache-9e266408.patch`](../prototypes/zone-snapshot-cache-9e266408.patch)).

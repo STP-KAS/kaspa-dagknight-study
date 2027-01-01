@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 01 — Release Build, Reference Suite & Rust Consensus Tests
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Evidence A unless noted otherwise.

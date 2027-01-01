@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 17 — 65-Minute GHOSTDAG Control Soak (Side-by-Side with Run 15 DAGKnight Soak)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab control run on the Linux host against `rusty-kaspa@9e266408`, `--devnet` with `dagknight_activation = null` (GHOSTDAG, never activates DK). Identical senders, miners, host, and duration as Run 15. Not mainnet, not TN14. Evidence A.

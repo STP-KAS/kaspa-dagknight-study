@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 12 — Nanosecond CPU Attribution Profiling of Symmetric High-Delay DAGKnight (`D = 0.5 s` & `D = 0.8 s`)
 
 > **Disclaimer:** See [`DISCLAIMER.md`](../DISCLAIMER.md). All measurements below are **Evidence A** (direct local instrumentation on `kaspanet/rusty-kaspa` branch `dagknight` at commit `9e266408ab010890f31fb47a17571628010686e4`, Linux host, release build with `simpa -t 0 -n 500 --bps 10`). Scope is strictly limited to symmetric Poisson `simpa` DAGs at `D = 0.5 s` and `D = 0.8 s` under default `K = 124`.

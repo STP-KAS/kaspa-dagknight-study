@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Post hoc re-analysis of Runs 27, 27b, 30 and 71 under MC-18 Amendment 9
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Closed-lab private devnet. Not mainnet, not public TN14. Nothing posted upstream.

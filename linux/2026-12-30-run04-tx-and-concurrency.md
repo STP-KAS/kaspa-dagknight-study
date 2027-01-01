@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Linux Run 04 — 3-Node Loopback Concurrent Weaving & `rothschild` TX Load
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Evidence A. Closed loopback only (3 nodes, zero public peers, DNS seeding off, UPnP off). Ports, keys, and addresses omitted per Rule 15.

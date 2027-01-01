@@ -1,3 +1,5 @@
+> **[Exploratory — superseded, see Study status](../README.md#study-status-1-jan-2027)**
+
 # Run 73 — confirmatory desk4 DK 500 vs 300 ms under Amendment 9 endpoints (Amendment 10)
 
 > Experimental. [Disclaimer](../DISCLAIMER.md). Private devnet on desk only. Not mainnet, not public TN14.
