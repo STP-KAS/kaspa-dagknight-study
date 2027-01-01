@@ -18,3 +18,9 @@ What it computes:
 - Template RPC latency, miner logical processors 12-15, the starvation rule on block-count stalls, clock steps, host event tiers, and DK marker counts.
 
 The starvation check uses the merged stall intervals together: miner logical processors 12-15 above 95% on every in-stall sample, miner CPU rate inside the stalls at least 20% below that trial's first 60 s, and found BPS inside at least 20% below outside. That is the Amendment 27 rule applied to the merged intervals.
+
+## Completed run
+
+The [Run 29b report](../2027-01-02-run29b-replication.md) and [evidence](evidence/) cover all 20 trials.
+To reproduce the pre-specified output from committed evidence: python3 -B desk/run29b/reproduce_from_evidence.py.
+Post-hoc checks: python3 -B desk/run29b/posthoc_run29b.py.
