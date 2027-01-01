@@ -1,0 +1,108 @@
+{
+  "test": "per-link delay proxy, Linux loopback echo",
+  "time_utc": "2027-01-01T11:18:41.785Z",
+  "os": "linux",
+  "node": "v24.24.0",
+  "jitter_pct": 15,
+  "tolerance": "each measured median within ±5% of configured delay",
+  "links": {
+    "n1_to_n2": {
+      "configured_ms": 500,
+      "echo_samples": 105,
+      "echo_median_ms": 486.3,
+      "echo_p95_ms": 568.9,
+      "echo_median_delta_pct": -2.74,
+      "proxy_median_ms": 486.1,
+      "proxy_p95_ms": 567.8,
+      "expected_p95_ms": 560,
+      "preflight_median_ms": 511,
+      "preflight_p95_ms": 564.3,
+      "pass": true
+    },
+    "n2_to_n1": {
+      "configured_ms": 500,
+      "echo_samples": 105,
+      "echo_median_ms": 500.8,
+      "echo_p95_ms": 566.7,
+      "echo_median_delta_pct": 0.16,
+      "proxy_median_ms": 500.5,
+      "proxy_p95_ms": 566.4,
+      "expected_p95_ms": 560,
+      "preflight_median_ms": 500.2,
+      "preflight_p95_ms": 567.5,
+      "pass": true
+    },
+    "n2_to_n3": {
+      "configured_ms": 1000,
+      "echo_samples": 105,
+      "echo_median_ms": 1009,
+      "echo_p95_ms": 1132.4,
+      "echo_median_delta_pct": 0.9,
+      "proxy_median_ms": 1008,
+      "proxy_p95_ms": 1132,
+      "expected_p95_ms": 1120,
+      "preflight_median_ms": 992.2,
+      "preflight_p95_ms": 1133.2,
+      "pass": true
+    },
+    "n3_to_n2": {
+      "configured_ms": 1000,
+      "echo_samples": 105,
+      "echo_median_ms": 987.5,
+      "echo_p95_ms": 1142.1,
+      "echo_median_delta_pct": -1.25,
+      "proxy_median_ms": 987.3,
+      "proxy_p95_ms": 1141.9,
+      "expected_p95_ms": 1120,
+      "preflight_median_ms": 1019,
+      "preflight_p95_ms": 1140.3,
+      "pass": true
+    },
+    "n3_to_n1": {
+      "configured_ms": 500,
+      "echo_samples": 105,
+      "echo_median_ms": 499.1,
+      "echo_p95_ms": 569.3,
+      "echo_median_delta_pct": -0.18,
+      "proxy_median_ms": 498.9,
+      "proxy_p95_ms": 569.2,
+      "expected_p95_ms": 560,
+      "preflight_median_ms": 500.9,
+      "preflight_p95_ms": 570,
+      "pass": true
+    },
+    "n1_to_n3": {
+      "configured_ms": 500,
+      "echo_samples": 105,
+      "echo_median_ms": 498.3,
+      "echo_p95_ms": 569,
+      "echo_median_delta_pct": -0.34,
+      "proxy_median_ms": 498,
+      "proxy_p95_ms": 568.6,
+      "expected_p95_ms": 560,
+      "preflight_median_ms": 499.9,
+      "preflight_p95_ms": 570,
+      "pass": true
+    }
+  },
+  "round_trips": {
+    "n1_to_n2_round_trip": {
+      "samples": 105,
+      "p50_ms": 987.7,
+      "p95_ms": 1102.1
+    },
+    "n2_to_n3_round_trip": {
+      "samples": 105,
+      "p50_ms": 1991.1,
+      "p95_ms": 2215.1
+    },
+    "n3_to_n1_round_trip": {
+      "samples": 105,
+      "p50_ms": 990.6,
+      "p95_ms": 1105.4
+    }
+  },
+  "negative_checks": "unknown label, missing labels, negative delay, mismatched target, and medians ±6% off target were rejected",
+  "harness_fixture_check": "generated copy; source fixture unchanged; syntax valid; passed delays through and started mocked miner; failed check prevented mocked miner start and cleaned up",
+  "pass": true
+}

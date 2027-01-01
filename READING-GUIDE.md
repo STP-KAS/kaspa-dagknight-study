@@ -64,3 +64,7 @@ After the [Run 76 cross-audit](https://github.com/STP-KAS/kaspa-dagknight-study/
 - **Order-5 exclusion:** leaving out order 5 is a post hoc, descriptive sensitivity check only. All five DK trials, including order 5, remain in the primary analysis and in the reading rule.
 - **Marker:** the separate DK marker-only trial proves that DK was on in that one trial only. It does not prove DK activation in the five primary DK trials, which ran at info log level.
 - **Delay series:** Runs 74a, 74b, 75, 75c and 76 are not a controlled dose series. They ran in separate sessions, only Run 76 interleaved DK and GD, and sample sizes differ. There is no data between 500 and 667 ms, and no threshold is claimed between them.
+
+## Added 2027-01-01, per-link delay preparation
+
+A separate per-link delay proxy and a generator for the corresponding harness copy are prepared for Amendment 22. The original proxy is unchanged. See [stage11/README-perlink.md](stage11/README-perlink.md). Linux loopback self-test only; the generated harness has not yet been applied to the desk copy.
