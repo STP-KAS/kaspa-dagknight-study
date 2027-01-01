@@ -75,3 +75,9 @@
 - 400 ms bracket complete: 0/4 storms, no route-full; t3 IBD/lag anomaly. Note f45b7b2. tn-master 5130994.
 - Run 29 instrumented build succeeded at 03:13 in a separate source copy and target dir. Binary SHA-256 9E44CEF2...F564. Not run. Note stage11/run29-instrumented-build-note.md.
 - Next: commit the instrumentation diff as a patch file in the study repo; agreement check instrumented vs uninstrumented on private devnet; then Run 29 timing trials (3 DK + 3 GD, desk4, 500 ms) per Amendment 6. Run 72 stays unrun until after Run 29.
+
+## Checkpoint 03:30 Brussels 1 Jan
+- Agreement check committed 970dbd8 (DK and GD agree).
+- Amendment 10 pre-registration (Run 73 confirmatory) committed 90fab58. Not launched.
+- Run 29 launched 03:20:35, harness 28076. DK t1: active 302, bps 3.77, cpu_ms_per_blk 464.05, avg tips 48.38, storm true, route_full 889, converged false. CPU far above Run 30 DK 500 t1 (144.98): suspect timer/log overhead, to analyse.
+- DKTIMING present in n1/n2/n3 logs of DK t1. Late resolve_virtual calls up to ~3.9 s.
