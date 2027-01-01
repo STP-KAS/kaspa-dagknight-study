@@ -1,0 +1,2 @@
+order_idx,delay_ms,trial,active_s,started_utc,blocks,bps,found_bps,submitted_bps,route_full_rejects,cpu_ms_per_blk,avg_tips,max_tips,storm,avg_lag,max_lag,proxy_p50_ms,converged,settle_ms,panics,errors,tn14_node_cpu_s,tn14_miner_cpu_s,tn14_pids_found,desk_free_ram_gb_start,status
+1,500,1,302,2027-01-01T00:24:48.549Z,1988,6.58,7.83,6.51,339,144.98,9.02,53,false,149.1,503,515,true,76477,0,0,43.94,2408.48,1+1,10.61,complete
