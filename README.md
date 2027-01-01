@@ -2,6 +2,8 @@
 
 > **Experimental only. [Disclaimer](DISCLAIMER.md).** Closed-lab independent technical study of a draft development branch (`kaspanet/dk-applied` + `kaspanet/rusty-kaspa` branch `dagknight`). Not a network launch, not mainnet, not an audit sign-off, and not a wallet.
 
+**Reading guide (stages and runs in order, commits, corrections, open questions):** [`READING-GUIDE.md`](READING-GUIDE.md).
+
 **Executive synthesis across Desk, Mini, and Linux:** read **[`SUMMARY.md`](SUMMARY.md)** (headline Evidence A results, two prototypes, self-refuted guesses, cross-host method challenges, open questions, and limitations).
 
 ## What, Why, and How
