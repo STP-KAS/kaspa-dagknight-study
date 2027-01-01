@@ -746,3 +746,88 @@ These tests ask how DK **adapts** to changing network behaviour. Each run tests 
 ### Reporting
 
 Report each run against its own reading rule only. Record OS and whether Grok Bot or Grok Build ran the trial, realized block rates, node crashes, reorgs, red blocks and rejected blocks. A result supports or contradicts the named prediction for the tested build, topology and conditions. It does not generalize to public networks.
+
+## Amendment 26 — Plan only: interleaved symmetric 1000 ms repeat and Amendment 23 node-state thresholds (2027-01-01, 14:33 Brussels, before any trial of this amendment)
+
+**Status:** plan only. No trial of this amendment has been run, and no Run 29b or Amendment 22 trial has started. Closed private devnet only; not mainnet and not public TN14. [Disclaimer](../DISCLAIMER.md). This amendment responds to the [TN10 ops2 audit](https://github.com/STP-KAS/kaspa-dagknight-study/commit/6bcf362).
+
+**Order:** Amendment 26 runs **before Run 29b**, because the Run 29b delay choice (1000 ms, Amendment 21) leans on Runs 75 and 75c. The resulting order is Amendment 26, Run 29b, Amendment 24, Amendment 22 (a), Amendment 22 (b), Amendment 25, and Run 72 last. This changes the order stated in Amendments 24 and 25.
+
+### 1. Interleaved repeat at symmetric 1000 ms
+
+**Why:** Runs 75 and 75c ran as back-to-back engine blocks, about 11 minutes apart between the last DK start and the first GD start, so engine and time are confounded. Found BPS was not matched (DK median 7.73, GD median 8.12, two-sided exact MW p = 0.0317).
+
+**Design:** desk4 private devnet, the same symmetric directed 3-cycle as Runs 75, 75c and 76, built with `--addpeer` and without `--connect`. Delay 1000 ms ± 15% on every link in both directions. Uninstrumented build at the same source pin, info log level, 300 s active window and 90 s settle. Both engines use the same build, miner, one miner thread per node, difficulty settings and gRPC miner transport. Record the transport evidence required by Amendment 23.
+
+This repeat keeps the original three-node layout so that it is directly comparable with Runs 75 and 75c. It does not add the Amendment 23 observer, which changes the peer graph. The observer thresholds in section 2 apply to both Amendment 22 runs and to any later run that includes the observer. If the observer can be added and a change is desired, that change must be committed before launch.
+
+**Sample and order:** n = 5 DK and n = 5 GD. Five adjacent pairs, each containing one DK and one GD trial, in one session. Seed **2027010126**, Python `random.Random(2027010126)`: for each pair i from 1 to 5, shuffle `[DK ti, GD ti]`. Order:
+
+`GD t1, DK t1, GD t2, DK t2, DK t3, GD t3, GD t4, DK t4, DK t5, GD t5`
+
+A larger balanced sample is allowed only if a dated note committed before the first trial fixes the new n and the complete order. No trial is added or removed after seeing results. All completed trials are included. Incomplete pairs are recorded as a deviation; a stopped run is reported as incomplete and is not presented as the pre-registered test.
+
+**Setup gate:** apply Amendment 23. Assert 2/1/1 on all three nodes before and after every trial. Record per-trial CPU affinity, binary and harness hashes, disk and free RAM, and public TN14 covariates. For DK activation, record the engine configuration actually loaded by every node at startup in every trial. If a low-overhead info-level activation marker is available, use the same build for both engines; otherwise, do not switch only some primary trials to debug logging, and state that configuration evidence is not a runtime marker.
+
+**Rates:** both engines use identical miner settings. Record found BPS per trial for the whole active window and for the first 60 s, and record realized BPS. Report median, range and two-sided exact MW p for found BPS. If the median found BPS differs between engines by more than 5% of the GD median, or the two-sided p is below 0.05, describe the comparison as not rate-matched and report both early and whole-window rates. No trial is excluded for its rate. This 5% value is a reporting rule fixed now; it does not prove equivalence when it is not exceeded.
+
+**Primary endpoints:** max tips, average block-count lag, CPU ms/block, and absolute CPU. Absolute CPU is the mean across the three mined nodes, in CPU-seconds per wall-second, measured directly from per-node CPU over the active window. Report each node's CPU as well. Compare DK and GD with two-sided exact Mann-Whitney U, using midranks and twice the smaller tail, capped at 1, with Holm correction across these **four** primary endpoints. At 5 versus 5 the smallest attainable two-sided p is 0.00794 and the smallest Holm p is 0.0317.
+
+**Secondary endpoints:** combined and per-node onset, with the censoring categories below; onset counts compared with two-sided Fisher exact and exact log-rank tests; storm count and storm severity; convergence; found-minus-realized BPS. Route-full is reported separately and labelled miner-RPC drops. It does not decide any reading below.
+
+**Reading rule:**
+- An engine difference at symmetric 1000 ms is supported if at least **3 of the 4** primary endpoints have Holm-adjusted p < 0.05 with DK higher, and at least 3 of 5 DK trials are core node-state events under section 2, with fewer such events in GD.
+- If no primary endpoint has Holm-adjusted p < 0.05 and DK has core node-state events in at most 1 of 5 trials, this repeat does not reproduce the earlier 1000 ms engine difference.
+- Anything else is mixed. If GD has core node-state events in 3 or more of 5 trials, also report that node-state backlog at 1000 ms is not specific to DK in this setup.
+- If the rate check finds unmatched found BPS, retain the reading with that qualification.
+- The endpoints are coupled and are not independent confirmations. Do not pool this repeat with Runs 75 and 75c in the primary analysis.
+
+**Consequence for Run 29b:** if at least 3 of 5 DK trials show core node-state events, including at least 3 with elevated max tips or combined onset, Run 29b stays at symmetric 1000 ms. Otherwise, pause before Run 29b and commit a dated amendment that reconsiders its delay. If the repeat is incomplete, Run 29b also waits for a dated amendment.
+
+### 2. Numeric node-state thresholds for Amendment 23
+
+These thresholds fill in Amendment 23 section 4 before any Run 29b or Amendment 22 trial. They use the **13 existing desk4 symmetric GD trials**: Run 74a at 500 ms (3), Run 75c at 1000 ms (5) and Run 76 at 667 ms (5), on the uninstrumented build at info level. Run 74b is not used because it was DK. All values below refer to the 300 s active window unless stated otherwise. "Above" means strictly greater than the threshold.
+
+| Endpoint | Existing symmetric GD values | Threshold fixed now | Rationale |
+|---|---|---|---|
+| Max tips, largest tip count on any of the three mined nodes | 3–4 | **> 8** | Twice the highest GD value. A single short spike can cross this; onset is recorded separately to show whether the change persisted. |
+| Average tips, mean over samples of the three-node mean | 1.64–1.98 | **> 4** | About twice the highest GD value. The earlier storm definition, average tips > 10, is retained and reported separately. |
+| Average lag, spread between highest and lowest mined-node block counts | 19.3–113.5 blocks; at 1000 ms, 59.8–91.5 | **> 140 blocks** | About 25% above the highest GD average lag (113.5 × 1.25 = 141.9, rounded down to 140). GD itself lags at high delay, so lag alone does not make a core node-state event. The earlier laggy definition, > 100 blocks, is retained separately; one Run 76 GD trial crossed it. |
+| Max lag | 55–198 blocks across the 13 trials | **> 250 blocks** | About 25% above the highest GD maximum (198 × 1.25 = 247.5, rounded up to 250). |
+| Combined onset | 0 of 13 trials; highest three-node mean in the 75c and 76 series was 3 | **Mean tips ≥ 10 for 5 consecutive 2 s samples** | Retains the Amendment 9 definition. It is consistent with the doubled tip threshold and is well above the GD series. An arm shows repeated onset if at least **3 of 5** trials have confirmed onset. |
+| CPU ms/block | 3.53–5.26 | **> 11 ms/block** | Slightly more than twice the highest GD value (10.52), rounded up. |
+| Absolute CPU, per-node mean | 0.0257–0.0387 CPU-s per wall-s | **> 0.08 CPU-s per wall-s** | Slightly more than twice the highest GD value (0.0774), rounded up. Absolute CPU does not depend on dividing by realized blocks. |
+| Observer max tips and average tips | No observer trial yet; use mined GD nodes as proxy | **Max tips > 8; average tips > 4** | Same tip thresholds as the mined nodes. The observer also records onset when its own tips are **≥ 10 for 5 consecutive 2 s samples**. |
+| Observer lag | No observer trial yet; use mined GD nodes as proxy | **Average > 140 blocks; max > 250 blocks** | Observer lag at each sample is the absolute difference between the observer's block count and the highest block count among the three mined nodes. Use the same thresholds as mined-node lag and report signed differences as well. |
+| Observer orphans | No observer trial yet; individual mined GD nodes had 39–223 active-window orphans (median 87, 39 node-trial values) | **> 450 orphans** | Twice the highest mined-node GD count is 446, rounded up to 450. Orphan counts varied widely with delay, and the observer only receives relayed blocks, so this is a provisional supporting flag and does not decide by itself. |
+
+One set of thresholds is used for all delays so that the reading does not change between arms. The 13 GD trials span 500 to 1000 ms. They are a small reference set, and these are analysis thresholds, not claims about a physical limit.
+
+**Onset and censoring.** Classify every trial into one of these categories:
+1. **Confirmed onset:** the first sample of the first run of at least 5 consecutive samples with mean tips ≥ 10. Per-node and observer onset use the same rule on that node's own tips.
+2. **Censored with incomplete terminal excursion:** no confirmed onset, and the active window ends with 1 to 4 consecutive samples at or above the threshold. Record as censored at the end of the window, not as confirmed onset, and flag the incomplete excursion.
+3. **Censored without terminal excursion:** no confirmed onset and no such ending excursion. Censored at the end of the active window.
+4. **Interrupted trial:** the trial stops before the end of the planned window without confirmed onset. Censor at the last recorded sample and record the interruption.
+
+Missing samples break a consecutive run and are reported. The primary onset count uses confirmed onsets only. Also report an upper-bound sensitivity count that adds category 2. If adding those trials changes the arm-level reading, report the onset reading as inconclusive. Trials without confirmed onset are never assigned an onset time. No extrapolation beyond the window is made.
+
+**Trial classification.** A trial is a **core node-state event** if either:
+- its max tips are > 8 **or** it has a confirmed combined onset; or
+- both its CPU ms/block are > 11 **and** its absolute CPU is > 0.08.
+
+Report every component separately, including lag, which can be elevated in both engines. An observer is **elevated** if its max tips are > 8 or it has a confirmed onset; observer lag and orphans are reported separately. Combining these node-state components does not make them independent.
+
+**Amendment 22 (b), replacement hub-versus-delay decision.** This replaces the Amendment 22 (b) decision based on route-full.
+- **Node-state backlog occurs without a hub at this asymmetric delay pattern, consistent with delay as a contributor:** at least 3 of 5 DK trials are core node-state events, at least 3 of 5 DK trials have max tips > 8 or confirmed onset, and at least 3 of 5 DK trials have an elevated observer.
+- **Node-state backlog is not reproduced without a hub:** at most 1 of 5 DK trials is a core node-state event, and at most 1 of 5 DK trials has an elevated observer. This is consistent with a contribution from the hub or another condition of the earlier star session.
+- Anything else is **mixed and inconclusive**.
+- If observer data are missing or the observer topology assertion fails, the full decision is inconclusive; report the available mined-node data descriptively.
+- Separately, if at least 3 of 5 GD trials are core node-state events, report that the backlog is also present under GD, and that the historical GD baseline did not carry over unchanged.
+- Report DK versus GD comparisons, lag and observer orphans alongside. Route-full remains labelled RPC admission and cannot turn a negative or mixed node-state result into a positive one.
+- The earlier star reference remains from a different session, so even a clear result under this rule does not remove that limitation.
+
+**Amendment 22 (a):** apply the same trial and arm counts at symmetric 583 ms. If at least 3 of 5 DK trials are core node-state events, node-state backlog is observed repeatedly at 583 ms in this setup; if at most 1 of 5, it is rarely observed; if 2 of 5, mixed. Report the observer in the same way.
+
+**Run 29b:** record the same classifications descriptively. Run 29b uses an instrumented build and has 3 trials per engine, so do not treat it as a 5-versus-5 test. Its CPU thresholds are reference values only; compare its CPU primarily with its own concurrent GD arm, and report tips, lag and onset against the thresholds above.
+
+**Later concurrent GD controls:** thresholds stay fixed after this commit. If concurrent uninstrumented GD trials frequently exceed them, report that fact and do not retune the thresholds for that run.
