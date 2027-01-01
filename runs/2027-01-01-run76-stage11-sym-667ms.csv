@@ -5,3 +5,5 @@ order,mode,trial,delay_ms,route_full,cpu_ms_per_blk,found_bps,realized_bps,avg_t
 4,DK,3,667,31,43.80,7.99,7.82,2.50,15,false,,76.8,false,0
 5,DK,2,667,1153,601.29,7.53,2.98,66.03,135,true,93,25.3,false,0
 6,DK,1,667,216,104.31,8.02,7.30,8.83,66,false,203.7,99.8,true,0
+7,GD,1,667,0,5.26,8.17,7.35,1.81,4,false,,68.7,false,0
+8,GD,3,667,0,4.62,8.29,7.79,1.81,4,false,,32.6,false,0
