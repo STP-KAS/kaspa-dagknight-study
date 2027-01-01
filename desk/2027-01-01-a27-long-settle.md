@@ -112,3 +112,9 @@ The stalls overlap DK active windows. They do not overlap a clock jump, and they
 - Template latency is RPC-layer, not miner-observed.
 - Found-rate timestamps are one-second resolution from miner logs.
 - n = 3 per engine is descriptive, as pre-registered.
+
+## Session interruption and integrated gap detection
+
+The detached long-settle launcher kept running across a session interruption. It was not relaunched. When the session resumed, 3 of 6 rows were already written, the launcher was still alive, and the run continued to 6 rows.
+
+The integrated smoke check started the host-capture collector inside the harness. The collector records sampler gaps when the interval between samples exceeds its threshold (`stage11/host_capture.mjs`, gap flag `sampler_gap`). In both smoke trials the sampler summary was 30 samples, 0 failed samples, 0 gap events, max interval 2.1 s, threshold 3 s. The long-settle trials likewise recorded 0 gap events. That shows the gap detector was present and reported no gap. It does not show that a real gap would have been flagged, because no gap was injected.

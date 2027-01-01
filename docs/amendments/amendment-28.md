@@ -35,3 +35,38 @@ Harness for Run 29b: `run75_marker_a28.mjs`, SHA-256 `2F26131D0D7572E7825519BCA9
 - DK marker mandatory: `info,kaspa_consensus::pipeline::virtual_processor::processor=debug`.
 - Node binary: the uninstrumented kaspad used by Amendment 26 and the Amendment 27 checks, SHA-256 `4C34B5FC73349C0CCE377AA1CD8DA81BBCE24168739C4E49EC73F76961BCBC05`. The older Run 29b timer build is not used, so CPU ms/block stays comparable with Amendment 26.
 - Stop rules as in Amendment 27. C: stays above 20 GB.
+
+## Revision after the Grok Bot cross-audit (`4dd74c8`)
+
+Run 29b had already launched at 20:45:52 Brussels, before this revision. It is not stopped. This revision applies from the next run, not to the Run 29b that is already running.
+
+### What the running Run 29b is using
+
+- Harness `run75_marker_a28.mjs`, SHA-256 `2F26131D0D7572E7825519BCA9AD8B1FBB02025ABB3DA5AB133DB1DCCE34D946`.
+- That harness records, during settle, `headerCount`, `virtualDaaScore`, tip counts and tip-set equality. It does not record the virtual parent set, sink blue score, pruning point or retention root.
+- Node binary: uninstrumented kaspad, SHA-256 `4C34B5FC73349C0CCE377AA1CD8DA81BBCE24168739C4E49EC73F76961BCBC05`.
+- 10 trials per engine, seed `2027010129`, order as fixed above, 300 s active, 600 s settle, 5 s hold, symmetric 1000 ms.
+
+### Build decision
+
+The earlier Run 29b plan was the timer build, SHA-256 `4CC3CD181546C8A7B62153FD47D0C7B48761B929D796155DFEAC1978C46545E9`, meant to attribute exclusive node time. Using the uninstrumented build changes that timer plan.
+
+The reason used at launch was comparability of CPU ms/block and absolute CPU with Amendment 26 and the Amendment 27 long-settle check, which used the uninstrumented binary. That is a reason for the confirmatory comparison, but it drops the timer attribution that the older Run 29b plan was for. The running series stays on the uninstrumented build because it has already started. A later timer run, if still wanted, should be a separate pre-registered run on the timer build, not a silent change of this series.
+
+### Recommended agreement measure, from the next run
+
+Secondary, not a primary endpoint:
+
+- Recommended agreement: equal sink **and** equal virtual parent set, held for 5 s.
+- Record per node, through the active window and settle: virtual DAA score, sink blue score, tip-set equality, `headerCount`, pruning point, and retention root if an RPC exposes it. `getBlockDagInfo` returns virtual parent hashes, pruning point, virtual DAA score and header count. Sink blue score is a separate call, `getSinkBlueScore`. No RPC for the retention root was found in this revision; if it remains unavailable, record retention root as unavailable rather than inventing it.
+- Keep `blockCount` as a descriptive field, labelled as a DAA-based estimate: virtual DAA score minus the retention-root DAA score.
+
+The Amendment 26 and Amendment 27 primary endpoints stay unchanged: max tips, average block-count lag, CPU ms/block and absolute CPU.
+
+### Harness source
+
+Sanitized harness copies are in [desk/harness](../../desk/harness/). User paths, addresses and ports are replaced. Sanitization changes the file hash, so the committed copies cannot match the launch hashes byte for byte. The launch hashes remain the identifiers of the files that ran.
+
+### Smoke of the newer fields
+
+Not run in this revision. A smoke pair would start private nodes while Run 29b is using the desk. The new fields required by this revision are therefore not yet shown to populate. That check belongs before the next run.

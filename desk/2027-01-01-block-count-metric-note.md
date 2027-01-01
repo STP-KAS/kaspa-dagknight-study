@@ -56,7 +56,7 @@ Mining had stopped. Late in settle the nodes also stopped accepting blocks:
 
 So the unequal counts persisted for minutes after relay stopped, with the same sink.
 
-Because `blockCount` is a virtual DAA estimate, equal sinks do not require equal `blockCount`. Different virtual parents can change the mergeset term in `difficulty.rs:27-29` while the selected parent stays the same. That is a metric effect, and it is sufficient to explain the observation.
+Because `blockCount` is a virtual DAA estimate, equal sinks do not require equal `blockCount`. Different virtual parents can change the mergeset term in `difficulty.rs:27-29` while the selected parent stays the same. That is a possible metric effect. It is not shown: virtual parents were not recorded, so a real difference in stored blocks is not ruled out.
 
 A real body or sync gap is not ruled out. The settle series does not store tip sets, header counts, or virtual DAA scores, so we cannot see whether the tip sets differed. Orphan log counts are close but not a proof that no block stayed missing: DK t2 orphaned/unorphaned lines were 54/53, 46/46 and 53/53; DK t3 were 39/40, 43/46 and 37/37. No pruning lines were found, so a pruning or reachability deletion is not supported by the logs, but it is not directly measured.
 
