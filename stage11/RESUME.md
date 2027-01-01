@@ -124,3 +124,14 @@
 - **Root cause found for the 500 ms node-1 lag** (`stage11/asymmetric-star-root-cause.md`): `--connect` in rusty-kaspa disables the P2P listener, so all previous 3-node harnesses ran a 2-hop star centered on node 1 (`n2 <-> n1 <-> n3`) rather than a triangle.
 - Fixed in `run74_symmetric.mjs` using `--outpeers=1 --unsaferpc` + wRPC `addPeer` after startup, with a hard `PEER_TOPO` assertion (`[{total:2, out:1, in:1} x 3]`).
 - Run 74a (3 GD trials at 500 ms) launched detached at 06:46 Brussels (launcher PowerShell 13752, node 45540), verified 3/3 symmetric `PEER_TOPO`. Waiting for Trial 1 result.
+
+## Checkpoint 06:59 Brussels 1 Jan (session handoff)
+- **Run 74a (GD 500 ms symmetric 3-cycle validation, 3 trials)** is at **2/3 done**, Trial 3 running detached on desk (harness node PID 45540, launcher PowerShell 13752; Trial 3 started ~06:57 and finishes ~07:03 Brussels).
+  - **Trial 1:** `peer_topology` 3/3 `{total:2,out:1,in:1}`, `median_blk_diffs` `{n1_n2: -1, n1_n3: +5, n2_n3: +5}`, `avg_lag` 19.3, `max_lag` 55, `bps` 8.16, `cpu_ms_per_blk` 4.04, `route_full` 0, `converged` true (22.6 s).
+  - **Trial 2:** `peer_topology` 3/3 `{total:2,out:1,in:1}`, `median_blk_diffs` `{n1_n2: -45, n1_n3: -39, n2_n3: +6}`, `avg_lag` 51.6, `max_lag` 129, `bps` 8.18, `cpu_ms_per_blk` 3.59, `route_full` 0, `converged` true (30.7 s).
+  - Note: Compared with the asymmetric star baseline (~+105 block systematic node-1 lead, max_lag ~426), the systematic node-1 lead is gone (Trial 1 near zero; Trial 2 flipped to node 1 trailing by ~42 blocks). Check Trial 3 and evaluate all three Amendment 15 pass criteria (especially criterion 2: median `|blockCount(ni) - blockCount(nj)| < 25` across all 3 pairs, and criterion 3: active-window relay max/min ratio <= 1.15, parsing `Accepted ... via relay` without matching hex hash digits).
+- **Host state (06:58 Brussels):** Desk C: 23.98 GB free (> 20 GB), RAM 10.46 GB free; public TN14 node (21676) and miner (45072) alive and untouched.
+- **Next steps:**
+  1. Collect Run 74a Trial 3 (~07:03 Brussels), compute exact active-window relay/submit counts and pairwise median block-count gaps across all 3 trials, and write the Run 74a validation report (linking `DISCLAIMER.md`, mirroring to `tn-master`).
+  2. If Run 74a passes all 3 Amendment 15 pass criteria, launch **Run 74b** (20-trial pre-registered symmetric DK 500 vs 300 ms confirmatory run, exact plan in Amendment 15 `9853a7f`) detached on desk using `run74_symmetric.mjs`. If Trial 2's -45/-39 block dip causes criterion 2 to fail, inspect Trial 2's `series.json` and `proxy_series.json` to diagnose why a single symmetric node briefly trailed by ~40 blocks at 500 ms before deciding whether to amend or proceed.
+  3. After Run 74b, run **Run 29b** (exclusive timers, `KASPAD_EXE=...target-run29b\release\kaspad.exe`) on the symmetric harness (Priority c), then **Run 72** (Priority d).
