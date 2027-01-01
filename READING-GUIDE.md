@@ -35,6 +35,12 @@ The earlier 3-node harness started nodes 2 and 3 with `--connect`, which sets `i
 - **h2 handshake:** inbound `h2 protocol error: error reading a body from connection` during setup remains an open harness issue (Amendment 17).
 - **BadMerkleRoot:** observed in Stage 10 and later unpinned or delayed trials. Cause not established. Not a vulnerability claim.
 - **Run 29b and Run 72:** not yet run. MC-18 Amendment 21 sets Run 29b to 1000 ms per link on the symmetric 3-cycle ([stage11/run29b-delay-decision.md](stage11/run29b-delay-decision.md)). Amendment 22 plans, after Run 29b, symmetric DK/GD at 583 ms and an asymmetric 500/500/1000 ms 3-cycle with no hub. Run 72 stays last ([pre-registration](audits/mc-18-stage11-preregistration.md)).
+- **New branches, plan only (2027-01-01 self-audit):** not started, and not a change to the Run 29b / Run 72 order.
+  - 5–8 node topologies with a realistic peer degree, instead of only the 3-node degree-2 cycle.
+  - Jitter and packet loss through the delay proxy, plus a bandwidth limit if the proxy can apply one. Current runs use a fixed base delay with ±15% jitter, and no loss or bandwidth limit.
+  - A realistic-latency sweep at 50–300 ms one-way, below the 500–1000 ms stress delays used so far.
+  - A mechanism-instrumentation run: time `resolve_virtual`, SubmitBlock handler occupancy, and the SubmitBlock route-queue depth, to test the hypothesis in [audits/self-audit-2027-01-01.md](audits/self-audit-2027-01-01.md).
+
 
 ## Reading-guide correction (2027-01-01, 10:35 Brussels)
 
