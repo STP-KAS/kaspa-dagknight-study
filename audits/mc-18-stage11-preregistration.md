@@ -611,3 +611,74 @@ Any claim that a cited report is missing a result, or that a result belongs to a
 ### 7. Optional local-only larger route queue
 
 Optional, local only, and not for any published binary. In a separate instrumented build, raise the SubmitBlock handler count and queue size above 10 and 20. If route-full falls while tips, onset and CPU stay, route-full is an admission limit downstream of the slowdown. If the node-state backlog shrinks too, dropped submissions were feeding it. This build is not run unless a later dated note says so, and its result would be scoped to that build.
+
+
+## Amendment 24 — Plan only: how DAG Knight adapts to a mid-run latency step (2027-01-01, 14:20 Brussels, before any trial of this amendment)
+
+**Status:** plan only. No build, proxy change or trial of this amendment has been made. Closed private devnet only; not mainnet and not public TN14. [Disclaimer](../DISCLAIMER.md).
+
+**Order:** after Run 29b and before the Amendment 22 runs. The resulting order is Run 29b, Amendment 24, Amendment 22 (a), Amendment 22 (b), and Run 72 last. This is an explicit change to the order stated in Amendments 22 and 23.
+
+**Why this test is design-relevant.** DAG Knight is designed to adapt to network latency. Every earlier run in this study held the delay at a fixed value chosen before the trial, so those runs measure steady state. This amendment changes the delay during a trial and measures adaptation itself. The question framed here is how DK adapts, not whether it protects against delay.
+
+### 1. Logging the chosen k
+
+Source read at rusty-kaspa `9e26640`:
+
+- `consensus/src/processes/dagknight/rank_search.rs:5-12` returns the minimum probed qualifying `k` in `RankResult.rank`. Lines 33, 35 and 49 log search probes at debug level under `kaspa_consensus::processes::dagknight::rank_search`.
+- `consensus/src/processes/dagknight/protocol.rs:314-377` runs that search for each conflict. Lines 359–360 are the search itself. Line 373 can evaluate an additional `m+1` pass for tie-breaking, which is separate from the search.
+- The winner can carry its own rank after tie-breaking (`protocol.rs:182-198`). Line 197 logs `Dagknight conflict {}: winning rank {}` under `kaspa_consensus::processes::dagknight::protocol`. The returned `DagknightData.winning_ranks` holds one rank per resolved conflict (`protocol.rs:110-115`). Calls with no ranked conflict return an empty list; that case must be recorded as "no conflict", not as k = 0.
+- Header processing stores those ranks for the current block (`consensus/src/pipeline/header_processor/processor.rs:357-361` and :403).
+- The targeted debug level used so far, `info,kaspa_consensus::pipeline::virtual_processor::processor=debug`, enables only the virtual processor module. It logs `Dagknight selected candidate` (`consensus/src/pipeline/virtual_processor/processor.rs:1140`), which does not include k. A check of one local Run 31 DK node log found 1527 selected-candidate lines and no `winning rank` or k-search lines. Therefore the chosen k is **not** logged at the targeted debug level used so far.
+
+**Planned minimal change, local instrumented build only.** Extend the Run 29b `DKTIMING` build-diff plan with two info-level records:
+
+1. In the header processor, after the DAG Knight call returns at `header_processor/processor.rs:358-360`, log the block identifier, number of parents, number of resolved conflicts, the list of winning ranks, their maximum, the total number of k-search evaluations, the number of separate `m+1` evaluations, thread CPU time and wall time. The existing header timer records wall time per call (`stage11/run29-instrumentation.diff`, `DKTIMING header_dagknight`).
+2. In the virtual processor, record the same fields for each `resolve_virtual` call, including every retry, with a call sequence number. If several blocks share one virtual resolution, keep that as one record rather than splitting its cost arbitrarily.
+
+Count search iterations by wrapping the closure passed to `RankSearcher::search` at `protocol.rs:359`. Prefer thread CPU time for the CPU correlation; if a platform cannot provide it, report wall time and label it as wall time. Published extracts will replace block identifiers with trial-local labels. Verify on a short calibration trial that the instrumented build selects the same parents as the uninstrumented build on the same data where comparable, and measure logging overhead.
+
+**Hypothesis:** k rises with effective latency. Proxy one-way delays will be recorded per direction and per phase, and effective latency will also be estimated from the time between accepting a block on its source node and receiving it by relay on each peer. Report header-path and virtual-path ranks separately. GD uses fixed k = 124 at 10 BPS and is the control.
+
+### 2. Latency-step run
+
+**Setup:** closed private devnet, symmetric directed 3-cycle, without `--connect`, with the Amendment 23 setup gate, the same miner transport and the same offered rate in both engines. Pre-trial and post-trial topology assertions are required. n = 5 DK and n = 5 GD, interleaved in pairs, with a seeded random order inside each pair committed before trial 1. All completed trials are included.
+
+**Schedule**, relative to the start of the active window:
+
+| Phase | Time | Delay on every directed link |
+| --- | --- | --- |
+| 1 | 0–120 s | 100 ms |
+| 2 | 120–240 s | 1000 ms |
+| 3 | 240–360 s | 100 ms |
+
+Jitter stays ±15% of the current delay. The longer window replaces the usual 300 s window for this run only.
+
+**Proxy change needed:** the per-link proxy from `ef5fbfb` reads its delays once at startup (`stage11/delay_proxy_perlink_win.mjs:22`), and its control service exposes only stats and preflight (`stage11/delay_proxy_perlink_win.mjs:265-267`). Plan a separate change that updates all six directions atomically from a loopback-only control request, records the timestamp of each change, and keeps existing connections open. Chunks already queued keep their scheduled delivery time; new chunks use the new delay, and FIFO order is preserved. Measure and record the resulting drain time, because the proxy itself takes up to about 1 s to drain when delay drops. Run a loopback self-test of the step before any trial.
+
+**Endpoints:**
+
+- Time for k to adapt after each step: the time from the proxy change until the median of the maximum winning ranks in 10 s nonoverlapping windows first enters the target band and remains there. To avoid using future data, compute it retrospectively with the final 60 s of that phase as the target. If the phase has no ranked conflicts, report that separately.
+- Time for tips and time for lag to recover after each step. The baseline is the same trial's 60–120 s period. A metric is back to baseline when its 2 s samples remain within the baseline band for 10 consecutive samples (20 s). Baseline band: at most `max(baseline median + 2, baseline p95)` for mean tips, and at most `max(baseline median + 10, baseline p95)` for lag in blocks. A metric that never left its band is recorded as "no excursion", not as a recovery time of zero.
+- Whether DK and GD fully recover. Full recovery requires that the final 20 s of phase 3 are within both baseline bands on every node, that tips and lag are not still rising, and, for DK, that k is back within its phase 1 band. Report storm severity as the area of tips above 10 (Amendment 23), absolute CPU, realized BPS, and onset separately from route-full.
+- Events not completed by the end of a phase are right-censored at 120 s. Do not code them as no event.
+
+**Reading rule, fixed before launch:**
+
+- **k rises:** in a DK trial, the median of the maximum header-path winning rank over 180–240 s is greater than the median over 60–120 s. If the two medians are equal because both are very small, compare the distributions and still classify that trial as not showing a rise.
+- **k returns:** the median over 300–360 s is no greater than the initial median + 1.
+- **DK adapts in this setup:** k rises and returns in at least 4 of 5 DK trials, and DK k adaptation completes within the 120 s phase.
+- **DK recovers fully:** at least 4 of 5 DK trials meet full recovery. Apply the node-state part of the same rule to GD separately.
+- **Rises but does not return:** k rises in at least 4 of 5 and returns in 2 or fewer of 5.
+- **No adaptation detected:** k rises in 2 or fewer of 5 DK trials. This means no rise was detected under these conditions, not that DK never adapts.
+- Anything else is mixed and inconclusive.
+- Compare DK and GD recovery times with censored values retained, using two-sided exact Mann-Whitney on trials and a descriptive censoring table. With n = 5, treat the comparison as a check for large differences only.
+- These readings are scoped to this topology, host, miner transport and engine build. The endpoints are coupled and are not independent confirmations.
+
+### 3. Is high CPU the cost of the k search?
+
+Use the latency-step run and, if the same logging can be added before Run 29b without delaying it, Run 29b. If it cannot, add after the step run a short static check at 667 ms only if needed; the step run covers 1000 ms directly. Do not delay Run 29b for this amendment.
+
+Within each DK trial, compute Spearman correlations between per-block header-path CPU time and (a) maximum chosen k, (b) number of k-search evaluations, and (c) parent count. Do the same for virtual-path records. Report per-trial medians across trials, and repeat the correlations within each phase, because delay affects both k and other work. Also report total time spent inside `rank()` as a fraction of DK selection time, which can measure the share of k-search cost directly.
+
+**Reading rule:** if the within-trial correlations with search evaluations and the direct share of time in `rank()` are both consistent, describe the k search as a measured contributor. If correlations appear only across phases and disappear within phases, report that delay is associated with both CPU and k without attributing the CPU cost to the search. Correlation alone does not establish cause. No additional fixed-k modification is planned here.
