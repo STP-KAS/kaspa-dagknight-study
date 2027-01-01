@@ -1,0 +1,4 @@
+order,mode,trial,delay_ms,route_full,cpu_ms_per_blk,found_bps,realized_bps,avg_tips,max_tips,storm,onset_s,avg_lag,converged,peer_topo_retries
+1,DK,5,667,69,81.24,8.40,7.99,7.44,79,false,173.5,230.5,false,0
+2,GD,2,667,0,4.14,7.89,7.83,1.89,3,false,,87.3,false,0
+3,GD,5,667,0,4.51,7.95,7.67,1.85,4,false,,87.0,true,0
