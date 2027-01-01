@@ -80,3 +80,12 @@ A separate per-link delay proxy and a generator for the corresponding harness co
 `route_full` counts drops on the per-connection gRPC miner SubmitBlock route (`rpc/core/src/model/message.rs:68`, `rpc/grpc/server/src/request_handler/factory.rs:143-151`). It is not a consensus measure. Only gRPC emits it, so a wRPC submitter always reads 0, and that 0 is not a measurement. Onset, tips, lag and CPU are node-state measures. The found-minus-realized gap is partly affected, because dropped submissions are found blocks that were not realized.
 
 DK versus GD still separates on CPU ms/block and max tips at symmetric 667 ms (Run 76) and at symmetric 1000 ms (Run 75 DK against Run 75c GD), Holm 0.0317 on each. The four Amendment 9 primary endpoints are coupled and are not independent confirmations. See the follow-up in [audits/self-audit-2027-01-01.md](audits/self-audit-2027-01-01.md).
+
+**2027-01-01, 13:49 Brussels — miner transport for Runs 74a, 74b and 75c: gRPC, verified read-only by TN10 ops2 on desk.** This replaces the earlier "to verify on desk" status for those three runs.
+
+- `launch_run74a_gd_val.ps1:8`, `launch_run74b_sym.ps1:8` and `launch_run75c_sym_gd.ps1:8` all run `stage11/run74_symmetric.mjs`.
+- `run74_symmetric.mjs:241-242` spawns `kaspa-miner.exe` with `-s <loopback> -p rpcPorts[i]` (`rpcPorts` defined at `run74_symmetric.mjs:237`). Each value equals that node's `--rpclisten` gRPC listener (`run74_symmetric.mjs:158-160`), not the borsh or json wRPC listeners. `run75_marker.mjs` agrees (`run75_marker.mjs:239`, `:243-244`).
+- `run74a-logs/*/miner1.log` shows `kaspa_miner::client`, "Kaspad version: 2.0.1" and "Block submitted successfully!", from kaspa-miner 0.2.6, the gRPC client.
+- Route-full is counted by the `/route is full/` regex at `run74_symmetric.mjs:346` and `run75_marker.mjs:348`.
+
+The route-full count of 0 in these three runs is therefore a gRPC measurement.

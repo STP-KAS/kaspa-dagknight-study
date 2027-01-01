@@ -134,7 +134,7 @@ Committed logs do identify the transport where route-full actually fired, becaus
 - Run 75: the raw log extract reports miner route-full lines of 179, 855, 516, 827 and 450, matching the row counts.
 - Run 76: DK trials have miner route-full lines of 69, 31, 1153, 216 and 56.
 
-Runs 74a, 74b and 75c have route-full 0 in every committed row, so their logs do not show the reject. Their transport is **to verify on desk**. An uncommitted Linux copy, `/workspace/dk-study/run29b_timing.mjs`, is a Run 30 copy of the Run 27 desk harness and starts `kaspa-miner` against the gRPC `--rpclisten` ports. It is not committed and it is the star harness, so it is not evidence for Runs 73–76.
+Runs 74a, 74b and 75c have route-full 0 in every committed row, so their logs do not show the reject. Their transport is **gRPC, verified read-only by TN10 ops2 on desk** (updated 2027-01-01, 13:49 Brussels; evidence in [MC-18 Amendment 23](mc-18-stage11-preregistration.md#1-pre-trial-setup-gate)). An uncommitted Linux copy, `/workspace/dk-study/run29b_timing.mjs`, is a Run 30 copy of the Run 27 desk harness and starts `kaspa-miner` against the gRPC `--rpclisten` ports. It is not committed and it is the star harness, so it is not evidence for Runs 73–76.
 
 ### Limits added from the audits
 
