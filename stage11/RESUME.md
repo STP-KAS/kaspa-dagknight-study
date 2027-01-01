@@ -66,3 +66,4 @@
 - Two-host run renamed Run 71 (1d39440). Amendment 8 follow-up renamed Run 72.
 - 400 ms bracket (descriptive) launched detached at 02:30:58 with ACTIVE_SEC=300. Launcher 6188, harness node 47760. Output stage11/run30b_400ms.jsonl, logs stage11/run30b-logs. Four DK trials.
 - Next: checkpoint bracket trials, write bracket note, mirror to tn-master, then Run 29 instrumented build on desk (separate target dir, C: > 20 GB, private devnet only).
+- 02:39: bracket t1 (400 ms DK) active_s 302, avg tips 1.92, max 4, route-full 0, CPU 5.84, realized=found 7.91. Checkpointed.

@@ -1,0 +1,2 @@
+trial,delay_ms,active_s,started_utc,blocks,bps,found_bps,submitted_bps,route_full_rejects,cpu_ms_per_blk,avg_tips,max_tips,storm,avg_lag,proxy_p50_ms,converged,tn14_node_cpu_s,tn14_miner_cpu_s,desk_free_ram_gb_start,status
+1,400,302,2027-01-01T01:31:13.857Z,2391,7.91,7.91,7.91,0,5.84,1.92,4,false,25.3,409.6,true,43.11,2409.48,10.48,complete
