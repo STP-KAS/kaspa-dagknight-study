@@ -196,3 +196,6 @@
 - Run 76 finished 10/10. Order 10 committed 5ad385a. Full report, series and log extracts b2c061e.
 - Marker-only trials: DK marker 2402/2295/2250, GD 0/0/0. DK marker trial had 0 route-full; not pooled.
 - Run 29b delay decision: keep symmetric 1000 ms. Run 29b not started.
+
+## Checkpoint 12:07 Brussels 1 Jan (docs only)
+- Applied the Run 76 cross-audit follow-up: narrowed interpretation, single-node onsets, CSV backfill, Amendments 21 and 22 (A21 Run 29b at symmetric 1000 ms; A22 plans for 583 ms and the asymmetric 3-cycle). No trial started.

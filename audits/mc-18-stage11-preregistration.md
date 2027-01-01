@@ -499,3 +499,51 @@ Seed: 20270101, Python `random.Random`. Order:
 `desk4:DK:5:667,desk4:GD:2:667,desk4:GD:5:667,desk4:DK:3:667,desk4:DK:2:667,desk4:DK:1:667,desk4:GD:1:667,desk4:GD:3:667,desk4:DK:4:667,desk4:GD:4:667`
 
 If time allows fewer than 5 trials per engine, the completed prefix of this order is kept, and the shorter sample is recorded as a deviation. Primary trials use info log level, per the marker pilot note. Endpoints and the Amendment 19 reading rule are unchanged.
+
+## Amendment 21 — Run 29b delay and topology: symmetric 3-cycle at 1000 ms per link (2027-01-01, 12:07 Brussels, before any Run 29b trial)
+
+**Supersedes:** Amendment 11's design line, "same as Amendment 6: desk4, 500 ms, 3 DK and 3 GD trials", for the desk4, 500 ms part. **Run 29b runs on desk4 with the symmetric 3-cycle harness at 1000 ms per link, ± 15%, in both directions.** The 500 ms lag context in Amendment 13 likewise does not set the Run 29b delay.
+
+**Design:** exclusive-timers build of Amendments 11 and 13 (`target-run29b`), on the symmetric harness (`run75_marker.mjs` at info level, with `KASPAD_EXE` pointing to that build), hard `PEER_TOPO` assertion requiring 2/1/1 on every node, existing addPeer retry. 3 DK and 3 GD trials, 300 s active window, 90 s settle. Planned interleaved order, seed 2027010129 (one DK and one GD per pair, random order within each pair): DK t1, GD t1, DK t2, GD t2, GD t3, DK t3. Repeat the agreement check and the exclusive-timer self-check before the trials, as Amendment 11 requires.
+
+**Reasons:**
+- Amendment 11's 500 ms line was written for the earlier star harness. On the symmetric 3-cycle at 500 ms, Run 74b DK had no storms and no route-full rejects.
+- Run 29b is diagnostic: it attributes the extra DK node time to exclusive components, so it needs a setting where that extra work reliably appears. In Run 75, symmetric DK at 1000 ms had onset in 5/5, route-full rejects in 5/5 and storms in 4/5. Run 75c GD at 1000 ms had onset and route-full rejects in 0/5.
+- In Run 76, symmetric DK at 667 ms had onset in only 3/5 and one storm in 5. With three DK trials, 667 ms could miss the cascade. A later 667 ms timing run would need a separate amendment.
+- This formalizes the choice first recorded after Run 75 (`4ea85ae`) and confirmed in `stage11/run29b-delay-decision.md` (`41fee28`), following the Run 76 cross-audit (`f0d7617`).
+
+**Reading rule (descriptive, unchanged instrument and decision rules from Amendment 11):** use exclusive wall time and exclusive thread CPU time per region, restricted to the active window, and report wall and CPU separately.
+- The virtual-processor account is supported as dominant only if exclusive `resolve_virtual()` time outside nested `dagknight()` and lock regions accounts for the majority of extra DK node time versus GD, **and** the request-time staleness measure shows that templates requested during `resolve_virtual()` were served from an older committed parent set or waited for the commit.
+- If exclusive `dagknight()` time (header or virtual call sites) or lock wait/hold is comparable or larger, H6 is revised toward DK coloring cost spread across paths.
+- Otherwise H6 stays "fits, not established".
+- If the agreement check finds a sink or virtual-state disagreement, or the timer self-check fails and is not explained, stop and report privately before drawing a timing conclusion.
+- If none of the 3 DK trials shows onset or route-full rejects, report the timing descriptively and do not treat the run as an attribution of the cascade.
+- Amendment 13's descriptive lag readings remain. Run 29b is diagnostic and is not added to any storm counts.
+- Conclusions are scoped to desk4, symmetric 3-cycle, 1000 ms per link, 3 DK and 3 GD trials.
+
+**Record per trial:** the Amendment 9 endpoints, start time, `peer_topology`, `peer_topo_retries`, log level, per-node CPU, and TN14 CPU and free-RAM covariates, written to the CSV with neutral link labels.
+
+**Deviation — heading times of Amendments 19 and 20:** Amendment 19's heading says 09:56 Brussels; commit `55614e8` is at 09:51:24 Brussels. Amendment 20's heading says 10:42 Brussels; commit `a78556c` is at 10:29:41 Brussels. Both were committed before the first Run 76 trial started at 10:29:59 Brussels, so the order is unchanged, but the recorded heading times are wrong. The commit times are authoritative. Future amendment headings will use the clock time at writing, and the git commit time remains the reference for whether an amendment preceded a run.
+
+## Amendment 22 — Plan only: symmetric 583 ms and an asymmetric 500/500/1000 ms 3-cycle with no hub (2027-01-01, 12:07 Brussels, before any trial of either run)
+
+**Order:** Run 29b, then the 583 ms run (a), then the asymmetric-pattern run (b). **Run 72 stays last**, on the fixed topology. No trial of either planned run has been performed.
+
+**Common design:** desk4 private devnet, directed 3-cycle built with `--addpeer` and `--outpeers=1` plus wRPC `addPeer`, hard `PEER_TOPO` assertion (2/1/1 on all three nodes), uninstrumented build, info log level, 300 s active window, 90 s settle. Jitter ± 15% of each link's own delay, both directions. n = 5 DK and n = 5 GD in each run, in pairs of one DK and one GD with a seeded random order inside each pair. If a run stops early, keep the completed prefix and record a deviation; do not analyze unequal or incomplete samples as the pre-registered test without saying so. All completed trials are included in the primary analysis.
+
+**Endpoints:** Amendment 9 primaries: route-full rejects, CPU ms/block, found-minus-realized BPS, max tips. Secondary: combined onset, per-node onset, storms, average lag, convergence, absolute CPU, per-node CPU. For each run, DK vs GD uses two-sided exact Mann-Whitney U with Holm across the four primaries; report medians, ranges and HL intervals. Write start time, topology, retries and covariates into each CSV.
+
+**(a) Symmetric 583 ms per link.** 583 ms is the midpoint between 500 and 667 ms, rounded down. Purpose: obtain one intermediate observation between those two settings. Order, seed 2027010177: DK t1, GD t1, DK t2, GD t2, DK t3, GD t3, DK t4, GD t4, GD t5, DK t5.
+- If DK shows route-full rejects in 3 or more of 5 trials, route-full backpressure is observed at 583 ms in this setup. Report onset and storm counts separately.
+- If DK shows route-full rejects in fewer than 3 of 5, route-full backpressure is not consistently observed at 583 ms in these trials.
+- If GD shows onset or route-full rejects in 3 or more of 5, that event is not DK-specific at 583 ms.
+- One intermediate point does not locate a threshold. Comparisons with earlier runs at 500 and 667 ms are descriptive, because they are different sessions. No threshold will be claimed from this run alone.
+
+**(b) Asymmetric-pattern 3-cycle with no hub.** The link between n2 and n3 is 1000 ms; the links between n1 and n2 and between n3 and n1 are 500 ms. Every pair is one hop, with the same pairwise delay pattern as the 500 ms star (two pairs about 500 ms, one about 1000 ms; mean about 667 ms), without the star's hub. Order, seed 2027010178: GD t1, DK t1, DK t2, GD t2, GD t3, DK t3, DK t4, GD t4, GD t5, DK t5.
+- **Required change before launch:** the current delay proxy applies one delay to all links. Add per-link delays and verify, before any analyzed trial, that each direction measures the intended delay. Commit that change and its verification first. Record the configured and measured delay of each direction under neutral link labels.
+- **Reading rule on DK route-full counts:** star Run 73 at 500 ms had median 250.5 route-full rejects.
+  - If the median DK route-full count is at least half of that star median (125.25) and DK onset occurs in 3 or more of 5 trials, a hub is not necessary for a backlog of comparable frequency under the star's delay pattern, scoped to this setup.
+  - If the median DK route-full count is below 125.25 and DK onset occurs in fewer than 3 of 5, the star's delay pattern alone does not reproduce the star's backlog on the 3-cycle, which supports a contribution from the hub or another star-specific condition.
+  - Any other combination is mixed and inconclusive.
+  - Separately report DK vs GD within this run, and per-node results for the two nodes at the ends of the 1000 ms link.
+- **Limit:** the reference star data come from a separate session, so this comparison cannot fully remove session effects. Adding a concurrent star reference arm would require another amendment before launch. Report the session limitation with the result.
