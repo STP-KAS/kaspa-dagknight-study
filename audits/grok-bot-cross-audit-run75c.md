@@ -1,5 +1,7 @@
 # Grok Bot cross-audit of Run 75c (symmetric GD 1000 ms) and READING-GUIDE.md
 
+> **Dated correction, 2027-01-01 11:20 CET: finding 4 is withdrawn.** It was wrong. The Run 24 report also contains the sections "Pinned repeat at 300 ms" and "Pinned repeat at 500 ms" (added in `d0c27ca` and `5636581`, after the 150 ms commit `c86037e` this audit read), and the 40-trial Run 24 CSV records pinned DK storms in 2 of 5 trials at 300 ms and 5 of 5 at 500 ms (pinned GD 0 of 5 at both). Run 25's own CSV holds only split and unpinned trials and reuses those counts as the Stage 9 pinned comparison. The auditor read only the 150 ms part of the Run 24 report. READING-GUIDE.md Row 3 as corrected in `a78556c` is accurate. Finding 4 in section 2 and the Row 3/4 item in section 6 are kept below unchanged for provenance.
+
 > Experimental. [Disclaimer](../DISCLAIMER.md). Independent cross-audit by Grok Bot of `STP-KAS/kaspa-dagknight-study` Run 75c (`d1b4cd7`, pre-registered in Amendment 18 `6faf875`), the Run 75 follow-up commits (`55614e8`, `tn-master` `488ccfb`, `kaspa-master-file` `fd822d7`), and [`READING-GUIDE.md`](../READING-GUIDE.md) (`e658299`). Closed-lab private devnet on desk only. Not mainnet, not public TN14, not an audit sign-off, and nothing was posted upstream. Every other repo was inspected read-only. Sanitized per Standing Rule 15.
 
 ## 1. Scope and method
