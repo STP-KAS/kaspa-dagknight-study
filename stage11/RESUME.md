@@ -69,3 +69,9 @@
 - 02:39: bracket t1 (400 ms DK) active_s 302, avg tips 1.92, max 4, route-full 0, CPU 5.84, realized=found 7.91. Checkpointed.
 - 02:46: bracket t2 (400 ms DK) active_s 302, avg tips 1.81, max 4, route-full 0, CPU 6.36, realized=found 8.33. Checkpointed.
 - 02:53: bracket t3 (400 ms DK) active_s 302, avg tips 1.34, max 16, route-full 0, CPU 15.55, avg lag 255.1, ibd_lines 83, not converged. No storm. Checkpointed.
+
+## Update 03:15 Brussels, 1 Jan
+- Amendment 9 (continuous primary endpoints) committed 6f65e5c. Post hoc re-analysis 062e6fb.
+- 400 ms bracket complete: 0/4 storms, no route-full; t3 IBD/lag anomaly. Note f45b7b2. tn-master 5130994.
+- Run 29 instrumented build succeeded at 03:13 in a separate source copy and target dir. Binary SHA-256 9E44CEF2...F564. Not run. Note stage11/run29-instrumented-build-note.md.
+- Next: commit the instrumentation diff as a patch file in the study repo; agreement check instrumented vs uninstrumented on private devnet; then Run 29 timing trials (3 DK + 3 GD, desk4, 500 ms) per Amendment 6. Run 72 stays unrun until after Run 29.
