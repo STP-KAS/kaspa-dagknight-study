@@ -94,3 +94,4 @@
 - Run 29 finished 6/6 (harness exited). DK storms 2/3 (t1, t3), GD 0/3. Report runs/2027-01-01-run29-stage11-timing.md.
 - Amendment 11 (Run 29b instrument fix, plan only) committed daa5d95.
 - Run 73 launcher prepared on desk (stage11/launch_run73.ps1, copy of run30 harness, uninstrumented binary). Not launched yet.
+- 04:11 Brussels: Run 73 launched 04:07:59, launcher 17904, harness 29132, three private kaspad from the uninstrumented build, first trial desk4_dk_300ms_t1 (matches Amendment 10 order), DKTIMING lines 0. tn-master index updated.
