@@ -52,3 +52,5 @@
 - 01:39: order 2 (300 ms DK t1) active_s 302, avg tips 1.91, route-full 0, CPU 4.69, realized 8.41. Checkpointed.
 - 01:46: order 3 (300 ms DK t2) active_s 302, avg tips 1.83, route-full 0, CPU 5.23, realized 8.10. Checkpointed. Desk C: 32.88 GB free.
 - 01:54: order 4 (500 ms DK t2) active_s 302, avg tips 5.30, max 54, route-full 101, CPU 88.92, realized 6.64, found 7.70, not converged. Checkpointed.
+- 02:01: order 5 (500 ms DK t3) active_s 302, avg tips 10.97, STORM, max 74, route-full 322, CPU 141.53, realized 6.88, found 7.95. Checkpointed.
+- Run 30 so far: 5/10. 500 ms: 1 storm of 3 (plus order 1 at avg tips 9.02, just under the cut). 300 ms: 0 storms of 2. Order 6 (500 ms DK t4) running. Next: checkpoint orders 6-10, then report. All rows so far active_s 302.
