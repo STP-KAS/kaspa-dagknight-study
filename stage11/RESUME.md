@@ -181,3 +181,13 @@
 - Debug marker trial: Dagknight selected candidate lines 145/145/126.
 - Report: runs/2027-01-01-run74b-stage11-sym-confirm.md.
 - Next: mirror tn-master, Run 75, Run 29b, Run 72.
+
+
+## Checkpoint 09:46 Brussels 1 Jan
+- Debug marker trial had exited: its JSONL row is complete, and only the public TN14 kaspad and miner remained afterwards.
+- Run 74b 2 s series and sanitized log extracts: `7ab27e6`. Per-trial peer_topology, peer_topo_retries, and per-node relay and orphan counts backfilled in `9352695`.
+- Star-topology correction notes added to the earlier reports, tn-master, and the kaspa-master-file DK reference. Later wording states that "rule not met" is not no effect.
+- Run 74a trial 3 markdown corrected to the CSV: started 2027-01-01T05:57:24.593Z, avg tips 1.95.
+- Run 75 finished 5/5 at symmetric 1000 ms. Onset 5/5, route-full 5/5, storms 4/5, converged 0/5. Median route-full 516, CPU ms/block 129, max tips 69. No matched arm, because Amendment 16 does not add one.
+- Run 29b delay choice: 1000 ms per link, because that is where the symmetric harness shows the backlog. Run 29b and Run 72 not started in this session.
+- Per-trial DK debug marker was not enabled for Run 75, which had already started at info.
