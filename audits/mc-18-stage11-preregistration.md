@@ -168,3 +168,37 @@ What would establish H6: per-function timing that separates `resolve_virtual()` 
 - Storm cut stays avg tips > 10. Sensitivity at tips 15 and 20 is reported too.
 
 **Bracket:** only if the interleaved series shows storms at 500 ms and not at 300 ms, run four DK trials at 400 ms, desk4, same settings, to see whether onset sits between 300 and 500. Four trials are descriptive, not a decisive arm.
+
+---
+
+## Amendment 8 — Plan only: follow-up separating the two-host factors (Run 31), pre-registered 2027-01-01 before any Run 31 data
+
+**Status:** plan only. Nothing in this amendment is to be run until Run 30 (and the 400 ms bracket, if warranted) and the Run 29 instrumented build are finished, and until stp has seen this plan.
+
+**Gap:** Run 28 (two-host desk + Mini, 500 ms) gave DK storms 2/10 against 7/10 on desk4 at 500 ms (Run 27), while DK still showed route-full rejects in 9/10 trials. Several things changed at once between those runs:
+1. one node runs on Mini's slower CPU (with `--ram-scale=0.25`);
+2. one miner runs on Mini and submits to the Mini node over the LAN path;
+3. desk-Mini P2P links carry real LAN latency on top of the 500 ms proxy delay;
+4. time of day / background load differs.
+
+Run 28 cannot say which of these, if any, lowered the storm count.
+
+**Design (DK only, 500 ms proxy setting, 300 s active, 90 s settle, same binary):**
+
+| Arm | Layout | Isolates |
+|---|---|---|
+| D0 | desk4 as in Run 27 (reference; Run 27 data reused, plus interleaved with the new arms if time allows) | baseline |
+| D1 | desk-only, 3 nodes, node 3 pinned to 2 logical CPUs instead of 4 (candidate: 2 E-core logical CPUs, to be checked against Mini's per-thread speed with a short calibration before launch) | slower third node, no LAN |
+| T1 | two-host as in Run 28, but all three miners on desk; the third miner submits to a desk node | LAN latency and remote node, without a remote miner |
+| T0 | two-host as in Run 28 (reference; Run 28 data reused) | full two-host setup |
+
+- Five DK trials per new arm (D1, T1), run interleaved in one randomized order fixed and committed before launch, with public TN14 node and miner CPU and desk free RAM logged per trial as in Run 30.
+- Five trials per arm is small. Treat the result as a screen, not a decisive arm: report storm counts, route-full rejects, CPU ms/block, max tips, and per-node tip averages, with Fisher exact tests labelled as exploratory.
+
+**Reading the outcome (descriptive):**
+- If D1 lowers storms toward the Run 28 level while T1 stays near Run 27, the slower third node is the leading candidate.
+- If T1 is near Run 28 while D1 stays near Run 27, LAN latency or the remote node is the leading candidate.
+- If both stay near Run 27, the remote miner or time of day is the leading candidate.
+- Mixed or intermediate results are reported as inconclusive.
+
+**Safety:** Mini AND-guard and disk floors as before (Mini available RAM at least 1.5 GB and free commit at least 3 GB before any Mini arm; desk C: at least 20 GB; Mini C: at least 18 GB). Desk at most 4 private kaspad. Public TN14 untouched. Launch scripts must set `ACTIVE_SEC=300` explicitly, because the desk command environment was found to carry `ACTIVE_SEC=15`.
