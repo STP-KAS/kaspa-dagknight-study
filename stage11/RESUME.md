@@ -111,3 +111,8 @@
 ## Checkpoint 05:18 Brussels 1 Jan
 - Delay proxy serialization hypothesis checked (0e70f05): proxy pipelines per chunk with timers, no serial throughput bound; max wait equals delay+15%. Not supported. No fixed-proxy rerun pre-registered.
 - Run 73: 11/20 rows, all active_s 300-302. 500 ms storms so far 1/5 (t4).
+
+## Checkpoint 06:22 Brussels 1 Jan
+- Run 73 finished 20/20. Report bc59c1e: confirmatory rule met, all four endpoints Holm 4.33e-5. tn-master 3f5575a.
+- Amendment 13 e872bfe: Run 29b extra logging for lag; existing logs show lag is in relayed blocks on nodes 2/3.
+- Run 29b agreement check passed for DK and GD. Run 29b trials not launched yet. Proxy per-direction stats extension (Amendment 13) not implemented yet.
