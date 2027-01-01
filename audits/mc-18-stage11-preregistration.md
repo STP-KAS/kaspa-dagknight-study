@@ -261,3 +261,29 @@ Run 71 cannot say which of these, if any, lowered the storm count.
 **Secondary:** storm counts at avg tips > 10, with sensitivity at 15 and 20, and Fisher exact test, reported but not decisive.
 
 **Not changed by outcome:** endpoints, tests, n and order are fixed here. Any deviation is reported as a deviation.
+
+
+---
+
+## Amendment 11 — Pre-registration of an instrument fix for the Run 29 timing question (Run 29b), plan only (2027-01-01, before any Run 29b build or data)
+
+**Why:** Run 29 (Amendment 6) used wall-clock timers that overlap. \`dagknight()\` calls \`fill_zone_data\`, which takes the \`KColouringLockKey\` write lock, so the HeaderProcessor \`dagknight()\` timer includes lock wait and hold, and \`resolve_virtual()\` also calls \`dagknight()\`. The timers measure wall time that includes blocking, not CPU. Lock acquisitions were logged only when wait >= 1 ms or hold >= 5 ms. The template stale flag compared the template's parents with the latest committed virtual parents, but \`build_block_template()\` reads the committed virtual state under the virtual read lock, so it waits while \`resolve_virtual()\` holds the write lock and cannot see a stale set. Run 29 therefore cannot attribute the extra DK time to exclusive components, and cannot test template staleness.
+
+**Status:** plan only. Not built and not run. Scheduled after Run 73 and Run 72 unless stp changes the order. Run 29b is diagnostic and is not added to any storm counts.
+
+**Instrument changes (private devnet build of rusty-kaspa@9e266408, same base as Run 29):**
+1. **Exclusive, non-overlapping timers.** Each timed region records inclusive wall time and exclusive wall time, where exclusive = inclusive minus the time spent in nested timed regions on the same thread (thread-local stack of timers). Regions: \`resolve_virtual()\`, \`dagknight()\` tagged by call site (HeaderProcessor, virtual processor, other), \`fill_zone_data\` lock wait, \`fill_zone_data\` lock hold. Report exclusive sums per region, and inclusive sums only as a cross-check.
+2. **Per-thread CPU time alongside wall time.** For each region record thread CPU time (Windows \`QueryThreadCycleTime\` or \`GetThreadTimes\`) as well as wall time, so blocking and computing can be separated. Also record process CPU time per node over the trial.
+3. **Lock waits without threshold, aggregated.** Record every \`KColouringLockKey\` write-lock acquisition, with no threshold, into in-memory log-scale histograms (wait and hold, per call site), written once per node at shutdown or every 30 s as a summary line. No per-acquisition log lines.
+4. **Template staleness without blocking on the write lock.** At template-request time, before taking the virtual read lock, record the request timestamp, the latest committed virtual parent set and its commit time, and whether a \`resolve_virtual()\` is in progress. Separately, record the parent set the template actually used after the read lock is acquired, and the time spent waiting for that lock. Staleness at request time = the request arrived while a \`resolve_virtual()\` was in progress and the committed parent set later changed before the template was built; report the wait from request to read-lock acquisition and the age of the committed set at request time. Also log the parents of the template's resulting block.
+5. **Log volume.** Per-call lines only for regions, buffered; histograms for locks. Report log bytes per trial.
+
+**Checks before trials:** repeat the agreement check (instrumented vs uninstrumented nodes, DK and GD, private devnet) and stop and report privately if sinks or virtual state disagree. Add a self-check that exclusive sums plus nested sums equal inclusive sums within tolerance.
+
+**Design:** same as Amendment 6: desk4, 500 ms, 3 DK and 3 GD trials, 300 s active (ACTIVE_SEC=300 set explicitly), 90 s settle, GD as control. Also record CPU ms/block and compare with uninstrumented Run 27/30 DK 500 ms trials to measure instrument overhead.
+
+**Decision rules (descriptive):**
+- Use exclusive wall time and exclusive thread CPU time per region. The virtual-processor account is supported as dominant only if exclusive \`resolve_virtual()\` time outside nested \`dagknight()\` and lock regions accounts for the majority of extra DK node time vs GD, and the request-time staleness measure shows templates requested during \`resolve_virtual()\` were served from an older committed parent set or waited for the commit.
+- If exclusive \`dagknight()\` (header or virtual call sites) or lock wait/hold is comparable or larger, H6 is revised toward DK coloring cost spread across paths.
+- Otherwise H6 stays fits, not established.
+- Report wall and CPU separately; a conclusion drawn from wall time alone is labelled as such.
