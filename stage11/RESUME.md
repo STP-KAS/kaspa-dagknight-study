@@ -81,3 +81,11 @@
 - Amendment 10 pre-registration (Run 73 confirmatory) committed 90fab58. Not launched.
 - Run 29 launched 03:20:35, harness 28076. DK t1: active 302, bps 3.77, cpu_ms_per_blk 464.05, avg tips 48.38, storm true, route_full 889, converged false. CPU far above Run 30 DK 500 t1 (144.98): suspect timer/log overhead, to analyse.
 - DKTIMING present in n1/n2/n3 logs of DK t1. Late resolve_virtual calls up to ~3.9 s.
+
+## Checkpoint 03:45 Brussels 1 Jan
+- Pulled Rule 15 fix b8f9e23 (local path removed from build note); do not restore it.
+- Run 29 rows: DK t1 storm (bps 3.77, cpu 464.05, tips 48.38, rf 889); GD t1 (bps 8.24, cpu 3.91, tips 1.85); DK t2 no storm (bps 7.24, cpu 88.38, tips 5.44, rf 216). GD t2 running.
+- Interim DKTIMING (3 nodes, whole log incl. settle), summed seconds: DK t1 rv 669, header dagknight 2077, kcolour wait 511 (logged only if wait>=1ms or hold>=5ms), hold 747. DK t2 rv 341, hd 658, wait 174, hold 317. GD t1 rv 76, GD t2 partial rv 2.9.
+- header dagknight() calls fill_zone_data, which takes the KColouringLockKey write lock, so header time includes lock wait/hold; resolve_virtual also calls dagknight(). Buckets overlap.
+- Template same_as_last_commit=false only once per node, at startup (age_ms=-1). Template reads committed virtual state under the read lock, so it cannot observe a stale parent set while resolve_virtual holds the write lock. Instrument limitation.
+- Analyser on desk: stage11/dktiming_analyse.js.
