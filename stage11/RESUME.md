@@ -60,3 +60,9 @@
 - 02:08: order 6 (500 ms DK t4) active_s 302, avg tips 30.18, STORM, max 96, route-full 885, CPU 282, realized 4.47, found 7.87. Checkpointed. 500 ms: 2 storms of 4; 300 ms: 0 of 2.
 - 02:15: order 7 (500 ms DK t5) active_s 302, avg tips 5.65, no storm, route-full 71, CPU 119.17. Order 8 (300 ms DK t3) active_s 302, avg tips 1.97, no storm, route-full 0. Checkpointed. 500 ms: 2 storms of 5; 300 ms: 0 of 3.
 - 02:23: order 9 (300 ms DK t4) active_s 302, avg tips 1.88, no storm, route-full 0. Checkpointed. 300 ms: 0 of 4.
+
+## Update 02:32 Brussels, 1 Jan
+- Run 30 finished 10/10 at about 02:28. All rows active_s 302. 500 ms DK storms 2/5 (orders 5, 6), 300 ms DK storms 0/5. Fisher p = 0.444. Under Amendment 7 this split is inconclusive. All 5 trials at 500 ms had route-full rejects; 0 of 5 at 300 ms. Report runs/2027-01-01-run30-stage11-interleaved-desk4.md (56b22d7).
+- Two-host run renamed Run 71 (1d39440). Amendment 8 follow-up renamed Run 72.
+- 400 ms bracket (descriptive) launched detached at 02:30:58 with ACTIVE_SEC=300. Launcher 6188, harness node 47760. Output stage11/run30b_400ms.jsonl, logs stage11/run30b-logs. Four DK trials.
+- Next: checkpoint bracket trials, write bracket note, mirror to tn-master, then Run 29 instrumented build on desk (separate target dir, C: > 20 GB, private devnet only).
