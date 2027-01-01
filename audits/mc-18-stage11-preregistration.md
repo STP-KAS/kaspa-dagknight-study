@@ -406,3 +406,38 @@ In the old harness, `--connect` set `inbound_limit = 0`, so the three nodes form
 
 ### Open item carried forward
 Run 74a trial 2: node 1 logged 147 active-window orphan events vs 67 and 82 on nodes 2 and 3, alongside monotonic node-1 block-count drift. Cause not established. Keep per-node orphan counts in later reports.
+
+---
+
+## Amendment 17 — Deviation record: mid-run addPeer retry in Run 74b (2027-01-01, 08:02 Brussels)
+
+Recorded after the change was made. This is a deviation from the Run 74b protocol in Amendment 15, not a pre-registration.
+
+### What happened
+- Orders 1–7 of Run 74b completed on the harness as launched at 07:05 Brussels.
+- At 07:41:55 Brussels, order 8 (500 ms, trial 3) failed the hard topology assertion before miners started. Observed `PEER_TOPO`: node 1 total 1 (outbound 1, inbound 0), node 2 total 2 (outbound 1, inbound 1), node 3 total 1 (outbound 0, inbound 1). Node 1 logged an inbound handshake failure: `h2 protocol error: error reading a body from connection`. The harness threw `SYMMETRIC_TOPO_FAILED` and the batch stopped. No mining data was produced for that attempt.
+- A resume at 07:51 Brussels, still on the unchanged harness, failed the same assertion again before miners started. Observed `PEER_TOPO`: node 1 total 2 (outbound 1, inbound 1), node 2 total 1 (outbound 0, inbound 1), node 3 total 1 (outbound 1, inbound 0). Node 3 logged the same h2 inbound handshake failure. No mining data was produced.
+
+### Exact change
+Added after the existing topology poll, and before the existing failure throw, in the desk harness `run74_symmetric.mjs`:
+
+- If the topology is not `{total:2, out:1, in:1}` on all three nodes, re-issue the same wRPC `addPeer` call (same three proxy addresses, `isPermanent: true`) on all three nodes, then poll `getConnectedPeerInfo` for up to 80 × 250 ms.
+- Repeat that retry at most 4 times.
+- Keep the original hard failure if the topology is still not symmetric after those retries.
+- No change to proxy delay sampling, jitter, link wiring, node flags, miner start order, sampling, or endpoint calculation.
+
+The retry was installed before the second resume at 07:52 Brussels.
+
+### Which trials ran with the change
+- Orders 1–7 ran before the change.
+- The two failed order-8 attempts also ran before the change and produced no trial row.
+- Order 8 (500 ms, trial 3), which completed, and every later Run 74b order run on the harness that contains the retry.
+- On the completed order 8, the console shows the symmetric topology on the first check and no `PEER_TOPO_RETRY` line, so that trial did not actually use a retry. Later orders must be checked the same way.
+
+### Why this should not bias the endpoints
+- Miners start only after the assertion has passed. A trial that never reaches the symmetric topology produces no row. The retry can only allow a trial to begin; it cannot change the delay, the topology requirement, or the measurements once mining starts.
+- The delay logic and proxy are unchanged.
+- The completed trials still record `peer_topology`, so any trial that started without the symmetric layout would be visible. All completed rows so far show `{total:2, out:1, in:1}` on all three nodes.
+
+### Open harness issue
+The two h2 inbound handshake failures are unexplained. They happened during peer setup, before mining, and stopped the batch because the original harness treated a failed setup as fatal. The retry reduces the chance that one failed handshake aborts the remaining plan, but it does not explain the handshake failures. Keep this open.
