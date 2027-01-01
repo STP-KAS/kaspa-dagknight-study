@@ -340,3 +340,41 @@ Committed after Grok Bot's independent cross-audit of Run 73 (`audits/grok-bot-c
 
 ### Scope narrowing (asymmetric relay-lag confound)
 Grok Bot's cross-audit showed that at 500 ms, nodes 2 and 3 already trail node 1 by about 100 blocks before onset, node 1 reaches 10 tips first in 8 of 10 trials, and GHOSTDAG shows the same 500 ms lag. Consequently, Run 73 confirms a 500 vs 300 ms split inside the asymmetric desk4 harness, but does **not** isolate pure DAG Knight 2Dλ scaling from the lopsided relay topology (`n1 --outpeers=0`). A symmetric-topology harness is pre-registered next.
+
+---
+
+## Amendment 15 — Run 74: Symmetric-Topology Harness Validation (74a) and Confirmatory DK 500 vs 300 ms (74b) (2027-01-01)
+
+Committed **before** launching Run 74a or Run 74b. Addresses the asymmetric topology confound identified in Grok Bot's Run 73 cross-audit (`5dd7694`).
+
+### Motivation and topology design
+In the asymmetric desk4 harness (Runs 27, 29, 30, 73), node 1 ran with `--outpeers=0` (0 outbound, 2 inbound), node 2 had 1 outbound + 1 inbound, and node 3 had 2 outbound + 0 inbound. At 500 ms, nodes 2 and 3 trailed node 1 by ~100 blocks before onset in DK and showed the same lag in GD.
+
+In Kaspa P2P, each TCP link is full-duplex and the P2P hub deduplicates connections by peer ID, so two nodes cannot hold two simultaneous TCP connections to each other. The unique vertex-transitive (symmetric) orientation of the 3-node complete graph $K_3$ is the **directed 3-cycle**:
+- Link 1 (proxy): `n1` connects outbound to `n2`
+- Link 2 (proxy): `n2` connects outbound to `n3`
+- Link 3 (proxy): `n3` connects outbound to `n1`
+
+Every node has identical CLI flags (no `--outpeers=0`), exact degree 2 (1 outbound peer + 1 inbound peer, verified via `getConnectedPeerInfo` before miners start), 4 dedicated CPU cores (`desk4`), 1 miner thread, and every unordered pair communicates over its own dedicated full-duplex delayed proxy link with identical independent delay distribution (`delay_ms ± 15%` uniform jitter in both `c2s` and `s2c` directions) instrumented with per-direction stats (`delay_proxy_stats_win.mjs`).
+
+### Phase 1 — Run 74a: GHOSTDAG 500 ms Validation (gate before Run 74b)
+- **Setup:** Uninstrumented kaspad build, `desk4`, GHOSTDAG, 500 ms ± 15% delay, 300 s active window, 90 s settle, **n = 3 trials** (`desk4:GD:1:500,desk4:GD:2:500,desk4:GD:3:500`).
+- **Pre-registered pass criteria:**
+  1. All 3 nodes verify 2 connected peers (1 outbound, 1 inbound) before mining starts in all 3 trials.
+  2. Over the 300 s active window, median pairwise block-count gap `|blockCount(ni) - blockCount(nj)|` across all 3 pairs drops below **25 blocks** (vs ~105 blocks in the asymmetric harness), and no single node leads both other nodes by > 30 blocks across all 3 trials.
+  3. Active-window relay-accepted block totals across `n1`, `n2`, `n3` have max/min ratio **≤ 1.15**.
+- **Gate:** If Run 74a fails any pass criterion, do **not** launch Run 74b; instead diagnose the remaining cause of the 500 ms lag using the per-direction proxy stats and node relay logs.
+
+### Phase 2 — Run 74b: Confirmatory DK 500 vs 300 ms on Symmetric Harness (only if 74a passes)
+- **Setup:** Uninstrumented kaspad build, `desk4`, DAG Knight, symmetric directed 3-cycle harness, 300 s active window, 90 s settle, **n = 10 at 500 ms and n = 10 at 300 ms** (20 trials).
+- **Pre-registered interleaved order** (mulberry32 seed `2027010174`):
+  - Delays: `300, 500, 300, 300, 500, 300, 300, 500, 500, 300, 500, 300, 500, 300, 500, 500, 500, 300, 300, 500`
+  - Plan: `desk4:DK:1:300,desk4:DK:1:500,desk4:DK:2:300,desk4:DK:3:300,desk4:DK:2:500,desk4:DK:4:300,desk4:DK:5:300,desk4:DK:3:500,desk4:DK:4:500,desk4:DK:6:300,desk4:DK:5:500,desk4:DK:7:300,desk4:DK:6:500,desk4:DK:8:300,desk4:DK:7:500,desk4:DK:8:500,desk4:DK:9:500,desk4:DK:9:300,desk4:DK:10:300,desk4:DK:10:500`
+- **Primary endpoints and decision rule:** Identical to Amendment 9 (route-full rejects, CPU ms/block, found-minus-realized BPS, max tips; exact two-sided Mann-Whitney U + Holm-Bonferroni α = 0.05; Hodges-Lehmann point estimate and exact 95.67% CI; rank-biserial correlation; Kaplan-Meier table + asymptotic and exact permutation log-rank onset).
+- **Required covariates and audit fields (Amendments 9, 10, 14):**
+  - Public TN14 node CPU s, public TN14 miner CPU s, desk start free RAM GB, per-trial `started_utc`, `converged`, `settle_ms`, and peer-direction topology check.
+  - **Per-node onset logging:** Record combined onset (`mean_tips >= 10` for ≥ 10 s), per-node onset (`node_i_tips >= 10` for ≥ 10 s for `n1`, `n2`, `n3`), and `nodes_ge10_at_onset` (how many nodes have `tips >= 10` at combined onset), so single-node onset is explicitly visible.
+  - Commit full per-trial metadata CSV, 2-second series CSV, and Rule-15-sanitized raw log extracts alongside the report.
+
+### Run 29b placement
+If Run 74a passes, Run 29b (exclusive timers build, Amendment 11 & 13) will run on this symmetric harness after Run 74b so timing attribution is free of the asymmetric topology confound. If Run 74a fails, Run 29b's placement will be decided after diagnosing the lag.
