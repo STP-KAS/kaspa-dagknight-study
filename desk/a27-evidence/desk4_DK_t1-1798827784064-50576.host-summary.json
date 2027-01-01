@@ -1,0 +1,175 @@
+{
+  "trial": "desk4_DK_t1",
+  "status": "completed",
+  "platform": "win32",
+  "started_utc": "2027-01-01T18:23:04.064Z",
+  "ended_utc": "2027-01-01T18:25:27.079Z",
+  "sampler": {
+    "samples": 30,
+    "failed_samples": 0,
+    "events": 0,
+    "max_interval_s": 2.1,
+    "last_s": 60.9,
+    "threshold_s": 3
+  },
+  "processes": [
+    {
+      "label": "proxy",
+      "started_utc": "2027-01-01T18:23:05.210Z",
+      "exited_utc": "2027-01-01T18:25:24.362Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-01T18:25:24.349Z"
+    },
+    {
+      "label": "node1",
+      "started_utc": "2027-01-01T18:23:05.219Z",
+      "exited_utc": "2027-01-01T18:25:24.364Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-01T18:25:24.347Z"
+    },
+    {
+      "label": "node2",
+      "started_utc": "2027-01-01T18:23:05.224Z",
+      "exited_utc": "2027-01-01T18:25:24.367Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-01T18:25:24.347Z"
+    },
+    {
+      "label": "node3",
+      "started_utc": "2027-01-01T18:23:05.228Z",
+      "exited_utc": "2027-01-01T18:25:24.366Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-01T18:25:24.348Z"
+    },
+    {
+      "label": "miner1",
+      "started_utc": "2027-01-01T18:23:17.725Z",
+      "exited_utc": "2027-01-01T18:24:18.613Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-01T18:24:18.610Z"
+    },
+    {
+      "label": "miner2",
+      "started_utc": "2027-01-01T18:23:17.730Z",
+      "exited_utc": "2027-01-01T18:24:18.613Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-01T18:24:18.611Z"
+    },
+    {
+      "label": "miner3",
+      "started_utc": "2027-01-01T18:23:17.736Z",
+      "exited_utc": "2027-01-01T18:24:18.612Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-01T18:24:18.611Z"
+    }
+  ],
+  "host_samples": 32,
+  "resources": {
+    "free_ram_gb": {
+      "start": 16.332,
+      "min": 15.437,
+      "max": 16.332,
+      "end": 16.088
+    },
+    "commit_gb": {
+      "start": 35.358,
+      "min": 35.358,
+      "max": 36.729,
+      "end": 35.416
+    },
+    "commit_limit_gb": {
+      "start": 43.372,
+      "min": 43.372,
+      "max": 43.372,
+      "end": 43.372
+    },
+    "free_commit_gb": {
+      "start": 8.014,
+      "min": 6.643,
+      "max": 8.014,
+      "end": 7.956
+    },
+    "cpu_pct": {
+      "start": null,
+      "min": 35.639,
+      "max": 54.973,
+      "end": 38.23
+    },
+    "cpu_steal_pct": null,
+    "processor_queue": {
+      "start": 0,
+      "min": 0,
+      "max": 1,
+      "end": 0
+    },
+    "disk_queue": {
+      "start": 0,
+      "min": 0,
+      "max": 3,
+      "end": 0
+    },
+    "disks": [
+      {
+        "start": 40.844,
+        "min": 40.103,
+        "max": 40.847,
+        "end": 40.847
+      }
+    ]
+  },
+  "tn14_active": {
+    "window_start_utc": "2027-01-01T18:23:19.125Z",
+    "window_end_utc": "2027-01-01T18:24:19.433Z",
+    "tn14_node_cpu_s": 7.016,
+    "tn14_node_count": {
+      "start": 1,
+      "end": 1
+    },
+    "tn14_miner_cpu_s": 481.188,
+    "tn14_miner_count": {
+      "start": 1,
+      "end": 1
+    },
+    "status": "ok"
+  },
+  "tn14_whole_trial": {
+    "window_start_utc": "2027-01-01T18:23:05.201Z",
+    "window_end_utc": "2027-01-01T18:25:27.079Z",
+    "tn14_node_cpu_s": 17.016,
+    "tn14_node_count": {
+      "start": 1,
+      "end": 1
+    },
+    "tn14_miner_cpu_s": 1132.016,
+    "tn14_miner_count": {
+      "start": 1,
+      "end": 1
+    },
+    "status": "ok"
+  },
+  "os_events": {
+    "status": "ok",
+    "logs": {
+      "System": "ok",
+      "Application": "ok"
+    },
+    "events": []
+  },
+  "H1_events": 0,
+  "H2_events": 0,
+  "write_errors": 0
+}

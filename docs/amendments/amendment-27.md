@@ -1,6 +1,6 @@
-# Amendment 27 — DRAFT: measurement fixes before Run 29b
+# Amendment 27 — measurement fixes before Run 29b
 
-> **DRAFT. Not adopted. Not implemented.** Proposal only. No new trials were run for this draft.
+> **Adopted for the next pre-registered step.** Instrumentation is built and checked with smoke trials marked "smoke, not data". Those smoke trials are not analysis data. Amendment 26 stays mixed.
 >
 > Experimental. [Disclaimer](../../DISCLAIMER.md). Closed private devnet on desk only. Not mainnet and not public TN14. Sanitized per Standing Rule 15.
 
@@ -11,7 +11,7 @@
 
 ## Unchanged
 
-Amendment 26 stays **mixed**. This draft does not change its endpoints, thresholds or reading rule.
+Amendment 26 stays **mixed**. This amendment does not change its endpoints, thresholds or reading rule.
 
 The node-state primary endpoints stay the Amendment 26 family: max tips, average block-count lag, CPU ms/block and absolute CPU. Two-sided exact Mann-Whitney, Holm across those four. Route-full stays secondary. Settle, time-to-agreement and found BPS are reported separately from the primaries.
 
@@ -77,6 +77,78 @@ Do not call the public TN14 miner a confound. It was steady: about 2395.0-2397.1
 - If the public TN14 miner CPU changes sharply during a trial, record it as a covariate change. Do not stop or re-pin the public processes. A sharp change means the trial's public miner CPU differs from the Amendment 26 range of about 2395-2397 CPU seconds by more than 10%.
 - Leave public TN14 processes and the disk guard untouched.
 
-## Status
 
-DRAFT. Not approved, not implemented, and not a change to Amendment 26 or to Run 29b until reviewed.
+## Changelog, finalization
+
+- This finalization removes the draft label. It records the integrated harness and the smoke check, keeps the pre-stated thresholds, and fixes the long-settle check as the next pre-registered step.
+
+## 8. Instrumentation
+
+New desk harness, versioned beside the Amendment 26 harness. The Amendment 26 harness is unchanged.
+
+- Amendment 26 harness SHA-256: `C59C0F8A3B7EFB956F304837229A312407C6DF7BAD3FE55E93BE550D2E137592`
+- Amendment 27 harness SHA-256: `DD4ACA872FB2F31023360C2B5C2BFEA88CB229F7AA4B29C88A3B3710CAF4A0D9`
+- Per-logical-processor helper SHA-256: `8B04311574849AEECBC24586F3C31EE6CA57850F8AD02522DF54DA949FBAC99C`
+- Host-capture collector SHA-256: `0ADD77A6B19A5977B421ABB333453E63440E76444875BA1FA70705659688EB5A`
+- kaspad SHA-256: `4C34B5FC73349C0CCE377AA1CD8DA81BBCE24168739C4E49EC73F76961BCBC05`
+- miner SHA-256: `6C999E3158D745F09C1FBBFACBB7D8F299B0C20B1BC73529C7EE92E9D44C05BE`
+
+The harness source is kept on desk and is not committed, because it contains local paths and addresses. The hashes above identify it.
+
+Added, with miner settings identical to Amendment 26 (one thread, `--mine-when-not-synced`, gRPC, same desk4 affinity):
+
+- per-logical-processor CPU, 24 values per sample, from the process helper;
+- wall-clock versus monotonic difference between successive samples, and a count of jumps over 500 ms;
+- per-node block count and sink label through settle, time-to-agreement, 5 s hold, and a censored flag. Sink labels are ordinals within the trial, not block hashes;
+- GetBlockTemplate latency at the JSON RPC layer, once per node per sample. The miner does not log template timing. The request needs `extraData` as an empty array; omitting it returns a deserialization error;
+- launch-time SHA-256 of the harness, collector, helper, kaspad and miner, written into each trial row;
+- per-run transport evidence: gRPC server start and incoming miner connection counts from each node log, plus the recorded miner transport.
+
+The host-capture collector is started by the harness itself.
+
+## 9. Smoke check
+
+Two smoke pairs were run. Both are marked "smoke, not data".
+
+The first pair used harness `E08442BF359B21FE61A6AAA9C024E5ED64925D4F7F44983C2A118DFAB80A92B0`. Template latency was empty on both engines, because the request omitted `extraData`. That pair is retained as a failed instrumentation check, not as verification.
+
+The second pair used harness `DD4ACA872FB2F31023360C2B5C2BFEA88CB229F7AA4B29C88A3B3710CAF4A0D9`, about 60 s active, symmetric 1000 ms, settle window 90 s, hold 5 s.
+
+| Field | GD smoke | DK smoke |
+| --- | --- | --- |
+| smoke label | smoke, not data | smoke, not data |
+| active seconds | 61 | 61 |
+| logical CPU samples | 30, each 24 numeric values | 30, each 24 numeric values |
+| clock jumps over 500 ms | 0 | 0 |
+| clock difference range, ms | -0.7 to 1.0 | -0.8 to 0.7 |
+| template RPC samples | 30 | 30 |
+| template latency range, ms | 0.2 to 0.5 | 0.1 to 0.6 |
+| settle samples | 60 | 61 |
+| time-to-agreement, ms | 58846 | 60368 |
+| censored | false | false |
+| hold, ms | 5000 | 5000 |
+| end block counts | 457, 457, 457 | 507, 507, 507 |
+| DK marker total | 0 | 1419 |
+| host capture | completed, 30 samples, 0 failed | completed, 30 samples, 0 failed |
+| transport | gRPC start 1 and incoming 1 on each node | same |
+
+Evidence: [desk/a27-evidence](../../desk/a27-evidence/).
+
+These settle times are smoke observations only. They do not set the Run 29b settle window.
+
+## 10. Next pre-registered step: long-settle check
+
+Before Run 29b, run the long-settle check:
+
+- both engines, symmetric 1000 ms, desk4, identical miner settings;
+- active window 300 s, the Amendment 26 active length, so settle starts from a comparable mined state;
+- miners stopped before settle, as in Amendment 26;
+- settle window **600 s**, hold 5 s;
+- **3 trials per engine**, interleaved, seed `2027010127`;
+- order: GD t1, DK t1, DK t2, GD t2, GD t3, DK t3.
+
+Trial count: this check is descriptive. It asks whether agreement with the 5 s hold occurs inside 600 s, and whether censoring differs by engine. Three per engine can show a repeated pattern and an engine split. Two per engine cannot show repetition beyond one pair. Five or more per engine is the confirmatory size reserved for Run 29b, and is not needed to size the settle window. No trial is dropped for its found rate or its settle result. If any trial is still censored at 600 s, record that and do not extend the window after seeing the result.
+
+**Run 29b follows this check, with at least 10 trials per engine.**
+
+Primary endpoints, Holm rule, starvation rule, clock-jump rule and stop rules above stay as pre-stated.
