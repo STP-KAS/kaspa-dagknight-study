@@ -70,3 +70,13 @@ Sanitized harness copies are in [desk/harness](../../desk/harness/). User paths,
 ### Smoke of the newer fields
 
 Not run in this revision. A smoke pair would start private nodes while Run 29b is using the desk. The new fields required by this revision are therefore not yet shown to populate. That check belongs before the next run.
+
+## Clarification for the next run, after TN10 ops2 audit `133b004`
+
+This does not change the Run 29b that is already running.
+
+Amendment 28 at `1b997c9` defines the recommended agreement as equal sink plus equal virtual parent set, held for 5 s. Its list of fields to record names tip-set equality, virtual DAA score, sink blue score, `headerCount`, pruning point and retention root. It does not explicitly say that the virtual parent set itself is written.
+
+For the next run, record the virtual parent set itself, per node, through the active window and settle, not only tip-set equality. Virtual parents determine the mergeset term in the DAA estimate. Store ordinal labels or equality flags in committed files if the raw hashes cannot be published. Tips and virtual DAA score are also recorded through settle.
+
+The running harness records tip-set equality and virtual DAA score during settle, and does not record virtual parent hashes.
