@@ -1,0 +1,131 @@
+diff --git a/rusty-kaspa/consensus/src/processes/dagknight/manager.rs b/rusty-kaspa-run29/consensus/src/processes/dagknight/manager.rs
+index 3945a1a..bb99017 100644
+--- a/rusty-kaspa/consensus/src/processes/dagknight/manager.rs
++++ b/rusty-kaspa-run29/consensus/src/processes/dagknight/manager.rs
+@@ -4,6 +4,15 @@ use std::{
+ };
+ 
+ use dashmap::DashMap;
++
++// DKTIMING (Run 29 instrumentation, private devnet only): shared state for template parent-set age.
++pub static DKTIMING_RV_ACTIVE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++pub static DKTIMING_LAST_COMMIT_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++pub static DKTIMING_LAST_PARENTS: std::sync::Mutex<Vec<Hash>> = std::sync::Mutex::new(Vec::new());
++pub fn dktiming_now_ms() -> u64 {
++    static START: OnceLock<std::time::Instant> = OnceLock::new();
++    START.get_or_init(std::time::Instant::now).elapsed().as_millis() as u64
++}
+ use parking_lot::RwLock;
+ 
+ use kaspa_consensus_core::{
+@@ -447,7 +456,10 @@ impl<
+         let lock_key = KColouringLockKey { conflict_genesis: self.root, k: self.k };
+         let lock = get_k_colouring_locks().entry(lock_key).or_insert_with(|| Arc::new(RwLock::new(()))).clone();
+         {
++            let dkt_wait0 = std::time::Instant::now();
+             let _guard = lock.write();
++            let dkt_acq = std::time::Instant::now();
++            let dkt_wait_us = dkt_acq.duration_since(dkt_wait0).as_micros();
+             self.init_root();
+ 
+             for block in self.blocks_missing_colorings(tips) {
+@@ -462,6 +474,10 @@ impl<
+                     self.insert_coloring(block, ColoringKind::Committed, committed).idempotent().unwrap();
+                 }
+             }
++            let dkt_hold_us = dkt_acq.elapsed().as_micros();
++            if dkt_wait_us >= 1000 || dkt_hold_us >= 5000 {
++                log::info!("DKTIMING kcolour_lock k={} tips={} wait_us={} hold_us={}", self.k, tips.len(), dkt_wait_us, dkt_hold_us);
++            }
+         }
+         drop(lock);
+         // TODO: Revisit how zone fills release and clean up their locks.
+diff --git a/rusty-kaspa/consensus/src/pipeline/header_processor/processor.rs b/rusty-kaspa-run29/consensus/src/pipeline/header_processor/processor.rs
+index 02da5aa..f1e48ea 100644
+--- a/rusty-kaspa/consensus/src/pipeline/header_processor/processor.rs
++++ b/rusty-kaspa-run29/consensus/src/pipeline/header_processor/processor.rs
+@@ -356,7 +356,18 @@ impl HeaderProcessor {
+         let coloring_ghostdag_data = self.coloring_ghostdag_store.get_data(ctx.hash).optional().unwrap().unwrap_or_else(|| {
+             Arc::new(if self.dagknight_activation.is_active(ctx.header.daa_score) {
+                 let DagknightData { selected_parent: dk_sp, winning_ranks, .. } =
+-                    self.dagknight_executor.dagknight(&ctx.known_direct_parents);
++                    {
++                    let dkt_t0 = std::time::Instant::now();
++                    let dkt_res = self.dagknight_executor.dagknight(&ctx.known_direct_parents);
++                    let dkt_us = dkt_t0.elapsed().as_micros();
++                    log::info!(
++                        "DKTIMING header_dagknight parents={} us={} thread={:?}",
++                        ctx.known_direct_parents.len(),
++                        dkt_us,
++                        std::thread::current().id()
++                    );
++                    dkt_res
++                };
+                 ctx.dagknight_ranks = winning_ranks;
+                 self.coloring_ghostdag_manager.incremental_coloring(&ctx.known_direct_parents, dk_sp)
+             } else {
+diff --git a/rusty-kaspa/consensus/src/pipeline/virtual_processor/processor.rs b/rusty-kaspa-run29/consensus/src/pipeline/virtual_processor/processor.rs
+index 85c2d27..46a106e 100644
+--- a/rusty-kaspa/consensus/src/pipeline/virtual_processor/processor.rs
++++ b/rusty-kaspa-run29/consensus/src/pipeline/virtual_processor/processor.rs
+@@ -291,6 +291,14 @@ impl VirtualStateProcessor {
+     }
+ 
+     fn resolve_virtual(self: &Arc<Self>) {
++        let dkt_t0 = std::time::Instant::now();
++        crate::processes::dagknight::manager::DKTIMING_RV_ACTIVE.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
++        self.resolve_virtual_inner();
++        crate::processes::dagknight::manager::DKTIMING_RV_ACTIVE.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
++        log::info!("DKTIMING resolve_virtual us={} thread={:?}", dkt_t0.elapsed().as_micros(), std::thread::current().id());
++    }
++
++    fn resolve_virtual_inner(self: &Arc<Self>) {
+         let pruning_point = self.pruning_point_store.read().pruning_point().unwrap();
+         let virtual_read = self.virtual_stores.upgradable_read();
+         let prev_state = virtual_read.state.get().unwrap();
+@@ -372,6 +380,14 @@ impl VirtualStateProcessor {
+             )
+             .expect("all possible rule errors are unexpected here");
+ 
++        {
++            let mut dkt_p: Vec<Hash> = new_virtual_state.parents.iter().copied().collect();
++            dkt_p.sort();
++            *crate::processes::dagknight::manager::DKTIMING_LAST_PARENTS.lock().unwrap() = dkt_p;
++            crate::processes::dagknight::manager::DKTIMING_LAST_COMMIT_MS
++                .store(crate::processes::dagknight::manager::dktiming_now_ms(), std::sync::atomic::Ordering::SeqCst);
++        }
++
+         let compact_sink_ghostdag_data = if let Some(sink_ghostdag_data) = Lazy::get(&sink_ghostdag_data) {
+             // If we had to retrieve the full data, we convert it to compact
+             sink_ghostdag_data.to_compact()
+@@ -1647,7 +1663,7 @@ impl VirtualStateProcessor {
+         mut tx_selector: Box<dyn TemplateTransactionSelector>,
+         build_mode: TemplateBuildMode,
+     ) -> Result<BlockTemplate, RuleError> {
+-        //
++                //
+         // TODO (relaxed): additional tests
+         //
+ 
+@@ -1658,6 +1674,21 @@ impl VirtualStateProcessor {
+         let mut calculated_fees = Vec::with_capacity(txs.len());
+         let virtual_read = self.virtual_stores.read();
+         let virtual_state = virtual_read.state.get().unwrap();
++        {
++            let dkt_active = crate::processes::dagknight::manager::DKTIMING_RV_ACTIVE.load(std::sync::atomic::Ordering::SeqCst);
++            let dkt_last = crate::processes::dagknight::manager::DKTIMING_LAST_COMMIT_MS.load(std::sync::atomic::Ordering::SeqCst);
++            let dkt_age = if dkt_last == 0 { -1i64 } else { crate::processes::dagknight::manager::dktiming_now_ms() as i64 - dkt_last as i64 };
++            let mut dkt_cur: Vec<Hash> = virtual_state.parents.iter().copied().collect();
++            dkt_cur.sort();
++            let dkt_same = *crate::processes::dagknight::manager::DKTIMING_LAST_PARENTS.lock().unwrap() == dkt_cur;
++            log::info!(
++                "DKTIMING template parents={} age_ms={} same_as_last_commit={} rv_active={}",
++                dkt_cur.len(),
++                dkt_age,
++                dkt_same,
++                dkt_active
++            );
++        }
+         let virtual_utxo_view = &virtual_read.utxo_set;
+ 
+         let mut invalid_transactions = HashMap::new();
