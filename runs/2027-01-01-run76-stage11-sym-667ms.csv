@@ -8,3 +8,4 @@ order,mode,trial,delay_ms,route_full,cpu_ms_per_blk,found_bps,realized_bps,avg_t
 7,GD,1,667,0,5.26,8.17,7.35,1.81,4,false,,68.7,false,0
 8,GD,3,667,0,4.62,8.29,7.79,1.81,4,false,,32.6,false,0
 9,DK,4,667,56,20.63,8.05,7.54,2.37,13,false,,156.8,false,0
+10,GD,4,667,0,4.42,8.01,7.69,1.88,4,false,,113.5,false,0
