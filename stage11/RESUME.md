@@ -107,3 +107,7 @@
 - Lag recheck committed 3e1c45c: block-count lag of nodes 2/3 vs node 1 exists during active window, at 500 ms, in uninstrumented runs too; cause not established.
 - Run 29b agreement script prepared on desk (agree_run29b.mjs, output agree29b-dk/gd). Not launched: Run 73 uses the 3 private node slots.
 - Run 29b timer sums: restrict to active window.
+
+## Checkpoint 05:18 Brussels 1 Jan
+- Delay proxy serialization hypothesis checked (0e70f05): proxy pipelines per chunk with timers, no serial throughput bound; max wait equals delay+15%. Not supported. No fixed-proxy rerun pre-registered.
+- Run 73: 11/20 rows, all active_s 300-302. 500 ms storms so far 1/5 (t4).
