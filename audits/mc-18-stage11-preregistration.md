@@ -441,3 +441,27 @@ The retry was installed before the second resume at 07:52 Brussels.
 
 ### Open harness issue
 The two h2 inbound handshake failures are unexplained. They happened during peer setup, before mining, and stopped the batch because the original harness treated a failed setup as fatal. The retry reduces the chance that one failed handshake aborts the remaining plan, but it does not explain the handshake failures. Keep this open.
+
+
+## Amendment 18 — Run 75c: symmetric GHOSTDAG control at 1000 ms per link (2027-01-01, 09:48 Brussels, before any symmetric GD 1000 ms trial)
+
+**Why:** Run 75 (`4ea85ae`) ran symmetric DK at 1000 ms per link only. All 5 trials reached onset and had route-full rejects, 4 of 5 stormed, and none converged. Without a GHOSTDAG arm at the same symmetric 1000 ms setup, that backlog cannot be attributed to DAG Knight rather than to any protocol at that delay. This was a method gap.
+
+**Design:**
+- Harness: `run74_symmetric.mjs`, directed 3-cycle, hard `PEER_TOPO` assertion with the existing addPeer retry, uninstrumented build, desk4, 300 s active window, 90 s settle. Same as Run 75.
+- Engine: GHOSTDAG, `override-gd.json` (`dagknight_activation` = u64 max).
+- Delay: 1000 ms ± 15% per link, both directions.
+- Log level: info, the same as Run 75, so CPU ms/block is comparable.
+- n = 5: `desk4:GD:1:1000,desk4:GD:2:1000,desk4:GD:3:1000,desk4:GD:4:1000,desk4:GD:5:1000`.
+- Log `peer_topology` and `peer_topo_retries` per trial, plus per-node active-window relay and orphan counts.
+
+**Primary endpoints (Amendment 9):** route-full rejects, CPU ms/block, found-minus-realized BPS, max tips. Secondary: storm count, onset, convergence.
+
+**Comparison:** DK (Run 75, n=5) vs GD (Run 75c, n=5), two-sided exact Mann-Whitney U on each primary endpoint, Holm correction across the four endpoints. Report medians, ranges, Hodges-Lehmann differences with exact intervals where computable, and rank-biserial correlation. Onset compared descriptively, with a log-rank test reported as secondary.
+
+**Reading rule, fixed before any trial:**
+- If GD shows onset or route-full rejects in 3 or more of 5 trials, the 1000 ms backlog is not DK-specific.
+- If GD shows onset or route-full rejects in fewer than 3 of 5 trials, and DK did so in 5 of 5, that supports a DK-specific contribution at symmetric 1000 ms, scoped to this desk4 private-devnet setup and to n = 5 per engine.
+- Either way, report the four continuous endpoints and the exact tests. A count rule alone does not decide the size of any difference.
+
+**Order:** Run 75c runs before Run 29b.
