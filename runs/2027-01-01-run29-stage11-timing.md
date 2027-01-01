@@ -87,3 +87,8 @@ Each node logged exactly one \`same_as_last_commit=false\`, the first template a
 
 - [runs/2027-01-01-run29-stage11-timing.csv](2027-01-01-run29-stage11-timing.csv) — per-trial harness rows.
 - [runs/2027-01-01-run29-stage11-dktiming.csv](2027-01-01-run29-stage11-dktiming.csv) — per-node timer summaries.
+
+
+## Correction note (2027-01-01, 09:15 Brussels)
+
+The delay-dependent DAG Knight backlog or storm results in this report hold only for the star topology used by the earlier 3-node harness. In that harness, nodes 2 and 3 were started with `--connect`, which sets `inbound_limit = 0` (`kaspad/src/daemon.rs:566-568`), so node 2 could not accept node 3. The nodes formed a star centered on node 1, and the node 2 to node 3 pair had an effective delay of about twice the configured link delay. On the symmetric 3-cycle, Run 74b found no backlog at 500 ms: route-full rejects 0 in all 20 trials, onset 0/10 at 500 ms and 0/10 at 300 ms, and only CPU ms/block differed (median 9.485 vs 4.32). See [stage11/asymmetric-star-root-cause.md](../stage11/asymmetric-star-root-cause.md) (`53057ba`) and [runs/2027-01-01-run74b-stage11-sym-confirm.md](../runs/2027-01-01-run74b-stage11-sym-confirm.md) (`bcb7ba2`).
