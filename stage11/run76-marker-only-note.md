@@ -26,6 +26,18 @@ Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Any gap
 
 Both marker-only trials recorded 0 retries and the symmetric topology on all three nodes. No sampling series or log extract is committed. The DK trial ended without converging within the settle window; that settle timeout is a **host-outage candidate**, while the GD trial converged. If that DK trial is excluded, the marker result rests only on the GD trial, and DK activation cannot be shown by the remaining trial.
 
+**Tier split (dated note, 2027-01-01, 15:43 Brussels).** Measurement and session failures are separated from node-state stalls. The host-first rule is unchanged.
+
+### Tier H1 — measurement or session failures
+
+No measurement or session failure is recorded; both marker-only trials recorded 0 retries. Sampling cannot be checked without a time series.
+
+### Tier H2 — node-state stalls
+
+The DK marker-only trial's settle timeout is a host-outage candidate until ruled out. The following GD marker-only trial, started about 6.7 minutes later, converged. Both recorded 0 route-full rejects. No per-trial TN14 CPU or free RAM value is committed for these two trials.
+
+This is **indirect evidence, not proof**. A host slowdown could affect only one trial, or affect the two arms differently. Proof requires the Amendment 23 host telemetry, which is why the interleaved Amendment 26 repeat is next. Tier H2 remains **host-outage candidate until ruled out**.
+
 **Host evidence.** No time series, per-trial exit codes, Windows event logs, OOM or kill logs, CPU load or steal records, memory time series, or disk records are committed for these marker trials. The absence of a recorded event in this short note does not show that no event occurred.
 
 **Sensitivity check.** Excluding the DK marker-only trial because of its settle timeout leaves only the GD trial. The remaining trial still shows that the DK marker was absent in that GD trial, but it **cannot show DK activation**. The comparison between the two marker trials therefore depends on retaining the DK trial.

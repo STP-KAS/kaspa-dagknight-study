@@ -86,10 +86,22 @@ See [audits/grok-bot-cross-audit-run75.md](../audits/grok-bot-cross-audit-run75.
 
 Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Every candidate below is first placed in its own **host-outage candidate** category. None is attributed here to DK, GD, the network or TN10. Engine labels only identify the trial. The earlier text and primary analysis are retained. Based on committed files at `b38101f`. For this retrospective check, a block-count stall is an interval of at least 10 s during which a node's block count does not increase between consecutive samples, including decreases. A sampling gap would be an interval greater than 1.5 times the recorded sampling cadence, a non-increasing timestamp, a late start or an early end. Run 71 used a recorded cadence of about 5 s.
 
+**Tier split (dated note, 2027-01-01, 15:43 Brussels).** The 15:40 Brussels classification put every block-count stall together with measurement and session failures. That mixed measurement failures with the outcome being measured. The original evidence is retained below and divided into two tiers. The rule is unchanged: consider our own host first, and attribute an event to another cause only when evidence rules host causes out.
+
+- **Tier H1 — measurement or session failures:** sampler gaps, RPC timeouts, dropped sessions, setup/h2/addPeer failures, early log ends, process exits and agent interruptions. These remain host-outage candidates.
+- **Tier H2 — node-state stalls:** block count flat for at least 10 s, long `resolve_virtual()` calls and settle timeouts. These remain host-outage candidates until ruled out, and the available within-run evidence is recorded below. Related node-state observations previously listed here, such as zero-UTXO windows, node drift and resynchronization without a recorded disconnect, are also placed in H2.
+
+### Tier H1 — measurement or session failures
+
 | Candidate | Evidence available | Source |
 |---|---|---|
 | Sampling | [`2027-01-01-stage11-run30-series.csv`](2027-01-01-stage11-run30-series.csv), 10 trials, 150 samples per trial; first samples 2.5 s, last samples 301.8–302 s; largest interval 2.1 s. No missing, duplicate, out-of-order or late sampling interval was found: every interval is between 2.0 and 2.1 s, and no trial ends early. | [series](2027-01-01-stage11-run30-series.csv) |
 | First launch, 1 Jan 01:23 Brussels — host-outage candidate | Two attempts used an inherited short active window. The first ran 17 s; the operator stopped the second before it wrote a row. Both were already excluded. This is documented as our launcher configuration error. | `stage11/RESUME.md` |
+
+### Tier H2 — node-state stalls
+
+| Candidate | Evidence available | Source |
+|---|---|---|
 | 500 ms t1 — host-outage candidate | Block-count stall: n1 3, n3 2 intervals. Longest n1, 233.6–299.9 s (66.3 s), series line 867. | [series](2027-01-01-stage11-run30-series.csv) |
 | 500 ms t2 — host-outage candidate | Block-count stall: n1 3 intervals. Longest n1, 277.7–301.8 s (24.1 s), series line 1039. | [series](2027-01-01-stage11-run30-series.csv) |
 | 500 ms t3 — host-outage candidate | Block-count stall: n2 3 intervals. Longest n2, 223.4–273.6 s (50.2 s), series line 1162. | [series](2027-01-01-stage11-run30-series.csv) |
@@ -97,21 +109,64 @@ Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Every c
 | 500 ms t5 — host-outage candidate | Block-count stall: n1 1 interval. Longest n1, 277.9–293.9 s (16 s), series line 1489. | [series](2027-01-01-stage11-run30-series.csv) |
 | Settle timeout — host-outage candidate | 3 of 10 trials did not converge within the 90 s settle window: 500 ms t2, 500 ms t4, 500 ms t5. | [trial CSV](2027-01-01-stage11-run30-interleaved.csv) |
 
+
 **Checks with no recorded event.** No RPC-timeout line was found in the committed data checked for this run (the trial CSV and this report), and no unexpected node or miner exit is recorded for a completed trial. Route-full rejects are miner-RPC admission messages and are kept separate from timeouts. Zero recorded panics or node errors does not establish that miner logs contained no RPC errors. The committed files do not contain per-process exit codes for these trials.
 
 **Host evidence.** Desk free RAM at trial start 10.53–10.72 GB; public TN14 node CPU per trial 36.64–43.94 s. No Windows event log, OOM or kill log, CPU-steal measurement, or continuous host-load and disk record is committed for the candidate events. Host-side causes are therefore **not ruled out**.
 
+#### Tier H2 adjacency check
+
+Trials are ordered by recorded start time. An adjacent trial is the immediately preceding or following trial. Both arms ran on desk. Run 76 compares DK and GD at 667 ms; Run 30 compares DK at 500 ms and 300 ms.
+
+A block-count stall is at least 10 s without an increase on any node. Settle timeouts are shown separately. Free RAM is the value at trial start; no commit-charge or per-trial disk series is committed for these trials.
+
+| Order | Trial | Start (Brussels) | Block-count stall intervals n1/n2/n3 | Longest flat interval n1/n2/n3 (s) | Settle timeout | Public TN14 node CPU (s) | Public TN14 miner CPU (s) | Free RAM at start (GB) |
+|---:|---|---|---|---|---|---:|---:|---:|
+| 1 | 500 ms t1 | 01:24:48 | 3/0/2 | 66.3/0/14.1 | no | 43.94 | 2408.48 | 10.61 |
+| 2 | 300 ms t1 | 01:31:23 | 0/0/0 | 0/0/0 | no | 41.28 | 2409.84 | 10.67 |
+| 3 | 300 ms t2 | 01:36:44 | 0/0/0 | 0/0/0 | no | 40.48 | 2409.23 | 10.67 |
+| 4 | 500 ms t2 | 01:42:05 | 3/0/0 | 24.1/0/6 | yes | 41.33 | 2409.34 | 10.53 |
+| 5 | 500 ms t3 | 01:48:55 | 0/3/0 | 8/50.2/0 | no | 39.33 | 2407.8 | 10.72 |
+| 6 | 500 ms t4 | 01:55:35 | 4/3/6 | 70.3/40.2/26.1 | yes | 36.64 | 2407.98 | 10.72 |
+| 7 | 500 ms t5 | 02:02:25 | 1/0/0 | 16/4.1/0 | yes | 43.92 | 2408.72 | 10.7 |
+| 8 | 300 ms t3 | 02:09:14 | 0/0/0 | 0/0/0 | no | 42.73 | 2408.8 | 10.72 |
+| 9 | 300 ms t4 | 02:14:34 | 0/0/0 | 0/0/0 | no | 42.72 | 2409.58 | 10.72 |
+| 10 | 300 ms t5 | 02:19:54 | 0/0/0 | 0/0/0 | no | 41.25 | 2410.47 | 10.72 |
+
+The next table lists each stall trial's immediate neighbours and its nearest trials from the other arm.
+
+| 500 ms trial with block-count stall | Previous trial | Following trial | Nearest 300 ms trials before and after |
+|---|---|---|---|
+| 1 500 ms t1 | none (boundary) | 2 300 ms t1, 6.6 min between starts: no block-count stall; converged; TN14 41.28 s; RAM 10.67 GB | Before: none (boundary)<br>After: 2 300 ms t1, 6.6 min between starts: no block-count stall; converged; TN14 41.28 s; RAM 10.67 GB |
+| 4 500 ms t2 | 3 300 ms t2, 5.4 min between starts: no block-count stall; converged; TN14 40.48 s; RAM 10.67 GB | 5 500 ms t3, 6.8 min between starts: **block-count stall**; converged; TN14 39.33 s; RAM 10.72 GB | Before: 3 300 ms t2, 5.4 min between starts: no block-count stall; converged; TN14 40.48 s; RAM 10.67 GB<br>After: 8 300 ms t3, 27.2 min between starts: no block-count stall; converged; TN14 42.73 s; RAM 10.72 GB |
+| 5 500 ms t3 | 4 500 ms t2, 6.8 min between starts: **block-count stall**; settle timeout; TN14 41.33 s; RAM 10.53 GB | 6 500 ms t4, 6.7 min between starts: **block-count stall**; settle timeout; TN14 36.64 s; RAM 10.72 GB | Before: 3 300 ms t2, 12.2 min between starts: no block-count stall; converged; TN14 40.48 s; RAM 10.67 GB<br>After: 8 300 ms t3, 20.3 min between starts: no block-count stall; converged; TN14 42.73 s; RAM 10.72 GB |
+| 6 500 ms t4 | 5 500 ms t3, 6.7 min between starts: **block-count stall**; converged; TN14 39.33 s; RAM 10.72 GB | 7 500 ms t5, 6.8 min between starts: **block-count stall**; settle timeout; TN14 43.92 s; RAM 10.7 GB | Before: 3 300 ms t2, 18.9 min between starts: no block-count stall; converged; TN14 40.48 s; RAM 10.67 GB<br>After: 8 300 ms t3, 13.6 min between starts: no block-count stall; converged; TN14 42.73 s; RAM 10.72 GB |
+| 7 500 ms t5 | 6 500 ms t4, 6.8 min between starts: **block-count stall**; settle timeout; TN14 36.64 s; RAM 10.72 GB | 8 300 ms t3, 6.8 min between starts: no block-count stall; converged; TN14 42.73 s; RAM 10.72 GB | Before: 3 300 ms t2, 25.7 min between starts: no block-count stall; converged; TN14 40.48 s; RAM 10.67 GB<br>After: 8 300 ms t3, 6.8 min between starts: no block-count stall; converged; TN14 42.73 s; RAM 10.72 GB |
+
+**Result:** none of the three 300 ms trials immediately adjacent to a 500 ms block-count stall had a block-count stall: 2 300 ms t1, 3 300 ms t2, 8 300 ms t3 (0/3). None of the five 300 ms trials stalled, and all five had block counts increasing at every recorded sample. If a host-side slowdown persisted across nearby trials, the 300 ms trials would have been expected to show similar stalls. They did not.
+
+Run 30 was only partly interleaved. Orders 5 and 6, both 500 ms, had only 500 ms neighbours. Their nearest 300 ms trials are listed above so that the longer time separation is visible.
+
+**Settle timeouts:** the three settle timeouts were in 500 ms orders 4, 6 and 7. All five 300 ms trials converged.
+
+**Host covariates.** The five 500 ms stall trials had public TN14 node CPU of 36.64–43.94 s and free RAM of 10.53–10.72 GB; the three adjacent 300 ms trials had 40.48–42.73 s and 10.67–10.72 GB. Public TN14 miner CPU stayed at 2407.80–2410.47 s across all ten trials. Both arms used DK, so this check compares delays, not engines.
+
+This is **indirect evidence, not proof**. A host slowdown could affect only one trial, or affect the two arms differently. Proof requires the Amendment 23 host telemetry, which is why the interleaved Amendment 26 repeat is next. Tier H2 remains **host-outage candidate until ruled out**.
+
 ### Outage-excluded sensitivity check
+
+**Dated note (2027-01-01, 15:43 Brussels).** The calculated sensitivity results below are retained. Labels now identify the tiers. Prefer the Tier H1-only exclusion when assessing measurement or session failures; excluding Tier H2 trials can remove the outcome being measured.
+
 
 Post hoc and descriptive. The primary analysis still includes every completed trial. Medians are shown for continuous endpoints; p-values are two-sided exact Mann-Whitney values, with Holm correction across the four continuous endpoints in each table, and two-sided Fisher exact tests for counts. Dropping stall trials removes trials partly because of the phenomenon being measured, so those exclusions can bias the remaining sample.
 
 The two failed first-launch attempts were already excluded, so dropping them changes nothing.
 
-**Also excluding block-count or processing stalls.** Dropped: 500 ms t1, 500 ms t2, 500 ms t3, 500 ms t4, 500 ms t5.
+**Tier H1 and H2 sensitivity.** **Also excluding block-count or processing stalls.** Dropped: 500 ms t1, 500 ms t2, 500 ms t3, 500 ms t4, 500 ms t5.
 
 No trials remain for 500 ms. The original comparison cannot be made on the remaining data; **not assessable**.
 
-**Also excluding settle timeouts.** Remaining trials: 500 ms 0, 300 ms 5.
+**Tier H1 and H2 sensitivity.** **Also excluding settle timeouts.** Remaining trials: 500 ms 0, 300 ms 5.
 
 At least one arm has no trials left, so **the comparison cannot be assessed** in this broadest check.
 

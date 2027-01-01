@@ -1,0 +1,93 @@
+--- a/run31_symmetric.mjs
++++ b/run31_symmetric.mjs
+@@ -10,2 +10,3 @@
+ import http from "node:http";
++import { startHostCapture } from "./host_capture.mjs";
+ 
+@@ -165,3 +166,26 @@
+ 
++let hostCapture = null;
+ async function runSingleAttempt(item, attempt) {
++  fs.mkdirSync(LOGROOT, { recursive: true });
++  const safe = String(item.arm + "_" + item.mode + "_t" + item.trial + "_a" + attempt);
++  hostCapture = await startHostCapture({
++    trial: safe,
++    outDir: process.env.HOST_CAPTURE_DIR || LOGROOT + "-host-capture",
++    diskPaths: [LOGROOT],
++  });
++  let status = "failed";
++  try {
++    const result = await runSingleAttemptInner(item, attempt);
++    status = result?.ok ? "completed" : result?.topoFailed ? "topo_failed" : "failed";
++    return result;
++  } catch (error) {
++    hostCapture.event("H1", "trial_exception");
++    throw error;
++  } finally {
++    await hostCapture.finish(status);
++    hostCapture = null;
++  }
++}
++
++async function runSingleAttemptInner(item, attempt) {
+   const cfg = ARM_CFG[item.arm];
+@@ -180,2 +204,2 @@
+-  const proxy = spawn(pc, pa, { stdio: "ignore" });
++  const proxy = hostCapture.track("proxy", spawn(pc, pa, { stdio: "ignore" }));
+   await sleep(500);
+@@ -208,3 +232,3 @@
+     ]);
+-    nodes.push(spawn(c, a, { stdio: ["ignore", logFds[i], logFds[i]] }));
++    nodes.push(hostCapture.track("node" + (i + 1), spawn(c, a, { stdio: ["ignore", logFds[i], logFds[i]] })));
+   }
+@@ -223,3 +247,3 @@
+     for (let round = 0; round <= 3; round++) {
+-      if (round > 0) peerTopoRetries++;
++      if (round > 0) { peerTopoRetries++; hostCapture.event("H1", "addpeer_retry", { attempt: peerTopoRetries }); }
+       await Promise.all(CYCLE_LINKS.map((l) =>
+@@ -241,2 +265,3 @@
+       const failRow = {
++        host_capture_summary: hostCapture.summaryFile.split(/[\\/]/).pop(),
+         arm: item.arm, arm_name: cfg.name, mode: item.mode, delay_ms: delayMs, trial: item.trial,
+@@ -246,2 +271,3 @@
+       };
++      hostCapture.event("H1", "setup_topology_failure");
+       console.log("RUN31_TOPO_FAIL:", JSON.stringify(failRow));
+@@ -260,3 +286,3 @@
+         ]);
+-        return spawn(c, a, { stdio: ["ignore", mLogs[i], mLogs[i]] });
++        return hostCapture.track("miner" + (i + 1), spawn(c, a, { stdio: ["ignore", mLogs[i], mLogs[i]] }));
+       });
+@@ -268,3 +294,3 @@
+         ]);
+-        return spawn(c, a, { stdio: ["ignore", mLogs[i], mLogs[i]] });
++        return hostCapture.track("miner" + (i + 1), spawn(c, a, { stdio: ["ignore", mLogs[i], mLogs[i]] }));
+       });
+@@ -283,2 +309,3 @@
+     const cpuStart = nodes.map((n) => readProcCpuMs(n.pid));
++    hostCapture.beginActive(ACTIVE_SEC);
+     const series = [];
+@@ -290,2 +317,3 @@
+       const elapsedS = +((Date.now() - t0) / 1000).toFixed(1);
++      const sampleStarted = performance.now();
+       try {
+@@ -307,5 +335,9 @@
+         series.push({ t: elapsedS, tips, blks, lag, agree });
+-      } catch {}
++        hostCapture.sample(elapsedS, infos, performance.now() - sampleStarted);
++      } catch (error) {
++        hostCapture.sampleError(elapsedS, error);
++      }
+       await sleep(2000);
+     }
++    hostCapture.endActive();
+ 
+@@ -352,2 +384,4 @@
+ 
++    hostCapture.settle(converged);
++
+     // Stop nodes cleanly so logs flush
+@@ -454,2 +488,3 @@
+     const row = {
++      host_capture_summary: hostCapture.summaryFile.split(/[\\/]/).pop(),
+       arm: item.arm,

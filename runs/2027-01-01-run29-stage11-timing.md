@@ -109,27 +109,56 @@ See [audits/grok-bot-cross-audit-run75.md](../audits/grok-bot-cross-audit-run75.
 
 Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Every candidate below is first placed in its own **host-outage candidate** category. None is attributed here to DK, GD, the network or TN10. Engine labels only identify the trial. The earlier text and primary analysis are retained. Based on committed files at `b38101f`. For this retrospective check, a block-count stall is an interval of at least 10 s during which a node's block count does not increase between consecutive samples, including decreases. A sampling gap would be an interval greater than 1.5 times the recorded sampling cadence, a non-increasing timestamp, a late start or an early end. Run 71 used a recorded cadence of about 5 s.
 
+**Tier split (dated note, 2027-01-01, 15:43 Brussels).** The 15:40 Brussels classification put every block-count stall together with measurement and session failures. That mixed measurement failures with the outcome being measured. The original evidence is retained below and divided into two tiers. The rule is unchanged: consider our own host first, and attribute an event to another cause only when evidence rules host causes out.
+
+- **Tier H1 — measurement or session failures:** sampler gaps, RPC timeouts, dropped sessions, setup/h2/addPeer failures, early log ends, process exits and agent interruptions. These remain host-outage candidates.
+- **Tier H2 — node-state stalls:** block count flat for at least 10 s, long `resolve_virtual()` calls and settle timeouts. These remain host-outage candidates until ruled out, and the available within-run evidence is recorded below. Related node-state observations previously listed here, such as zero-UTXO windows, node drift and resynchronization without a recorded disconnect, are also placed in H2.
+
+### Tier H1 — measurement or session failures
+
 | Candidate | Evidence available | Source |
 |---|---|---|
 | Sampling | no per-sample time series is committed for this run, so missing or late 2 s samples cannot be checked. This is a limit of the record, not evidence that sampling was complete. | — |
+
+### Tier H2 — node-state stalls
+
+| Candidate | Evidence available | Source |
+|---|---|---|
 | All 3 Run 29 DK trials — host-outage candidate | `resolve_virtual()` calls longer than 1 s: DK t1 75, t2 31, t3 59; longest 36.7 s, 62.9 s and 25.8 s respectively. GD had none longer than 1 s. | this report, Timer sums |
 | Settle timeout — host-outage candidate | 6 of 6 trials did not converge within the 90 s settle window: DK t1, GD t1, DK t2, GD t2, DK t3, GD t3. | [trial CSV](2027-01-01-run29-stage11-timing.csv) |
+
 
 **Checks with no recorded event.** No RPC-timeout line was found in the committed data checked for this run (the trial CSV and this report), and no unexpected node or miner exit is recorded for a completed trial. Route-full rejects are miner-RPC admission messages and are kept separate from timeouts. Zero recorded panics or node errors does not establish that miner logs contained no RPC errors. The committed files do not contain per-process exit codes for these trials.
 
 **Host evidence.** No per-trial host resource measurements are committed for this run. No Windows event log, OOM or kill log, CPU-steal measurement, or continuous host-load and disk record is committed for the candidate events. Host-side causes are therefore **not ruled out**.
 
+#### Tier H2 within-run evidence
+
+This run alternated DK and GD trials. The committed data give the following within-run comparison.
+
+Recorded order (S = block-count stall in the committed series, T = settle timeout): DK t1 [T], GD t1 [T], DK t2 [T], GD t2 [T], DK t3 [T], GD t3 [T].
+
+Long `resolve_virtual()` calls were recorded only in the three DK trials. All three GD trials, adjacent to them, recorded none longer than 1 s. All six trials had settle timeouts. No per-sample series is committed.
+
+- DK: public TN14 node CPU not committed; free RAM at start not committed.
+- GD: public TN14 node CPU not committed; free RAM at start not committed.
+
+This is **indirect evidence, not proof**. A host slowdown could affect only one trial, or affect the two arms differently. Proof requires the Amendment 23 host telemetry, which is why the interleaved Amendment 26 repeat is next. Tier H2 remains **host-outage candidate until ruled out**.
+
 ### Outage-excluded sensitivity check
+
+**Dated note (2027-01-01, 15:43 Brussels).** The calculated sensitivity results below are retained. Labels now identify the tiers. Prefer the Tier H1-only exclusion when assessing measurement or session failures; excluding Tier H2 trials can remove the outcome being measured.
+
 
 Post hoc and descriptive. The primary analysis still includes every completed trial. Medians are shown for continuous endpoints; p-values are two-sided exact Mann-Whitney values, with Holm correction across the four continuous endpoints in each table, and two-sided Fisher exact tests for counts. Dropping stall trials removes trials partly because of the phenomenon being measured, so those exclusions can bias the remaining sample.
 
-**Also excluding block-count or processing stalls.** Dropped: DK t1, DK t2, DK t3.
+**Tier H1 and H2 sensitivity.** **Also excluding block-count or processing stalls.** Dropped: DK t1, DK t2, DK t3.
 
 No trials remain for DK. The original comparison cannot be made on the remaining data; **not assessable**.
 
 H6 remains neither supported nor revised, because the same instrument limitations apply regardless of these trials.
 
-**Also excluding settle timeouts.** Remaining trials: DK 0, GD 0.
+**Tier H1 and H2 sensitivity.** **Also excluding settle timeouts.** Remaining trials: DK 0, GD 0.
 
 At least one arm has no trials left, so **the comparison cannot be assessed** in this broadest check.
 

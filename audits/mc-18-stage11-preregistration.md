@@ -591,6 +591,8 @@ Every future run report has a separate **Host outages** section. A candidate rem
 
 **h2 handshake reclassification (2027-01-01, 15:40 Brussels).** The open h2 inbound handshake issue from Amendment 17 is a **host-outage candidate until host-side causes are ruled out**. This covers the two failed Run 74b order-8 setup attempts, the addPeer retries in Run 74b orders 15, 17 and 18, and Run 75 trial 2.
 
+**Tier split and implementation (dated note, 2027-01-01, 15:48 Brussels).** Future host-outage records separate **Tier H1**, measurement or session failures (sampler gaps, RPC timeouts, dropped sessions, setup/h2/addPeer failures, early log ends, process exits and agent interruptions), from **Tier H2**, node-state stalls (block count flat for at least 10 s, long `resolve_virtual()` calls and settle timeouts). Both remain host-outage candidates until host causes are ruled out with evidence. The rule is unchanged. The shared collector and patches for the Linux and desk harnesses are described in [stage11/README-host-capture.md](../stage11/README-host-capture.md). They have been tested offline on Linux only and have not been applied to a running harness.
+
 ### 2. P2P-only observer node
 
 Add a 4th node with no local miner, connected into the cycle through the delay proxy. It receives blocks only by relay, so it never serves a SubmitBlock call. Its tips, lag against the mined nodes, and orphan counts become endpoints that the miner RPC path cannot produce directly.
@@ -849,3 +851,6 @@ Report every component separately, including lag, which can be elevated in both 
 **Run 29b:** record the same classifications descriptively. Run 29b uses an instrumented build and has 3 trials per engine, so do not treat it as a 5-versus-5 test. Its CPU thresholds are reference values only; compare its CPU primarily with its own concurrent GD arm, and report tips, lag and onset against the thresholds above.
 
 **Later concurrent GD controls:** thresholds stay fixed after this commit. If concurrent uninstrumented GD trials frequently exceed them, report that fact and do not retune the thresholds for that run.
+
+
+**Amendment 26, dated note (2027-01-01, 15:48 Brussels).** Run 75 versus Run 75c without Run 75 DK trial 2 gives Holm p = 0.0635 for route-full rejects, CPU ms/block and max tips, while separation remains complete. This is one more reason for this interleaved Amendment 26 repeat. The adjacency checks in Runs 76 and 30 are indirect evidence only; this repeat is the next step that records the Amendment 23 host telemetry.

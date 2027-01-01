@@ -19,6 +19,18 @@ Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Any gap
 
 The two 60 s pilot trials recorded 0 retries and the symmetric topology on all three nodes. No sampling series or log extract is committed.
 
+**Tier split (dated note, 2027-01-01, 15:43 Brussels).** Measurement and session failures are separated from node-state stalls. The host-first rule is unchanged.
+
+### Tier H1 — measurement or session failures
+
+No measurement or session failure is recorded; both pilot trials recorded 0 retries. Sampling cannot be checked without a time series.
+
+### Tier H2 — node-state stalls
+
+No node-state stall is recorded. The note does not commit data that would establish the absence of block-count stalls. No per-trial TN14 CPU or free RAM value is committed.
+
+This is **indirect evidence, not proof**. A host slowdown could affect only one trial, or affect the two arms differently. Proof requires the Amendment 23 host telemetry, which is why the interleaved Amendment 26 repeat is next. Tier H2 remains **host-outage candidate until ruled out**.
+
 **Host evidence.** No time series, per-trial exit codes, Windows event logs, OOM or kill logs, CPU load or steal records, memory time series, or disk records are committed for these marker trials. The absence of a recorded event in this short note does not show that no event occurred.
 
 **Sensitivity check.** No completed marker trial has a specifically recorded incident, so no marker trial is identified for exclusion and the marker reading is unchanged. This check is limited by the missing telemetry.
