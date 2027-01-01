@@ -6,6 +6,8 @@
 
 Run 74b finished 20/20. The Amendment 9 decision rule is **not met**. Only CPU ms/block separates 500 ms from 300 ms. Route-full rejects and found-minus-realized BPS are 0 in every trial. Max tips is 4 in most trials (5 in two 500 ms trials, 3 in two 300 ms trials). No trial stormed, and no trial reached onset, so the log-rank onset comparison has no events.
 
+"Rule not met" means no storms were observed (0/10, exact 95% upper bound 30.8%), not no effect. Symmetric 500 ms DK still showed 2.2x the CPU, about 10x the steady-state lag (30.25 vs 3.00 blocks) and about 18x the settle time (12.1 vs 0.65 s). 74b changed two factors together (it removed the hub and halved the maximum pairwise delay), so Run 75 is what separates them.
+
 This is a result for this symmetric desk4 private-devnet setup only. It does not by itself rewrite the earlier star-harness results, but it does mean the 500 ms backlog seen on the star was not reproduced when every pair had one delayed hop.
 
 | Endpoint | Median 500 ms | Median 300 ms | HL difference | Exact 95.67% CI | Rank-biserial | Exact MW p | Holm p |
@@ -97,3 +99,15 @@ Applies to desk4, symmetric directed 3-cycle, uninstrumented build, 500 vs 300 m
 ## Files
 
 - [runs/2027-01-01-run74b-stage11-sym-confirm.csv](2027-01-01-run74b-stage11-sym-confirm.csv)
+
+## Addendum (2027-01-01, 09:20 Brussels): promised per-trial fields
+
+Amendments 15 and 17 expected each completed row to carry the peer topology, and later reports were asked to keep per-node orphan counts. The committed Run 74b CSV omitted `peer_topology`, `peer_topo_retries`, and the per-node relay and orphan counts. Those columns are now backfilled:
+
+- `peer_topology` comes from the per-trial JSONL row written by the harness. All 20 completed trials are `2/1/1;2/1/1;2/1/1` (total/outbound/inbound on nodes 1, 2 and 3).
+- `peer_topo_retries` comes from the harness console logs. It is 1 on orders 15, 17 and 18, and 0 on every other completed trial. The two failed order-8 setup attempts produced no row.
+- Per-node active-window relay and orphan counts come from the node logs, using the same active-window rule as the sanitized extracts.
+
+The 2 s series is [runs/2027-01-01-run74b-stage11-series.csv](2027-01-01-run74b-stage11-series.csv). The sanitized log extracts are [runs/2027-01-01-run74b-raw-log-extracts.md](2027-01-01-run74b-raw-log-extracts.md). No promised field was left unrecovered.
+
+The debug-marker trial had exited before this addendum: its JSONL row is complete, and no study kaspad or miner process from that trial was still running.

@@ -14,7 +14,7 @@
 |---:|---|---|---:|---:|---:|---:|---:|---|---|---|---:|---|
 | 1 | 2027-01-01T05:46:10Z | 3/3 `(2, 1 out, 1 in)` | 8.16 (8.16) | 4.04 | 0 | 1.98 / 4 | 19.3 / 55 | 4, 14, 12 | -1, +5, +5 | 1502 / 1446 / 1448 (1.039) | 69 / 94 / 87 | yes (22.6 s) |
 | 2 | 2027-01-01T05:51:43Z | 3/3 `(2, 1 out, 1 in)` | 8.18 (8.18) | 3.59 | 0 | 1.97 / 4 | 51.6 / 129 | 45, 39, 9 | -45, -39, +6 | 1340 / 1523 / 1438 (1.137) | 147 / 67 / 82 | yes (30.7 s) |
-| 3 | 2027-01-01T05:57:17Z | 3/3 `(2, 1 out, 1 in)` | 8.36 (8.36) | 3.53 | 0 | 1.98 / 4 | 36.6 / 82 | 22, 22, 18 | -17, -8, +17 | 1421 / 1516 / 1542 (1.085) | 95 / 81 / 87 | yes (19.8 s) |
+| 3 | 2027-01-01T05:57:24.593Z | 3/3 `(2, 1 out, 1 in)` | 8.36 (8.36) | 3.53 | 0 | 1.95 / 4 | 36.6 / 82 | 22, 22, 18 | -17, -8, +17 | 1421 / 1516 / 1542 (1.085) | 95 / 81 / 87 | yes (19.8 s) |
 
 Proxy per-direction stats at active window end (300.4 s) were symmetric across all 6 link directions in every trial: 806–964 KB per direction, `maxInFlight` 15–20 chunks, `maxWait` 574.9–575.0 ms.
 
@@ -37,3 +37,7 @@ Diagnostic checks rule out the proxy and peer topology as the cause:
 ## Files
 
 - [runs/2027-01-01-run74a-stage11-sym-gd-validation.csv](2027-01-01-run74a-stage11-sym-gd-validation.csv)
+
+## Correction (2027-01-01, 09:20 Brussels)
+
+Trial 3 in the table above previously said started `2027-01-01T05:57:17Z` and average tips `1.98`. The CSV, which matches the trial JSONL, is the source of truth: started `2027-01-01T05:57:24.593Z` and average tips `1.95`. The table now uses those CSV values. The pass-criteria evaluation is unchanged.
