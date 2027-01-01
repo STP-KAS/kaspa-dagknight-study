@@ -101,3 +101,9 @@
 - Run 73 running; trials so far all active_s 300-302.
 - Run 29b instrument built (separate source and target folders), BUILD_EXIT=0, SHA-256 4CC3CD18...45E9. Agreement check not yet done.
 - GD node-1 anomaly: settle-period catch-up on lagging nodes 2 and 3; active-window sums similar. Note stage11/run29b-build-and-gd-node1-note.md.
+
+## Checkpoint 04:53 Brussels 1 Jan
+- Run 73: 7/20 rows, all active_s 300-302. Order so far 300,500,300,300,500,500,300 matches Amendment 10. 500 ms trials so far no storm (tips 3.47, 4.55, 9.73) but route-full 79, 110, 253.
+- Lag recheck committed 3e1c45c: block-count lag of nodes 2/3 vs node 1 exists during active window, at 500 ms, in uninstrumented runs too; cause not established.
+- Run 29b agreement script prepared on desk (agree_run29b.mjs, output agree29b-dk/gd). Not launched: Run 73 uses the 3 private node slots.
+- Run 29b timer sums: restrict to active window.
