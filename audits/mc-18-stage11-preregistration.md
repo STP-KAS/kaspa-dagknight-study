@@ -682,3 +682,67 @@ Use the latency-step run and, if the same logging can be added before Run 29b wi
 Within each DK trial, compute Spearman correlations between per-block header-path CPU time and (a) maximum chosen k, (b) number of k-search evaluations, and (c) parent count. Do the same for virtual-path records. Report per-trial medians across trials, and repeat the correlations within each phase, because delay affects both k and other work. Also report total time spent inside `rank()` as a fraction of DK selection time, which can measure the share of k-search cost directly.
 
 **Reading rule:** if the within-trial correlations with search evaluations and the direct share of time in `rank()` are both consistent, describe the k search as a measured contributor. If correlations appear only across phases and disappear within phases, report that delay is associated with both CPU and k without attributing the CPU cost to the search. Correlation alone does not establish cause. No additional fixed-k modification is planned here.
+
+
+## Amendment 25 — Plan only: closed-devnet tests of DAG Knight adaptation claims (2027-01-01, 14:23 Brussels, before any trial of this amendment)
+
+**Status:** plan only. No build, proxy change or trial of this amendment has been made. Closed private devnet only; never public TN14, never mainnet. No node in these tests connects to a public network. [Disclaimer](../DISCLAIMER.md).
+
+**Order:** after the Amendment 22 runs and before Run 72, so that the order set by Amendment 24 stays unchanged. The resulting order is Run 29b, Amendment 24, Amendment 22 (a), Amendment 22 (b), Amendment 25, and Run 72 last. Amendment 25 reuses the Amendment 24 instrumentation.
+
+These tests ask how DK **adapts** to changing network behaviour. Each run tests one claim from [docs/dagknight-claims-map.md](../docs/dagknight-claims-map.md). The full paper PDF could not be retrieved when this plan was written. If the PDF becomes available, check the predictions against it and record any change in a dated note before launch.
+
+**Common setup.** Build from the Amendment 24 instrumented build. Use the per-link proxy from `ef5fbfb` with the runtime control planned in Amendment 24. Runs (a) and (d) use the symmetric directed 3-cycle, without `--connect`. Runs (b) and (c) use five or six nodes, which requires extending the proxy, because the current proxy accepts exactly three links (`stage11/delay_proxy_perlink_win.mjs:35`). The same miner transport and the same offered mining rates are used for DK and GD in each condition. n = 5 DK and n = 5 GD **per condition**, interleaved in pairs, with a seeded order committed before the first trial. Apply the Amendment 23 setup gate, including miner transport, and assert the intended topology before and after each trial. Verify DK activation with the marker in every trial.
+
+**Definitions.**
+- For each phase window, k is the median of the maximum header-path winning rank across records that resolved at least one conflict, as in Amendment 24. Report virtual-path ranks and the share of calls with no conflict separately. If a required window has no ranked conflicts, that trial is inconclusive for k; do not record k as zero.
+- Sample every node every 2 s. Before launch, commit a definition of the compared history using a cutoff of blocks at least 20 s old at the time of sampling. Two snapshots agree when every participating node has the same selected-chain blocks and the same relative order for the blocks that all nodes had received at least 20 s earlier.
+- **"Previously stable" blocks** are blocks received by every node at least 60 s before the disturbance starts. A snapshot of their relative order is saved immediately before the disturbance and compared with snapshots during and after it.
+- Recovery time is measured from the healing or release event until the first of five consecutive 2 s samples in which all nodes agree. If agreement is not reached, the time is right-censored at the end of the window.
+- Report DK and GD separately. All completed trials are included. Invalid trials are reported with the reason and are not silently replaced. Endpoints are coupled and are not independent confirmations. Route-full is reported only as RPC admission.
+
+### (a) Heterogeneous per-link latency, jitter and packet loss
+
+**Claim tested:** C3, k is chosen from observed DAG conditions.
+
+- Phase 1, 0–120 s: all six directions at 100 ms, ±15% uniform jitter, no emulated loss.
+- Phase 2, 120–240 s: link delays differ. The three forward directions are 50, 200 and 300 ms in cyclic order, and each reverse direction uses the same value as its forward direction. Jitter is ±30% uniform. From 180–200 s, one additional 500 ms delay applies to the 300 ms link in both directions.
+- Phase 3, 240–360 s: the same base delays and jitter as phase 2 without the additional slow period, plus emulated loss of 1% of chunks. The TCP proxy represents this as an extra retransmission delay of 200 ms for the selected chunk; later chunks wait behind it to preserve FIFO order. Use a committed random seed. Record this as an emulation of retransmission delay, not as literal packet loss.
+- Endpoints: per-node k, effective relay latency per direction, delayed-chunk counts, tips, lag, agreement.
+
+**Reading rule:** C3 is supported in this setup if, in at least 4 of 5 DK trials, median k over 120–180 s of phase 2 is higher than over 60–120 s of phase 1, median k over 300–360 s of phase 3 is higher than over 60–120 s of phase 1, and all DK nodes agree at the end. If median k over 300–360 s is not higher than the initial value in at least 3 of 5 DK trials, and all DK nodes agree at the end, no adaptation to these conditions was detected. Any other result, including disagreement between DK nodes at the end, is mixed. Phase 3 changes loss only relative to phase 2 outside the short slow period; compare those two phases descriptively. GD is the fixed-k comparison.
+
+### (b) Partition and heal
+
+**Claim tested:** C4, responsiveness and self-stabilization after a temporary loss of communication.
+
+- Six nodes in two groups of three. Each group is an internal directed 3-cycle, and one link in each direction connects the two groups. All links start at 100 ms. 0–120 s: all groups communicate. 120–150 s: the closed proxy stops forwarding between the two groups. 150–270 s: communication is restored and the nodes exchange missing blocks.
+- **Primary condition:** weighted mining, with one group producing twice as many blocks as the other. **Exploratory condition:** equal mining rates in both groups. Both groups continue mining during the partition.
+- Endpoints: time from healing until all six nodes agree; k on every node during the partition, immediately after healing, and in the final 60 s; changes to the ordering of previously stable blocks; which group's blocks form the selected chain in the partition interval.
+
+**Reading rule:** support if, in at least 4 of 5 primary DK trials, all nodes agree within 120 s after healing, k in the final 60 s is no greater than the initial median k + 2, and no previously stable block is reordered relative to another such block. If at least 3 of 5 primary DK trials fail to agree before the window ends, or if any primary DK trial reorders previously stable blocks, report the observed disagreement or reordering as inconsistent with the prediction for this setup and preserve the logs. Otherwise mixed. Report how long DK k remained elevated and compare re-convergence time with GD descriptively. The equal split is reported separately and does not change the primary reading.
+
+### (c) Private mining, then release
+
+**Claim tested:** C2, ordering follows the majority when a minority withholds and then releases blocks.
+
+- Five nodes in a closed devnet, four publishing promptly and one withholding its blocks for a 10 s interval. The withholding node produces 20% of the total offered blocks in the primary condition. A separate secondary condition uses 40%.
+- Baseline 120 s, then one 10 s withholding interval, then release of the withheld blocks together, then 120 s of observation. Check in advance that this interval is within the node's validity and merge limits, and record any block rejected for a surrounding validity or depth limit separately.
+- Prediction: with the publishing majority above 50%, DK retains the publishing majority's ordering. Blocks that were previously stable are not reordered, all nodes agree after the release, and transient changes in k subside. The withheld blocks may still be included in the DAG. This is our test prediction from the paper's abstract; the exact statement in the full paper has not been checked.
+- Endpoints for DK and GD: which side supplies the selected-chain blocks mined during the withholding interval, number of previously stable blocks whose relative order changed, tips, lag, k before, immediately after and 60 s after release, and time to agreement.
+
+**Reading rule:** support if at least 4 of 5 primary DK trials have a final selected chain in which most blocks mined during the withholding interval came from the prompt-publishing majority, all nodes agree within 120 s, and no previously stable block is reordered. If 2 or more of 5 primary DK trials finish with most of those selected-chain blocks coming from the withheld chain, or if any previously stable block is reordered on a DK node, report that as inconsistent with the prediction for this build and setup. Otherwise mixed. Report transient k separately as a description. Report whether GD differs in the same condition; do not pre-assume that it must, because GD's fixed k = 124 may also retain the majority ordering. The 40% condition is read with the same rule, separately. This small test does not establish the 50% security bound.
+
+### (d) Mid-run latency changes
+
+**Claim tested:** C5, confirmation waits follow network conditions.
+
+- Reuse the Amendment 24 schedule on the symmetric 3-cycle: 100 ms for 0–120 s, 1000 ms for 120–240 s, 100 ms for 240–360 s. These are separate trials from Amendment 24, unless a note committed before Amendment 24 is launched adds the confirmation measurements below to that run.
+- **Primary endpoint:** observed stabilization time for both engines. Sample one block every 2 s from those created during 60–100 s, 180–220 s and 300–340 s. Stabilization time is the time from the block's first receipt by any node until the last recorded change in its position relative to the blocks already received, on any node, followed by no further change until the end of the trial. A block must have arrived on every node before it can be considered stable.
+- **Secondary endpoint:** an offline test rule, which is not a wallet policy from the paper. A sampled block is marked confirmed when it is followed on the selected chain by `max(10, 4 × (k + 1))` blocks. Freeze k at the latest DK rank available when the block was first received. If no earlier rank exists, record the sample as missing k. For GD, apply the same formula with the fixed k only as a descriptive reference. Count how many blocks marked confirmed by this rule later change position.
+
+**Reading rule:** support if, in at least 4 of 5 DK trials, median observed stabilization time over the 1000 ms samples is higher than over the first 100 ms samples, and median observed stabilization time over the final 100 ms samples is lower than over the 1000 ms samples. If at least 3 of 5 DK trials show neither of these differences, no change in observed stabilization was detected. Otherwise mixed. A sampled block first received less than 20 s before the end of the trial, or not received by every node, is censored. Report GD with the same measurements. Report the secondary test rule separately: it depends directly on k, so it cannot independently show that ordering stabilized. Any position change after the test rule marked a block confirmed is a failure of this particular test rule, not automatically of the paper. This run measures observed ordering stability; it does not measure the client's local bound on adversarial latency.
+
+### Reporting
+
+Report each run against its own reading rule only. Record OS and whether Grok Bot or Grok Build ran the trial, realized block rates, node crashes, reorgs, red blocks and rejected blocks. A result supports or contradicts the named prediction for the tested build, topology and conditions. It does not generalize to public networks.
