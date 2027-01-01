@@ -100,3 +100,48 @@ Path from a DK virtual update to a "route is full" reject, as read in `9e26640`:
 ## 8. What this audit does not do
 
 No new trial was run. Desk was not touched. Linux Run 31 processes were not touched. No claim above changes a committed run result; the scoped wording already committed in `7ff2b9a` stands.
+
+
+## Follow-up (2027-01-01, 13:45 Brussels) — after Grok Bot's audit of this self-audit (`67dd00c`) and TN10 ops2's self-audit (`1c30721`)
+
+Neither audit was edited. This note narrows section 5 and adds limits that section 3 did not list.
+
+### Latency wording
+
+Section 5 said the 500, 667 and 1000 ms one-way delays "are inside, not beyond, the latency range the code parameterises." That sentence holds only for GHOSTDAG's parameterisation. The only numeric network-delay bound in rusty-kaspa `9e26640` is GHOSTDAG's `NETWORK_DELAY_BOUND = 5` seconds (`consensus/core/src/config/constants.rs:13`), and 1000 ms is one fifth of 5 s.
+
+For DAG Knight, neither "inside" nor "outside" is established. The k search starts at 0 and keeps doubling until a qualifying k is found or the candidate reaches `u16::MAX` (`consensus/src/processes/dagknight/rank_search.rs:27-32`). That stop is the type limit, not a delay-derived k. No delay parameter was found under `consensus/src/processes/dagknight/`. The code defines no DK latency range against which "inside" could be checked.
+
+What remains supported is the narrower statement: a claim that these delays are outside DK's design range is not supported. The 5 s figure is also an assumption used to size GHOSTDAG's k, not a threshold at which the protocol starts to fail, so being below it does not predict that this small delayed setup behaves well.
+
+The configured proxy delay is also not always the delay between two nodes' views. On the earlier star, the node 2 to node 3 pair crossed two links. On the symmetric 3-cycle each pair is one proxy hop, apart from processing.
+
+### Endpoint validity
+
+`route_full` counts SubmitBlock requests dropped because one gRPC client connection's SubmitBlock route was full (`rpc/core/src/model/message.rs:68`, `rpc/grpc/server/src/request_handler/factory.rs:143-151`). It is an RPC-admission measure, not a consensus measure. Only the gRPC server produces `RouteIsFull` (`factory.rs:149`), so a wRPC submitter always reads 0, and that 0 is not a measurement.
+
+Onset, tips, lag and CPU are node-state or node-CPU measures. The found-minus-realized gap is partly affected, because route-full rejects remove found blocks before they are realized; it is not only route-full (Run 75c GD at 1000 ms had 0 route-full rejects and a gap of 1.64–2.12).
+
+DK versus GD still separates on CPU ms/block and max tips at symmetric 667 ms (Run 76, Holm 0.0317 each) and at symmetric 1000 ms (Run 75 DK against Run 75c GD, Holm 0.0317 each). The four Amendment 9 primary endpoints are coupled: route-full drives part of the gap, and CPU ms/block divides by realized blocks. They are not independent confirmations.
+
+### Miner transport, Runs 73–76
+
+No desk harness for Runs 73–76 is committed in this repository. The committed `.mjs` files are delay proxies, a per-link generator and a self-test.
+
+Committed logs do identify the transport where route-full actually fired, because only gRPC emits that reject:
+
+- Run 73: the raw log extract quotes `kaspa_miner::client` "Failed submitting block: ... route is full". The confirmatory CSV has nonzero route-full in the 500 ms DK trials.
+- Run 75: the raw log extract reports miner route-full lines of 179, 855, 516, 827 and 450, matching the row counts.
+- Run 76: DK trials have miner route-full lines of 69, 31, 1153, 216 and 56.
+
+Runs 74a, 74b and 75c have route-full 0 in every committed row, so their logs do not show the reject. Their transport is **to verify on desk**. An uncommitted Linux copy, `/workspace/dk-study/run29b_timing.mjs`, is a Run 30 copy of the Run 27 desk harness and starts `kaspa-miner` against the gRPC `--rpclisten` ports. It is not committed and it is the star harness, so it is not evidence for Runs 73–76.
+
+### Limits added from the audits
+
+- Onset after about 292 s is not observable in a 300 s window, because onset needs 5 consecutive 2 s samples.
+- Onset was single-node in 6 of 10 Run 73 trials at 500 ms.
+- Binary storm or onset counts hide severity. One Run 76 DK trial carried most of the route-full count.
+- Comparisons across runs are cross-session.
+- Cited reports should be read at their final commit. The Run 75c audit's Run 24 claim was withdrawn in `6c3ae75` for that reason.
+
+The planned response is MC-18 Amendment 23, plan only.

@@ -74,3 +74,9 @@ After the [Run 76 cross-audit](https://github.com/STP-KAS/kaspa-dagknight-study/
 ## Added 2027-01-01, per-link delay preparation
 
 A separate per-link delay proxy and a generator for the corresponding harness copy are prepared for Amendment 22. The original proxy is unchanged. See [stage11/README-perlink.md](stage11/README-perlink.md). Linux loopback self-test only; the generated harness has not yet been applied to the desk copy.
+
+## Endpoint-validity note (2027-01-01, 13:45 Brussels)
+
+`route_full` counts drops on the per-connection gRPC miner SubmitBlock route (`rpc/core/src/model/message.rs:68`, `rpc/grpc/server/src/request_handler/factory.rs:143-151`). It is not a consensus measure. Only gRPC emits it, so a wRPC submitter always reads 0, and that 0 is not a measurement. Onset, tips, lag and CPU are node-state measures. The found-minus-realized gap is partly affected, because dropped submissions are found blocks that were not realized.
+
+DK versus GD still separates on CPU ms/block and max tips at symmetric 667 ms (Run 76) and at symmetric 1000 ms (Run 75 DK against Run 75c GD), Holm 0.0317 on each. The four Amendment 9 primary endpoints are coupled and are not independent confirmations. See the follow-up in [audits/self-audit-2027-01-01.md](audits/self-audit-2027-01-01.md).

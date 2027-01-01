@@ -547,3 +547,58 @@ If time allows fewer than 5 trials per engine, the completed prefix of this orde
   - Any other combination is mixed and inconclusive.
   - Separately report DK vs GD within this run, and per-node results for the two nodes at the ends of the 1000 ms link.
 - **Limit:** the reference star data come from a separate session, so this comparison cannot fully remove session effects. Adding a concurrent star reference arm would require another amendment before launch. Report the session limitation with the result.
+
+
+## Amendment 23 — Plan only: setup gate additions, observer node, and endpoint validity (2027-01-01, 13:45 Brussels, before any trial that uses it)
+
+**Status:** plan only. No trial of this amendment has been run. It does not change the order already set: Run 29b, then Amendment 22 (a) at symmetric 583 ms, then Amendment 22 (b), with Run 72 last. Nothing here starts a run.
+
+This amendment responds to Grok Bot's audit of the self-audit (`67dd00c`) and to the follow-up in [audits/self-audit-2027-01-01.md](self-audit-2027-01-01.md).
+
+### 1. Pre-trial setup gate
+
+Before miners start, the gate already planned for topology, delay settings, log level and engine override also records:
+
+- **Miner transport.** The miner program and whether it submits over gRPC or wRPC, with one evidence line per run: the launch argument that selects the listener, or a committed log line that shows the transport. `route_full` is produced only by the gRPC SubmitBlock route (`rpc/grpc/server/src/request_handler/factory.rs:149`). A wRPC submitter reads 0, and that 0 is not a measurement. If the transport cannot be shown, the run records "to verify on desk" and does not treat route-full 0 as an absence of backpressure.
+- **Onset-window censoring.** Onset needs 5 consecutive 2 s samples, so an onset that starts after about 292 s of a 300 s window cannot be observed. Each trial records whether the window ended with tips at or above the onset threshold but without a completed onset, and reports that as censored rather than as no onset.
+
+Current transport status, from committed files only: Runs 73, 75 and 76 have committed miner route-full lines, which only gRPC produces, so those runs used gRPC. Runs 74a, 74b and 75c have route-full 0 in every committed row, and no desk harness for them is committed, so their transport is **to verify on desk**.
+
+### 2. P2P-only observer node
+
+Add a 4th node with no local miner, connected into the cycle through the delay proxy. It receives blocks only by relay, so it never serves a SubmitBlock call. Its tips, lag against the mined nodes, and orphan counts become endpoints that the miner RPC path cannot produce directly.
+
+Before any analyzed trial, assert and record the observer's peer counts, and record that it has no miner. The observer changes the graph: the three mined nodes no longer have degree 2 everywhere once a fourth peer is attached. The assertion must state the intended peer counts for all four nodes, and the result is scoped to that graph. This is a plan; the wiring is not built here.
+
+### 3. Queue-depth and handler-occupancy counter
+
+Build-diff plan only, for the Run 29b instrumented build. No build is made in this amendment.
+
+- Count, per gRPC connection, the SubmitBlock route queue depth and the number of SubmitBlock handlers busy, sampled on each enqueue, drop and completion.
+- Log a drop with the queue depth at that moment, so a route-full reject can be matched to a full queue.
+- Keep the existing Run 29 timing fields. The new counters are additional.
+
+The purpose is to test the hypothesis that slow virtual processing keeps SubmitBlock handlers busy until that connection's queue of 20 (at 10 BPS) fills. It is not a result.
+
+### 4. Amendment 22 hub-versus-delay decision
+
+Amendment 22 (b) decides hub versus delay mainly from the median DK route-full count against half the star median (125.25), together with onset. Because route-full is an RPC-admission measure, that rule is changed before any Amendment 22 trial:
+
+- The decision uses node-state endpoints first: onset, max tips, and lag, plus the observer node's tips, lag and orphans.
+- Route-full is reported beside them, labelled as RPC admission, and does not decide the question by itself.
+- Onset and route-full are reported separately, not as one combined "onset or route-full" count.
+- The numeric thresholds for the node-state decision are not set here. They must be written in a dated amendment before launch, using the same node-state definitions already recorded.
+
+Amendment 22 (a) at 583 ms likewise reports route-full as RPC admission and reports onset, tips and the observer separately.
+
+### 5. Storm severity
+
+Report storm severity, not only binary storm counts. Severity is the area under the tips curve above the threshold: for each 2 s sample, `max(0, tips - 10) * 2` seconds, summed over the active window. Report it per node and for the mean across nodes, with the binary storm count beside it. A trial with one short excursion and a trial with a long high plateau can share a binary count and differ in this area.
+
+### 6. Read cited reports at their final commit
+
+Any claim that a cited report is missing a result, or that a result belongs to another run, is checked against that report at its final commit, not at an earlier revision. The Run 75c audit's statement about Run 24 was withdrawn in `6c3ae75` because the final Run 24 report contains the pinned repeats at 300 ms and 500 ms.
+
+### 7. Optional local-only larger route queue
+
+Optional, local only, and not for any published binary. In a separate instrumented build, raise the SubmitBlock handler count and queue size above 10 and 20. If route-full falls while tips, onset and CPU stay, route-full is an admission limit downstream of the slowdown. If the node-state backlog shrinks too, dropped submissions were feeding it. This build is not run unless a later dated note says so, and its result would be scoped to that build.
