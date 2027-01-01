@@ -40,3 +40,8 @@
 2. After 10/10 write the Run 30 report against the Amendment 7 decision rule.
 3. 400 ms bracket only if storms appear at 500 ms and not at 300 ms.
 4. Run 29 instrumented build on desk, separate target dir, C: > 20 GB, private devnet only.
+
+## Update 01:26 Brussels, 1 Jan — Run 30 first launch invalid
+- The 01:23 launch inherited ACTIVE_SEC=15 from the desk command session environment. Its first trial (500 ms DK t1) ran only 17 s active and wrote a row; the second trial (300 ms DK t1) was stopped by me at about 01:24 before it wrote a row. Both are invalid and excluded. Files kept on desk as `run30_invalid_shortwindow.jsonl`, `run30-logs-invalid-shortwindow`.
+- `launch_run30.ps1` now sets ACTIVE_SEC=300 explicitly. Relaunched detached at 01:24:32, launcher 37312, harness node 39912. At 01:26 the first trial (500 ms DK t1) was still mining with 3 nodes and 3 miners, so the 300 s window is in effect.
+- Run 30 trial 1 should finish around 01:31. Checkpoint it, and check active_s is about 300 on every row.
