@@ -1,6 +1,6 @@
 # Stage 11 Resume Note
 
-> Updated: 2027-01-01 01:17 Brussels. Sanitized per Standing Rule 15.
+> Updated: 2027-01-01 01:24 Brussels. Sanitized per Standing Rule 15.
 
 ## Done
 - Run 27b desk4 300 ms complete, 20/20. DK storms 0/10, GD 0/10. Study commit `51f9ac5`. tn-master index `e82f649`.
@@ -29,3 +29,14 @@
 ## Measurement note (00:56)
 - GD t8 row blocks=2288 (bps 7.60) but the last active-window series sample has node block counts 2483, 2250, 1826, and desk miners alone logged 2000 submitted. The row's realized count comes from node 1 blockCount after the 90 s settle; node 1's log stops at 00:52:30 while node 2 logs until 00:53:10. Cause not yet known. Report realized BPS for two-host trials alongside the last-sample per-node counts, and treat node-1-based realized BPS as suspect until explained.
 - Per-node last-sample counts diverge in every two-host trial (Mini node consistently lowest), for DK and GD alike, which drives avg lag ~300-380.
+
+## Update 01:24 Brussels, 1 Jan
+- Run 28 finished 20/20 at about 01:22. Harness exited. No trial cut off. Desk private nodes 0 afterwards; Mini private node and miner exited; Mini agent left idle.
+- Run 28: DK storms 2/10 (t6, t10), GD 0/10, Fisher p = 0.474. DK route-full in 9/10 trials, GD 0/10. Report `runs/2027-01-01-run28-stage11-twohost-500ms.md` (`7a6845c`). tn-master index `16fe9a0`.
+- Run 30 launched detached at 01:23 with the fixed order. Launcher PowerShell 49264, harness node 50816. First trial desk4 DK 500 ms t1. Output `stage11/run30_interleaved.jsonl`, logs `stage11/run30-logs`.
+
+## Next (revised)
+1. Checkpoint each Run 30 trial into `runs/2027-01-01-stage11-run30-interleaved.csv` (include tn14_node_cpu_s, tn14_miner_cpu_s, desk_free_ram_gb_start).
+2. After 10/10 write the Run 30 report against the Amendment 7 decision rule.
+3. 400 ms bracket only if storms appear at 500 ms and not at 300 ms.
+4. Run 29 instrumented build on desk, separate target dir, C: > 20 GB, private devnet only.
