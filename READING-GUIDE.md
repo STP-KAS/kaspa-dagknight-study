@@ -32,7 +32,7 @@ The earlier 3-node harness started nodes 2 and 3 with `--connect`, which sets `i
 
 - **Run 76, symmetric 667 ms:** done (`b2c061e`). DK route-full 5/5 and onset 3/5; GD 0/5 on both. Audited in `f0d7617`; hub versus delay is not settled.
 - **GD 1000 ms control:** Run 75c (`d1b4cd7`) is committed and not yet independently audited.
-- **h2 handshake:** inbound `h2 protocol error: error reading a body from connection` during setup remains an open harness issue (Amendment 17).
+- **h2 handshake:** inbound `h2 protocol error: error reading a body from connection` during setup remains an open harness issue (Amendment 17). **2027-01-01, 15:40 Brussels:** the current classification is host-outage candidate, under [Amendment 23](audits/mc-18-stage11-preregistration.md).
 - **BadMerkleRoot:** observed in Stage 10 and later unpinned or delayed trials. Cause not established. Not a vulnerability claim.
 - **Run 29b and Run 72:** not yet run. MC-18 Amendment 21 sets Run 29b to 1000 ms per link on the symmetric 3-cycle ([stage11/run29b-delay-decision.md](stage11/run29b-delay-decision.md)). Amendment 22 plans, after Run 29b, symmetric DK/GD at 583 ms and an asymmetric 500/500/1000 ms 3-cycle with no hub. Run 72 stays last ([pre-registration](audits/mc-18-stage11-preregistration.md)).
 - **New branches, plan only (2027-01-01 self-audit):** not started, and not a change to the Run 29b / Run 72 order.

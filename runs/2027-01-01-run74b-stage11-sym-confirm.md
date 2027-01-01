@@ -84,6 +84,8 @@ Each retry was followed by the symmetric topology before miners started. Two ear
 
 Open harness issue: inbound h2 handshake failures (`h2 protocol error: error reading a body from connection`) occurred during setup on the two failed order-8 attempts, and again on 500 ms trial 7, 500 ms trial 9, and 300 ms trial 9. Cause not established.
 
+**2027-01-01, 15:40 Brussels reclassification:** this h2 handshake issue is a **host-outage candidate until host-side causes are ruled out**. See the Host outages section below.
+
 ## DAG Knight runtime marker
 
 After Run 74b ended, one short symmetric trial at 500 ms was run with `--loglevel=kaspa_consensus=debug`, 60 s active window. It is a marker check, not part of the 20-trial comparison.
@@ -121,3 +123,56 @@ This dated follow-up narrows three sentences in the correction note above. The e
 - Run 74b changed two factors together (it removed the hub and halved the maximum pairwise delay). Run 75 shows that a hub is not necessary for backlog at 1000 ms per link. Run 75 does not separate the two factors at 500 ms: it set all three links to 1000 ms, so its mean pairwise delay is about 1000 ms, against about 667 ms in the 500 ms star, and it had no GHOSTDAG arm. Run 75c is the pre-registered GHOSTDAG control at symmetric 1000 ms.
 
 See [audits/grok-bot-cross-audit-run75.md](../audits/grok-bot-cross-audit-run75.md) (`4c75368`).
+
+## Host outages (2027-01-01, 15:40 Brussels)
+
+Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Every candidate below is first placed in its own **host-outage candidate** category. None is attributed here to DK, GD, the network or TN10. Engine labels only identify the trial. The earlier text and primary analysis are retained. Based on committed files at `b38101f`. For this retrospective check, a block-count stall is an interval of at least 10 s during which a node's block count does not increase between consecutive samples, including decreases. A sampling gap would be an interval greater than 1.5 times the recorded sampling cadence, a non-increasing timestamp, a late start or an early end. Run 71 used a recorded cadence of about 5 s.
+
+| Candidate | Evidence available | Source |
+|---|---|---|
+| Sampling | [`2027-01-01-run74b-stage11-series.csv`](2027-01-01-run74b-stage11-series.csv), 20 trials, 149 samples per trial; first samples 2.5–2.9 s, last samples 300.2–300.7 s; largest interval 2.1 s. No missing, duplicate, out-of-order or late sampling interval was found: every interval is between 2.0 and 2.1 s, and no trial ends early. | [series](2027-01-01-run74b-stage11-series.csv) |
+| 74b order 8, first setup attempt, 07:41:55 Brussels — host-outage candidate | Inbound h2 handshake failure on node 1 according to Amendment 17 (`stage11/RESUME.md` names node 3; the committed records disagree). Topology assertion failed before mining; the harness exited and no trial row was produced. | `audits/mc-18-stage11-preregistration.md`, Amendment 17 |
+| 74b order 8, second setup attempt, 07:51 Brussels — host-outage candidate | Inbound h2 handshake failure on node 3. Topology assertion failed before mining; no trial row was produced. The completed order 8 used no retry. | `audits/mc-18-stage11-preregistration.md`, Amendment 17 |
+| 74b order 15, 500 ms t7 — host-outage candidate | One addPeer retry; handshake failures n1/n2/n3 = 0/1/1. Symmetric topology was reached before mining. | `runs/2027-01-01-run74b-raw-log-extracts.md` |
+| 74b order 17, 500 ms t9 — host-outage candidate | One addPeer retry; handshake failures 1/0/0. Symmetric topology was reached before mining. | `runs/2027-01-01-run74b-raw-log-extracts.md` |
+| 74b order 18, 300 ms t9 — host-outage candidate | One addPeer retry; handshake failures 0/1/0. Symmetric topology was reached before mining. | `runs/2027-01-01-run74b-raw-log-extracts.md` |
+| 74b orders 7–12 — host-outage candidate | Host-load covariate: public TN14 node CPU was 154.06–262.73 s, against about 40–47 s in other trials. This is background-load evidence, not by itself a recorded outage. | this report, TN14 CPU spike |
+| 74b debug-marker trial — no candidate recorded | No anomalies recorded. The report says the marker trial had exited afterwards, with a complete row and no study process still running; no exit code is recorded, and this describes the end of the trial rather than an unexpected exit. | this report, Addendum |
+
+**Checks with no recorded event.** No RPC-timeout line was found in the committed data checked for this run (`runs/2027-01-01-run74b-raw-log-extracts.md`), and no unexpected node or miner exit is recorded for a completed trial. Route-full rejects are miner-RPC admission messages and are kept separate from timeouts. Zero recorded panics or node errors does not establish that miner logs contained no RPC errors. The committed files do not contain per-process exit codes for these trials.
+
+**Host evidence.** Desk free RAM at trial start 10.53–11.02 GB; public TN14 node CPU per trial 36.98–262.73 s. No Windows event log, OOM or kill log, CPU-steal measurement, or continuous host-load and disk record is committed for the candidate events. Host-side causes are therefore **not ruled out**.
+
+### Outage-excluded sensitivity check
+
+Post hoc and descriptive. The primary analysis still includes every completed trial. Medians are shown for continuous endpoints; p-values are two-sided exact Mann-Whitney values, with Holm correction across the four continuous endpoints in each table, and two-sided Fisher exact tests for counts. Dropping stall trials removes trials partly because of the phenomenon being measured, so those exclusions can bias the remaining sample.
+
+**Setup, handshake, resynchronization or log interruption excluded.** Dropped: order 15 (500 ms t7), order 17 (500 ms t9), order 18 (300 ms t9).
+
+| Endpoint | 500 ms | 300 ms | Two-sided exact p | Holm p |
+|---|---:|---:|---:|---:|
+| Route-full rejects | 0 | 0 | 1 | 1 |
+| CPU ms/block | 9.485 | 4.32 | 8.23e-05 | 0.00033 |
+| Found-minus-realized BPS | 0 | 0 | 1 | 1 |
+| Max tips | 4 | 4 | 0.52941 | 1 |
+| Storms | 0/8 | 0/9 | 1 (Fisher) | — |
+| Onset | 0/8 | 0/9 | 1 (Fisher) | — |
+| Remaining trials | 8 | 9 | — | — |
+
+The conclusion is unchanged: only CPU ms/block differs among the four primary endpoints, and no storm or onset occurred.
+
+**Also excluding the TN14 CPU spike in orders 7–12.** Dropped: order 7 (300 ms t5), order 8 (500 ms t3), order 9 (500 ms t4), order 10 (300 ms t6), order 11 (500 ms t5), order 12 (300 ms t7), order 15 (500 ms t7), order 17 (500 ms t9), order 18 (300 ms t9).
+
+| Endpoint | 500 ms | 300 ms | Two-sided exact p | Holm p |
+|---|---:|---:|---:|---:|
+| Route-full rejects | 0 | 0 | 1 | 1 |
+| CPU ms/block | 9.57 | 4.32 | 0.00433 | 0.01732 |
+| Found-minus-realized BPS | 0 | 0 | 1 | 1 |
+| Max tips | 4 | 4 | 0.54545 | 1 |
+| Storms | 0/5 | 0/6 | 1 (Fisher) | — |
+| Onset | 0/5 | 0/6 | 1 (Fisher) | — |
+| Remaining trials | 5 | 6 | — | — |
+
+The conclusion remains unchanged.
+
+[Disclaimer](../DISCLAIMER.md)

@@ -442,6 +442,8 @@ The retry was installed before the second resume at 07:52 Brussels.
 ### Open harness issue
 The two h2 inbound handshake failures are unexplained. They happened during peer setup, before mining, and stopped the batch because the original harness treated a failed setup as fatal. The retry reduces the chance that one failed handshake aborts the remaining plan, but it does not explain the handshake failures. Keep this open.
 
+**2027-01-01, 15:40 Brussels reclassification:** the h2 handshake issue is a **host-outage candidate until host-side causes are ruled out**. See [Amendment 23, section 1](mc-18-stage11-preregistration.md).
+
 
 ## Amendment 18 — Run 75c: symmetric GHOSTDAG control at 1000 ms per link (2027-01-01, 09:48 Brussels, before any symmetric GD 1000 ms trial)
 
@@ -572,6 +574,22 @@ Current transport status: Runs 73, 75 and 76 have committed miner route-full lin
 - Route-full is counted by the `/route is full/` regex at `run74_symmetric.mjs:346` and `run75_marker.mjs:348`.
 
 The route-full count of 0 in these three runs is therefore a gRPC measurement.
+
+**Host-outage capture for future runs (dated note, 2027-01-01, 15:40 Brussels).** Under stp's rule relayed at 15:36 Brussels on 1 January 2027, any gap, stall, missing sample, timeout or dropped session is first classified as **our own host outage**, in a separate host-outage category. Attribute it to DK, GD, the network or TN10 only when host-side causes are ruled out with evidence: OOM or kill logs, CPU steal or load, disk, and sampling gaps. This addition applies starting with the next trial, which is the Amendment 26 repeat, and to every later run, on desk and on Mini. It is a plan; the harness has not been changed by this note.
+
+Before setup starts, verify that the host collector works on every participating host and save a baseline. If required host capture is unavailable, do not start the trial until it is restored or a dated deviation is recorded.
+
+- **Sampler gaps.** Record for every sample the scheduled time, actual start and end time, host, and whether each node responded. Use both monotonic time and UTC. Flag an interval greater than 3 s for the normal 2 s sampler, a missing or empty node value, a duplicate or backwards timestamp, a late first sample, or an early end. Write an explicit missing-sample record instead of silently skipping it. Also flag RPC timeouts in node, miner, proxy and harness logs, failed handshakes, addPeer retries, dropped peer sessions, block counts that do not increase for at least 10 s, and settle timeouts. Keep route-full rejects as their own miner-RPC field.
+- **Process exits.** For every private node, miner, proxy, observer and harness process, record start and exit time, exit code or signal, and whether the stop was planned by the harness, stopped by a guard, or unexpected. Preserve stderr and crash dumps before any restart.
+- **Windows event logs and OOM checks, desk and Mini.** Before and after each trial, query the Windows **System** and **Application** event logs for the period from setup through settle and shutdown. Include unexpected shutdown and reboot (for example System event 41, 6005, 6006, 6008), disk and filesystem errors, application crashes and hangs (for example Application events 1000 and 1002), and Windows Resource-Exhaustion-Detector events for low memory (System event 2004). Also record disk-guard and RAM-guard stops and any operator or harness kill. If a Linux host participates, check its kernel log for OOM kills and record CPU steal; on Windows record CPU load, processor queue length and per-node CPU, and record steal as not available unless the host exposes it.
+- **Memory, CPU and disk, per trial and per host.** Record free physical RAM, commit charge, commit limit and free commit; host CPU utilization and processor queue length; and free disk space on the volumes holding node data and logs, plus disk I/O latency or queue length where available. Capture these before setup, at least every 5 s during setup, the active window and settle, and after shutdown. Write start, minimum free-resource value, maximum load and end value to the trial CSV.
+- **Public TN14 node CPU.** Record the public TN14 node's CPU seconds and the public TN14 miner's CPU seconds separately for each trial on each participating host, with the measurement window. Record missing readings as missing, not zero. Do not stop or change the public nodes.
+
+When an event occurs, the harness writes a separate host-outage record with the trial, phase, time, event type, duration and links to the saved local evidence. Preserve the record even if setup fails before a trial row exists. After the trial, publish sanitized counts and timestamps only, per Rule 15; raw Windows event logs may contain hostnames, usernames or addresses and are not committed unsanitized.
+
+Every future run report has a separate **Host outages** section. A candidate remains in that category until a dated review cites the host evidence that rules host causes out. Missing host telemetry does not rule them out. Keep all completed trials in the primary analysis unless the pre-registration says otherwise, and add a post hoc sensitivity check with affected trials removed.
+
+**h2 handshake reclassification (2027-01-01, 15:40 Brussels).** The open h2 inbound handshake issue from Amendment 17 is a **host-outage candidate until host-side causes are ruled out**. This covers the two failed Run 74b order-8 setup attempts, the addPeer retries in Run 74b orders 15, 17 and 18, and Run 75 trial 2.
 
 ### 2. P2P-only observer node
 

@@ -136,3 +136,55 @@ This dated follow-up narrows three sentences in the correction note above. The e
 - Run 74b changed two factors together (it removed the hub and halved the maximum pairwise delay). Run 75 shows that a hub is not necessary for backlog at 1000 ms per link. Run 75 does not separate the two factors at 500 ms: it set all three links to 1000 ms, so its mean pairwise delay is about 1000 ms, against about 667 ms in the 500 ms star, and it had no GHOSTDAG arm. Run 75c is the pre-registered GHOSTDAG control at symmetric 1000 ms.
 
 See [audits/grok-bot-cross-audit-run75.md](../audits/grok-bot-cross-audit-run75.md) (`4c75368`).
+
+## Host outages (2027-01-01, 15:40 Brussels)
+
+Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Every candidate below is first placed in its own **host-outage candidate** category. None is attributed here to DK, GD, the network or TN10. Engine labels only identify the trial. The earlier text and primary analysis are retained. Based on committed files at `b38101f`. For this retrospective check, a block-count stall is an interval of at least 10 s during which a node's block count does not increase between consecutive samples, including decreases. A sampling gap would be an interval greater than 1.5 times the recorded sampling cadence, a non-increasing timestamp, a late start or an early end. Run 71 used a recorded cadence of about 5 s.
+
+| Candidate | Evidence available | Source |
+|---|---|---|
+| Sampling | [`2027-01-01-run73-stage11-series.csv`](2027-01-01-run73-stage11-series.csv), 20 trials, 149–150 samples per trial; first samples 2.5 s, last samples 300.1–302 s; largest interval 2.1 s. No missing, duplicate, out-of-order or late sampling interval was found: every interval is between 2.0 and 2.1 s, and no trial ends early. | [series](2027-01-01-run73-stage11-series.csv) |
+| 73 order 10, 500 ms t5 — host-outage candidate | 11 IBD lines; 0 panics and 0 errors recorded. Listed as a resynchronization candidate. | `runs/2027-01-01-run73-stage11-metadata.csv` |
+| order 2 (500 ms t1) — host-outage candidate | Block-count stall: n3 1 interval. Longest n3, 283.8–293.9 s (10.1 s), series line 292. | [series](2027-01-01-run73-stage11-series.csv) |
+| order 5 (500 ms t2) — host-outage candidate | Block-count stall: n1 2 intervals. Longest n1, 287.9–302 s (14.1 s), series line 743. | [series](2027-01-01-run73-stage11-series.csv) |
+| order 6 (500 ms t3) — host-outage candidate | Block-count stall: n3 4 intervals. Longest n3, 111–135.1 s (24.1 s), series line 805. | [series](2027-01-01-run73-stage11-series.csv) |
+| order 9 (500 ms t4) — host-outage candidate | Block-count stall: n1 3, n2 2, n3 3 intervals. Longest n1, 259.7–301.9 s (42.2 s), series line 1329. All three nodes simultaneously: 1 interval, longest 12.1 s. | [series](2027-01-01-run73-stage11-series.csv) |
+| order 10 (500 ms t5) — host-outage candidate | Block-count stall: n1 1 interval. Longest n1, 273.8–285.8 s (12 s), series line 1486. | [series](2027-01-01-run73-stage11-series.csv) |
+| order 13 (500 ms t6) — host-outage candidate | Block-count stall: n1 3, n3 1 interval. Longest n3, 247.7–302 s (54.3 s), series line 1923. | [series](2027-01-01-run73-stage11-series.csv) |
+| order 15 (500 ms t7) — host-outage candidate | Block-count stall: n1 4, n2 4, n3 2 intervals. Longest n2, 207.5–259.7 s (52.2 s), series line 2203. All three nodes simultaneously: 3 intervals, longest 28.1 s. | [series](2027-01-01-run73-stage11-series.csv) |
+| order 16 (500 ms t8) — host-outage candidate | Block-count stall: n1 1, n3 3 intervals. Longest n1, 215.6–275.9 s (60.3 s), series line 2357. | [series](2027-01-01-run73-stage11-series.csv) |
+| order 17 (500 ms t9) — host-outage candidate | Block-count stall: n1 4, n2 4 intervals. Longest n2, 231.5–275.7 s (44.2 s), series line 2514. | [series](2027-01-01-run73-stage11-series.csv) |
+| order 19 (500 ms t10) — host-outage candidate | Block-count stall: n1 3, n2 1 interval. Longest n1, 273.8–301.9 s (28.1 s), series line 2835. | [series](2027-01-01-run73-stage11-series.csv) |
+| Settle timeout — host-outage candidate | 7 of 20 trials did not converge within the 90 s settle window: order 5 (500 ms t2), order 6 (500 ms t3), order 9 (500 ms t4), order 10 (500 ms t5), order 15 (500 ms t7), order 16 (500 ms t8), order 17 (500 ms t9). | [metadata CSV](2027-01-01-run73-stage11-metadata.csv) |
+
+**Checks with no recorded event.** No RPC-timeout line was found in the committed data checked for this run (`runs/2027-01-01-run73-raw-log-extracts.md`), and no unexpected node or miner exit is recorded for a completed trial. Route-full rejects are miner-RPC admission messages and are kept separate from timeouts. Zero recorded panics or node errors does not establish that miner logs contained no RPC errors. The committed files do not contain per-process exit codes for these trials.
+
+**Host evidence.** No per-trial host resource measurements are committed for this run. No Windows event log, OOM or kill log, CPU-steal measurement, or continuous host-load and disk record is committed for the candidate events. Host-side causes are therefore **not ruled out**.
+
+### Outage-excluded sensitivity check
+
+Post hoc and descriptive. The primary analysis still includes every completed trial. Medians are shown for continuous endpoints; p-values are two-sided exact Mann-Whitney values, with Holm correction across the four continuous endpoints in each table, and two-sided Fisher exact tests for counts. Dropping stall trials removes trials partly because of the phenomenon being measured, so those exclusions can bias the remaining sample.
+
+**Setup, handshake, resynchronization or log interruption excluded.** Dropped: order 10 (500 ms t5).
+
+| Endpoint | 500 ms | 300 ms | Two-sided exact p | Holm p |
+|---|---:|---:|---:|---:|
+| Route-full rejects | 253 | 0 | 2.17e-05 | 8.66e-05 |
+| CPU ms/block | 104.33 | 4.055 | 2.17e-05 | 8.66e-05 |
+| Found-minus-realized BPS | 1.12 | 0 | 2.17e-05 | 8.66e-05 |
+| Max tips | 55 | 4 | 2.17e-05 | 8.66e-05 |
+| Storms | 3/9 | 0/10 | 0.08669 (Fisher) | — |
+| Onset | 9/9 | 0/10 | 1.08e-05 (Fisher) | — |
+| Remaining trials | 9 | 10 | — | — |
+
+The confirmatory conclusion is unchanged: all four primary endpoints remain higher at 500 ms with Holm-adjusted p < 0.05.
+
+**Also excluding block-count or processing stalls.** Dropped: order 2 (500 ms t1), order 5 (500 ms t2), order 6 (500 ms t3), order 9 (500 ms t4), order 10 (500 ms t5), order 13 (500 ms t6), order 15 (500 ms t7), order 16 (500 ms t8), order 17 (500 ms t9), order 19 (500 ms t10).
+
+No trials remain for 500 ms. The original comparison cannot be made on the remaining data; **not assessable**.
+
+**Also excluding settle timeouts.** Remaining trials: 500 ms 0, 300 ms 10.
+
+At least one arm has no trials left, so **the comparison cannot be assessed** in this broadest check.
+
+[Disclaimer](../DISCLAIMER.md)

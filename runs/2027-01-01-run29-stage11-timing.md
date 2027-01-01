@@ -104,3 +104,33 @@ This dated follow-up narrows three sentences in the correction note above. The e
 - Run 74b changed two factors together (it removed the hub and halved the maximum pairwise delay). Run 75 shows that a hub is not necessary for backlog at 1000 ms per link. Run 75 does not separate the two factors at 500 ms: it set all three links to 1000 ms, so its mean pairwise delay is about 1000 ms, against about 667 ms in the 500 ms star, and it had no GHOSTDAG arm. Run 75c is the pre-registered GHOSTDAG control at symmetric 1000 ms.
 
 See [audits/grok-bot-cross-audit-run75.md](../audits/grok-bot-cross-audit-run75.md) (`4c75368`).
+
+## Host outages (2027-01-01, 15:40 Brussels)
+
+Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Every candidate below is first placed in its own **host-outage candidate** category. None is attributed here to DK, GD, the network or TN10. Engine labels only identify the trial. The earlier text and primary analysis are retained. Based on committed files at `b38101f`. For this retrospective check, a block-count stall is an interval of at least 10 s during which a node's block count does not increase between consecutive samples, including decreases. A sampling gap would be an interval greater than 1.5 times the recorded sampling cadence, a non-increasing timestamp, a late start or an early end. Run 71 used a recorded cadence of about 5 s.
+
+| Candidate | Evidence available | Source |
+|---|---|---|
+| Sampling | no per-sample time series is committed for this run, so missing or late 2 s samples cannot be checked. This is a limit of the record, not evidence that sampling was complete. | — |
+| All 3 Run 29 DK trials — host-outage candidate | `resolve_virtual()` calls longer than 1 s: DK t1 75, t2 31, t3 59; longest 36.7 s, 62.9 s and 25.8 s respectively. GD had none longer than 1 s. | this report, Timer sums |
+| Settle timeout — host-outage candidate | 6 of 6 trials did not converge within the 90 s settle window: DK t1, GD t1, DK t2, GD t2, DK t3, GD t3. | [trial CSV](2027-01-01-run29-stage11-timing.csv) |
+
+**Checks with no recorded event.** No RPC-timeout line was found in the committed data checked for this run (the trial CSV and this report), and no unexpected node or miner exit is recorded for a completed trial. Route-full rejects are miner-RPC admission messages and are kept separate from timeouts. Zero recorded panics or node errors does not establish that miner logs contained no RPC errors. The committed files do not contain per-process exit codes for these trials.
+
+**Host evidence.** No per-trial host resource measurements are committed for this run. No Windows event log, OOM or kill log, CPU-steal measurement, or continuous host-load and disk record is committed for the candidate events. Host-side causes are therefore **not ruled out**.
+
+### Outage-excluded sensitivity check
+
+Post hoc and descriptive. The primary analysis still includes every completed trial. Medians are shown for continuous endpoints; p-values are two-sided exact Mann-Whitney values, with Holm correction across the four continuous endpoints in each table, and two-sided Fisher exact tests for counts. Dropping stall trials removes trials partly because of the phenomenon being measured, so those exclusions can bias the remaining sample.
+
+**Also excluding block-count or processing stalls.** Dropped: DK t1, DK t2, DK t3.
+
+No trials remain for DK. The original comparison cannot be made on the remaining data; **not assessable**.
+
+H6 remains neither supported nor revised, because the same instrument limitations apply regardless of these trials.
+
+**Also excluding settle timeouts.** Remaining trials: DK 0, GD 0.
+
+At least one arm has no trials left, so **the comparison cannot be assessed** in this broadest check.
+
+[Disclaimer](../DISCLAIMER.md)

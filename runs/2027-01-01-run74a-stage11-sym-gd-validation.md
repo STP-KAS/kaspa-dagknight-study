@@ -41,3 +41,24 @@ Diagnostic checks rule out the proxy and peer topology as the cause:
 ## Correction (2027-01-01, 09:20 Brussels)
 
 Trial 3 in the table above previously said started `2027-01-01T05:57:17Z` and average tips `1.98`. The CSV, which matches the trial JSONL, is the source of truth: started `2027-01-01T05:57:24.593Z` and average tips `1.95`. The table now uses those CSV values. The pass-criteria evaluation is unchanged.
+
+## Host outages (2027-01-01, 15:40 Brussels)
+
+Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Every candidate below is first placed in its own **host-outage candidate** category. None is attributed here to DK, GD, the network or TN10. Engine labels only identify the trial. The earlier text and primary analysis are retained. Based on committed files at `b38101f`. For this retrospective check, a block-count stall is an interval of at least 10 s during which a node's block count does not increase between consecutive samples, including decreases. A sampling gap would be an interval greater than 1.5 times the recorded sampling cadence, a non-increasing timestamp, a late start or an early end. Run 71 used a recorded cadence of about 5 s.
+
+| Candidate | Evidence available | Source |
+|---|---|---|
+| Sampling | no per-sample time series is committed for this run, so missing or late 2 s samples cannot be checked. This is a limit of the record, not evidence that sampling was complete. | — |
+| 74a trials 2 and 3 — host-outage candidate | Node-1 drift of unexplained cause. Trial 2 had node-1 orphans of 147 versus 67 and 82 on the other nodes. No sampling series is committed. The earlier report's checks of proxy traffic and node CPU do not rule out all host-side causes. | this report, Self-critique |
+
+**Checks with no recorded event.** No RPC-timeout line was found in the committed data checked for this run (the trial CSV and this report), and no unexpected node or miner exit is recorded for a completed trial. Route-full rejects are miner-RPC admission messages and are kept separate from timeouts. Zero recorded panics or node errors does not establish that miner logs contained no RPC errors. The committed files do not contain per-process exit codes for these trials.
+
+**Host evidence.** Desk free RAM at trial start 10.55–10.62 GB; public TN14 node CPU per trial 38.25–44.5 s. No Windows event log, OOM or kill log, CPU-steal measurement, or continuous host-load and disk record is committed for the candidate events. Host-side causes are therefore **not ruled out**.
+
+### Outage-excluded sensitivity check
+
+Post hoc and descriptive. The primary analysis still includes every completed trial. Medians are shown for continuous endpoints; p-values are two-sided exact Mann-Whitney values, with Holm correction across the four continuous endpoints in each table, and two-sided Fisher exact tests for counts. Dropping stall trials removes trials partly because of the phenomenon being measured, so those exclusions can bias the remaining sample.
+
+**Dropping trials 2 and 3 (node-1 drift).** Only trial 1 remains. Its pairwise medians are 4, 14 and 12 blocks, and its relay max/min ratio is 1.0387. Trial 1 on its own meets the numerical criteria, but the three-trial validation median cannot be reproduced. With this exclusion the original validation reading is **not reproducible at the planned sample size**.
+
+[Disclaimer](../DISCLAIMER.md)

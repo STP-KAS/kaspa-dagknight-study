@@ -95,3 +95,63 @@ This dated follow-up narrows three sentences in the correction note above. The e
 - Run 74b changed two factors together (it removed the hub and halved the maximum pairwise delay). Run 75 shows that a hub is not necessary for backlog at 1000 ms per link. Run 75 does not separate the two factors at 500 ms: it set all three links to 1000 ms, so its mean pairwise delay is about 1000 ms, against about 667 ms in the 500 ms star, and it had no GHOSTDAG arm. Run 75c is the pre-registered GHOSTDAG control at symmetric 1000 ms.
 
 See [audits/grok-bot-cross-audit-run75.md](../audits/grok-bot-cross-audit-run75.md) (`4c75368`).
+
+## Host outages (2027-01-01, 15:40 Brussels)
+
+Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Every candidate below is first placed in its own **host-outage candidate** category. None is attributed here to DK, GD, the network or TN10. Engine labels only identify the trial. The earlier text and primary analysis are retained. Based on committed files at `b38101f`. For this retrospective check, a block-count stall is an interval of at least 10 s during which a node's block count does not increase between consecutive samples, including decreases. A sampling gap would be an interval greater than 1.5 times the recorded sampling cadence, a non-increasing timestamp, a late start or an early end. Run 71 used a recorded cadence of about 5 s.
+
+| Candidate | Evidence available | Source |
+|---|---|---|
+| Sampling | [`2027-01-01-run71-stage11-twohost-series.csv`](2027-01-01-run71-stage11-twohost-series.csv), 20 trials, 59 samples per trial; first samples 10–10.4 s, last samples 300.5–301.1 s; largest interval 5.6 s. The committed Run 71 series is recorded at about 5 s intervals, starting at 10.0–10.4 s. No individual interval exceeds 7.5 s. It does not provide 2 s samples, so shorter gaps cannot be checked. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| 71 GD t8 — host-outage candidate | Node 1 log stops at 00:52:30 Brussels, 40 s before node 2 at 00:53:10; post-settle block count is anomalous. No exit code was recorded, so a process exit is possible but not shown. | this report, Realized BPS measurement |
+| Agent interruption, 31 Dec about 23:58 Brussels — host-outage candidate | The detached harness survived; no trial was cut off. | `stage11/RESUME.md` |
+| DK t1 — host-outage candidate | Block-count stall: n2 2 intervals. Longest n2, 215.9–291 s (75.1 s), series line 43. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| DK t2 — host-outage candidate | Block-count stall: n2 1 interval. Longest n2, 285.7–295.7 s (10 s), series line 175. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| DK t3 — host-outage candidate | Block-count stall: n1 2, n3 1 interval. Longest n1, 260.9–301 s (40.1 s), series line 229. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| DK t4 — host-outage candidate | Block-count stall: n2 2 intervals. Longest n2, 200.5–210.6 s (10.1 s), series line 276. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| DK t5 — host-outage candidate | Block-count stall: n2 4 intervals. Longest n2, 190.5–215.7 s (25.2 s), series line 333. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| DK t6 — host-outage candidate | Block-count stall: n1 3, n2 4 intervals. Longest n1, 140.5–186.1 s (45.6 s), series line 382. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| DK t7 — host-outage candidate | Block-count stall: n2 2 intervals. Longest n2, 235.6–300.9 s (65.3 s), series line 460. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| DK t9 — host-outage candidate | Block-count stall: n2 2 intervals. Longest n2, 275.6–300.6 s (25 s), series line 586. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| DK t10 — host-outage candidate | Block-count stall: n1 5, n3 3 intervals. Longest n1, 235.9–270.7 s (34.8 s), series line 106. | [series](2027-01-01-run71-stage11-twohost-series.csv) |
+| Settle timeout — host-outage candidate | 20 of 20 trials did not converge within the 90 s settle window: DK t1, GD t1, DK t2, GD t2, DK t3, GD t3, DK t4, GD t4, DK t5, GD t5, DK t6, GD t6, DK t7, GD t7, DK t8, GD t8, DK t9, GD t9, DK t10, GD t10. | [trial CSV](2026-12-31-run71-stage11-twohost-500ms.csv) |
+
+**Checks with no recorded event.** No RPC-timeout line was found in the committed data checked for this run (the trial CSV and this report), and no unexpected node or miner exit is recorded for a completed trial. Route-full rejects are miner-RPC admission messages and are kept separate from timeouts. Zero recorded panics or node errors does not establish that miner logs contained no RPC errors. The committed files do not contain per-process exit codes for these trials.
+
+**Host evidence.** Mini minimum RAM 3.49–4.62 GB; the [Mini pre-run note](../stage11/mini-tn14-ram-scale-note.md) records low Mini memory at 21:06 on 31 Dec, before this run; a controlled restart restored it, and the public TN14 miner exited during that restart. This was before the trials. No Windows event log, OOM or kill log, CPU-steal measurement, or continuous host-load and disk record is committed for the candidate events. Host-side causes are therefore **not ruled out**.
+
+### Outage-excluded sensitivity check
+
+Post hoc and descriptive. The primary analysis still includes every completed trial. Medians are shown for continuous endpoints; p-values are two-sided exact Mann-Whitney values, with Holm correction across the four continuous endpoints in each table, and two-sided Fisher exact tests for counts. Dropping stall trials removes trials partly because of the phenomenon being measured, so those exclusions can bias the remaining sample.
+
+**Setup, handshake, resynchronization or log interruption excluded.** Dropped: GD t8.
+
+| Endpoint | DK | GD | Two-sided exact p | Holm p |
+|---|---:|---:|---:|---:|
+| CPU ms/block | 50.27 | 4.62 | 2.17e-05 | 8.66e-05 |
+| Max tips | 36.5 | 3 | 2.17e-05 | 8.66e-05 |
+| Average tips | 4.38 | 1.77 | 2.17e-05 | 8.66e-05 |
+| Average lag | 322.05 | 355.7 | 0.1564 | 0.1564 |
+| Storms | 2/10 | 0/9 | 0.47368 (Fisher) | — |
+| Remaining trials | 10 | 9 | — | — |
+
+DK storms remain 2/10; GD storms remain 0/9. The conclusion is unchanged.
+
+**Also excluding block-count or processing stalls.** Dropped: DK t1, DK t2, DK t3, DK t4, DK t5, DK t6, DK t7, GD t8, DK t9, DK t10.
+
+| Endpoint | DK | GD | Two-sided exact p | Holm p |
+|---|---:|---:|---:|---:|
+| CPU ms/block | 30.67 | 4.62 | 0.2 | 0.8 |
+| Max tips | 14 | 3 | 0.2 | 0.8 |
+| Average tips | 2.07 | 1.77 | 0.2 | 0.8 |
+| Average lag | 376 | 355.7 | 0.6 | 0.8 |
+| Storms | 0/1 | 0/9 | 1 (Fisher) | — |
+| Remaining trials | 1 | 9 | — | — |
+
+Only DK t8 remains against the GD trials. Storm counts become DK 0/1 and GD 0/9; the remaining values cannot support the earlier DK/GD comparison. **The remaining sample does not establish the earlier contrast.**
+
+**Also excluding settle timeouts.** Remaining trials: DK 0, GD 0.
+
+At least one arm has no trials left, so **the comparison cannot be assessed** in this broadest check.
+
+[Disclaimer](../DISCLAIMER.md)

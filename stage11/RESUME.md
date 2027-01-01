@@ -168,7 +168,7 @@
 - Next: let Run 74b finish, write full report, then Run 75, then Run 29b at the delay where DK shows backlog, then Run 72 with fixed topology.
 
 ## Checkpoint 08:29 Brussels 1 Jan
-- Amendment 17 (`5d883e4`) records the mid-run addPeer retry as a deviation, and logs the two h2 handshake failures as an open harness issue.
+- **[2027-01-01, 15:40 Brussels: h2 handshake is a host-outage candidate until host-side causes are ruled out]** Amendment 17 (`5d883e4`) records the mid-run addPeer retry as a deviation, and logs the two h2 handshake failures as an open harness issue.
 - Run 74b is 13/20. Harness node 31684 still running. No `PEER_TOPO_RETRY` line in the console since the retry was installed. Every completed trial so far: route-full 0, storm false, onset none, max tips 4 or 5.
 - 500 ms CPU ms/block so far: 7.44, 9.70, 6.62, 9.93, 9.40, 9.57. 300 ms: 4.32, 4.32, 4.38, 3.92, 4.38, 4.19, 4.46.
 - Public TN14 node CPU seconds rose during orders 7–12 (154 to 263) and fell back to 41.77 on order 13. Miner CPU stayed about 2396. Note in the final report; not yet a verdict.

@@ -19,3 +19,15 @@ Limits:
 ## Follow-up (2027-01-01, 12:07 Brussels)
 
 The DK marker-only trial proves that DK was on in that one trial only. It does not prove DK activation in the five primary DK trials. The GD marker-only trial shows that the marker was absent in that one GD trial.
+
+## Host outages (2027-01-01, 15:40 Brussels)
+
+Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Any gap, stall, missing sample, timeout or dropped session is first recorded as a **host-outage candidate**. No other cause is assigned unless host-side causes are ruled out with evidence.
+
+Both marker-only trials recorded 0 retries and the symmetric topology on all three nodes. No sampling series or log extract is committed. The DK trial ended without converging within the settle window; that settle timeout is a **host-outage candidate**, while the GD trial converged. If that DK trial is excluded, the marker result rests only on the GD trial, and DK activation cannot be shown by the remaining trial.
+
+**Host evidence.** No time series, per-trial exit codes, Windows event logs, OOM or kill logs, CPU load or steal records, memory time series, or disk records are committed for these marker trials. The absence of a recorded event in this short note does not show that no event occurred.
+
+**Sensitivity check.** Excluding the DK marker-only trial because of its settle timeout leaves only the GD trial. The remaining trial still shows that the DK marker was absent in that GD trial, but it **cannot show DK activation**. The comparison between the two marker trials therefore depends on retaining the DK trial.
+
+[Disclaimer](../DISCLAIMER.md)
