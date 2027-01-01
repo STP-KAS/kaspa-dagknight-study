@@ -148,11 +148,15 @@ Dated note under stp's rule relayed at 15:36 Brussels on 1 January 2027. Every c
 
 ### Tier H1 — measurement or session failures
 
+**Dated Windows-host evidence (2027-01-01, 15:53 Brussels).** [Desk and Mini investigation](../audits/host-outage-investigation-desk-mini-2027-01-01.md): 11 informational desk Time-Service events (35/37) overlap order 9 (500 ms t4), order 10 (500 ms t5), order 15 (500 ms t7). These report time synchronization, not a clock jump; the maximum recorded desk clock change in the investigation window was 6 ms. No sleep, restart, hardware, disk or application-crash event overlaps this run. Tier H1 remains a host-outage candidate until other host causes are ruled out.
+
 | Candidate | Evidence available | Source |
 |---|---|---|
 | Sampling | [`2027-01-01-run73-stage11-series.csv`](2027-01-01-run73-stage11-series.csv), 20 trials, 149–150 samples per trial; first samples 2.5 s, last samples 300.1–302 s; largest interval 2.1 s. No missing, duplicate, out-of-order or late sampling interval was found: every interval is between 2.0 and 2.1 s, and no trial ends early. | [series](2027-01-01-run73-stage11-series.csv) |
 
 ### Tier H2 — node-state stalls
+
+**Dated Windows-host evidence (2027-01-01, 15:53 Brussels).** [Desk and Mini investigation](../audits/host-outage-investigation-desk-mini-2027-01-01.md): 11 informational desk Time-Service events (35/37) overlap order 9 (500 ms t4), order 10 (500 ms t5), order 15 (500 ms t7). These report time synchronization, not a clock jump; the maximum recorded desk clock change in the investigation window was 6 ms. No sleep, restart, hardware, disk or application-crash event overlaps this run. In order 9, the two time-sync events occurred during flat block-count intervals that had begun on node 1 before those events; this is temporal overlap only. Tier H2 remains a host-outage candidate until other host causes are ruled out.
 
 | Candidate | Evidence available | Source |
 |---|---|---|
