@@ -49,3 +49,4 @@
 ## Update 01:32 Brussels, 1 Jan
 - Run 30 relaunch healthy: order 1 (500 ms DK t1) active_s 302, avg tips 9.02 (no storm, close to cut), max 53, route-full 339, CPU 144.98 ms/block, realized 6.58, found 7.83. Checkpoint `runs/2027-01-01-stage11-run30-interleaved.csv`.
 - Amendment 8 (plan only, Run 31 two-host factor separation) committed `98ffa18`.
+- 01:39: order 2 (300 ms DK t1) active_s 302, avg tips 1.91, route-full 0, CPU 4.69, realized 8.41. Checkpointed.
