@@ -1,0 +1,4 @@
+trial,started_utc,active_s,bps,found_bps,route_full,cpu_ms_per_blk,avg_tips,max_tips,avg_lag,max_lag,med_abs_n1_n2,med_abs_n1_n3,med_abs_n2_n3,med_signed_n1_n2,med_signed_n1_n3,med_signed_n2_n3,n1_relay_act,n2_relay_act,n3_relay_act,relay_max_min_ratio,n1_orphans_act,n2_orphans_act,n3_orphans_act,converged,settle_ms,tn14_node_cpu_s,tn14_miner_cpu_s,desk_free_ram_gb_start
+1,2027-01-01T05:46:10.200Z,301,8.16,8.16,0,4.04,1.98,4,19.3,55,4,14,12,-1,5,5,1502,1446,1448,1.0387,69,94,87,true,22634,38.25,2397.58,10.55
+2,2027-01-01T05:51:43.368Z,301,8.18,8.18,0,3.59,1.97,4,51.6,129,45,39,9,-45,-39,6,1340,1523,1438,1.1366,147,67,82,true,30697,44.5,2395.86,10.62
+3,2027-01-01T05:57:24.593Z,301,8.36,8.36,0,3.53,1.95,4,36.6,82,22,22,18,-17,-8,17,1421,1516,1542,1.0852,95,81,87,true,19772,42.19,2397.61,10.62
