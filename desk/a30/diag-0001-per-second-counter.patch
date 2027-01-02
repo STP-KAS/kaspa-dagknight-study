@@ -1,0 +1,36 @@
+diff --git a/consensus/src/pipeline/monitor.rs b/consensus/src/pipeline/monitor.rs
+index 1333c99..e66d94f 100644
+--- a/consensus/src/pipeline/monitor.rs
++++ b/consensus/src/pipeline/monitor.rs
+@@ -31,14 +31,30 @@ impl ConsensusMonitor {
+         let mut last_snapshot = self.counters.snapshot();
+         let mut last_log_time = Instant::now();
+         let snapshot_interval = 10;
++        // diag-0001: emit the cumulative processed-block counter once per second.
++        let diag_start = Instant::now();
++        let mut diag_seq: u64 = 0;
++        let mut diag_ticks: u64 = 0;
+         loop {
+-            if let TickReason::Shutdown = self.tick_service.tick(Duration::from_secs(snapshot_interval)).await {
++            if let TickReason::Shutdown = self.tick_service.tick(Duration::from_secs(1)).await {
+                 // Let the system print final logs before exiting
+                 tokio::time::sleep(Duration::from_millis(500)).await;
+                 break;
+             }
+ 
+             let snapshot = self.counters.snapshot();
++            diag_seq += 1;
++            diag_ticks += 1;
++            info!(
++                "A30PROC seq={} uptime_ms={} body_counts={} header_counts={}",
++                diag_seq,
++                diag_start.elapsed().as_millis(),
++                snapshot.body_counts,
++                snapshot.header_counts
++            );
++            if diag_ticks % snapshot_interval != 0 {
++                continue;
++            }
+             if snapshot == last_snapshot {
+                 // No update, avoid printing useless info
+                 last_log_time = Instant::now();

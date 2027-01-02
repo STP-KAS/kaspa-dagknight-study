@@ -1,0 +1,30 @@
+# Amendment 30 desk files (DRAFT)
+
+> Experimental. [Disclaimer](../../DISCLAIMER.md). Closed private devnet on desk only. Not mainnet and not public TN14. Sanitized per Standing Rule 15.
+
+Prepared 2027-01-02 (Europe/Brussels, UTC+1) for [Amendment 30](../../docs/amendments/amendment-30-draft-dk-confirmatory.md), which is still **DRAFT**. Nothing here has been run on desk. Amendment 29 Stage 2 data were not read.
+
+| File | Purpose |
+|---|---|
+| [diag-0001-per-second-counter.patch](diag-0001-per-second-counter.patch) | Diagnostic-only patch. The consensus monitor wakes every 1 s and logs `A30PROC seq=N uptime_ms=N body_counts=N header_counts=N`. Applies cleanly to rusty-kaspa `9e26640` and to `9e26640` + v2.1 (`0003`). SHA-256 `9C489DF45630226188254AA1F9939F819B4CA666E4F594EA561ED457B5040861`. |
+| [build_a30_diag.ps1](build_a30_diag.ps1) | Builds both release binaries in separate worktrees and target directories, cleans `kaspa-consensus` first, checks that `A30PROC` is in both binaries and `DK post-sink pick:` only in the v2.1 binary, and writes `a30-binary-hashes.json`. |
+| [preflight_a30_counter.ps1](preflight_a30_counter.ps1) | Starts each binary alone for 30 s and checks that `A30PROC` is per second. Loopback ports are taken from environment variables. |
+| [launch_a30.ps1](launch_a30.ps1) | Runs the committed schedule one trial at a time. Before each trial it checks the binary SHA-256 against the manifest and stops on mismatch. Also checks the disk-guard stop file and free space. `-Preflight` runs one block and writes to separate pre-flight outputs. |
+| [run_a30.sanitized.mjs](run_a30.sanitized.mjs) | Harness derived from the Amendment 29 harness. Fixed 900 s settle, per-second samples, primary field, quiescence and busy flags, `A30PROC` parsing, binary hash checks before launch and on the running node processes. Sanitized copy: user name, devnet addresses and ports replaced, so it is not directly runnable. Syntax-checked only, not run. |
+| [analyze_a30.py](analyze_a30.py) | Pre-committed analyzer. `--selftest` uses synthetic data only. |
+
+## Linux-box verification of diag-0001
+
+- Applied cleanly to a clean `9e26640` worktree and to `9e26640` + `0003`.
+- Both release `kaspad` builds compiled.
+- Each binary ran alone on a private devnet for 15–25 s. Baseline + diag: 24 `A30PROC` lines, intervals 1.001–1.002 s. v2.1 + diag: 14 lines, intervals 1.000–1.002 s. `seq` consecutive in both.
+- Build note: with a shared Cargo target directory, the first v2.1 + diag build reused a stale `kaspa-consensus` library and produced a binary identical to the baseline + diag build. Touching the changed sources forced a rebuild. The desk build script therefore uses separate target directories and cleans `kaspa-consensus`, and checks binary markers and that the two hashes differ.
+- Linux-box hashes are not the desk hashes and are not used for launch.
+
+## Analyzer input
+
+One JSON object per trial in the JSONL, with at least `mode` (`GD`, `DK`, `DK21`), `trial`, `block`, `position`, `trial_id`, and `sinks_equal_at_fixed_settle_900s`. Optional: `primary_missing_reason`, `interrupted`, `interruption_reason`, `replacement_of`, `preflight`, `cpu_ms_per_blk`, `max_tips`, `busy_at_fixed_time`, `vp_quiescent_before_fixed_time`, `time_to_stable_agreement_ms`, `stable_agreement_censored`, `sink_change_classes`, v2.1 fallback counters.
+
+With `--series-dir DIR`, the analyzer reads `DIR/<trial_id>/settle_series.json` and, if present, `DIR/<trial_id>/a30proc_series.json`, and recomputes the primary value from the series. The harness currently writes series under its own log directory names, so this mapping is still to be added.
+
+Rows marked `preflight`, `interrupted`, or named by another row's `replacement_of` are not counted. If any arm has fewer than 15 counted trials, the analyzer refuses unless `--allow-incomplete` is given, and then reports best/worst sensitivity for missing slots.
