@@ -143,9 +143,9 @@ class WinProcHelper {
 
 const winHelper = new WinProcHelper();
 
-function httpJson(port) {
+function httpJson(port, requestPath = "/stats") {
   return new Promise((resolve) => {
-    const req = http.get({ host: "127.0.0.1", port, path: "/stats" }, (res) => {
+    const req = http.get({ host: "127.0.0.1", port, path: requestPath }, (res) => {
       let d = "";
       res.on("data", (c) => (d += c));
       res.on("end", () => { try { resolve(JSON.parse(d)); } catch { resolve({}); } });
@@ -207,14 +207,24 @@ function writeRelayRecords(baseDir, wallSettle0, wallStart) {
   const labels = new Map();
   let seq = 0;
   const label = (h) => { h = String(h).toLowerCase(); if (!labels.has(h)) labels.set(h, ++seq); return labels.get(h); };
-  const readJsonl = (f) => {
+  const malformed = {};
+  const readJsonl = (f, kind) => {
     if (!fs.existsSync(f)) return null;
-    return fs.readFileSync(f, "utf8").split("\n").filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    malformed[kind] = 0;
+    const out = [];
+    for (const l of fs.readFileSync(f, "utf8").split("\n").filter((l) => l.trim())) {
+      try {
+        const v = JSON.parse(l);
+        if (v && typeof v === "object" && !Array.isArray(v)) out.push(v);
+        else malformed[kind]++;
+      } catch { malformed[kind]++; }
+    }
+    return out;
   };
   const phaseOf = (w) => (w < wallStart ? "setup" : w < wallSettle0 ? "active" : "settle");
   const summary = { proxy_block_records: 0, proxy_chunk_records: 0, node_acceptance_events: 0, node_dk_candidate_events: 0,
     proxy_block_records_settle: 0, decode_status: null, missing: [] };
-  const pb = readJsonl(baseDir + "\\relay_blocks_proxy.jsonl");
+  const pb = readJsonl(baseDir + "\\relay_blocks_proxy.jsonl", "blocks");
   const blockOut = [];
   if (pb === null) summary.missing.push("relay_blocks_proxy.jsonl");
   for (const x of pb || []) {
@@ -227,7 +237,7 @@ function writeRelayRecords(baseDir, wallSettle0, wallStart) {
   }
   summary.proxy_block_records = blockOut.length;
   summary.proxy_block_records_settle = blockOut.filter((x) => x.phase === "settle").length;
-  const pc = readJsonl(baseDir + "\\relay_chunks.jsonl");
+  const pc = readJsonl(baseDir + "\\relay_chunks.jsonl", "chunks");
   if (pc === null) summary.missing.push("relay_chunks.jsonl");
   const chunkOut = (pc || []).map((x) => ({ ...x, phase: phaseOf(x.proxy_fwd_wall_ms ?? x.proxy_recv_wall_ms),
     t_ms_from_settle_start: (x.proxy_fwd_wall_ms ?? x.proxy_recv_wall_ms) - wallSettle0 }));
@@ -267,6 +277,8 @@ function writeRelayRecords(baseDir, wallSettle0, wallStart) {
       }
     }
   }
+  summary.malformed_proxy_block_lines = malformed.blocks || 0;
+  summary.malformed_proxy_chunk_lines = malformed.chunks || 0;
   summary.node_acceptance_events = nodeEvents.length;
   summary.node_dk_candidate_events = candEvents.length;
   // candidate changes per node: consecutive candidate lines with a different candidate
@@ -866,6 +878,7 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
     // A30: read final proxy counters while the proxy is still running, then stop it.
     const proxySettleEnd = await httpJson(26199);
     for (const n of nodes) { try { n.kill(); } catch {} }
+    await httpJson(26199, "/a30-flush-status");
     try { proxy.kill(); } catch {}
     await sleep(1500);
     for (const fd of [...logFds, ...minerFds]) { try { fs.closeSync(fd); } catch {} }

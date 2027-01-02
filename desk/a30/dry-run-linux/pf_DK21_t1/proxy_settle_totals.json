@@ -1,0 +1,126 @@
+{
+ "settle_start": {
+  "wall_ms": 1798896947134,
+  "totalChunks": 1047,
+  "totalBytes": 178570,
+  "dirs": {
+   "n1_to_n2": {
+    "chunks": 164,
+    "bytes": 27322,
+    "inFlight": 14,
+    "maxInFlight": 17,
+    "maxWait": 1149.8
+   },
+   "n2_to_n1": {
+    "chunks": 179,
+    "bytes": 29114,
+    "inFlight": 5,
+    "maxInFlight": 19,
+    "maxWait": 1149.3
+   },
+   "n2_to_n3": {
+    "chunks": 171,
+    "bytes": 26606,
+    "inFlight": 5,
+    "maxInFlight": 19,
+    "maxWait": 1149.4
+   },
+   "n3_to_n2": {
+    "chunks": 197,
+    "bytes": 30823,
+    "inFlight": 12,
+    "maxInFlight": 17,
+    "maxWait": 1147.4
+   },
+   "n3_to_n1": {
+    "chunks": 171,
+    "bytes": 31030,
+    "inFlight": 10,
+    "maxInFlight": 14,
+    "maxWait": 1149.3
+   },
+   "n1_to_n3": {
+    "chunks": 165,
+    "bytes": 33675,
+    "inFlight": 13,
+    "maxInFlight": 15,
+    "maxWait": 1147
+   }
+  }
+ },
+ "settle_end": {
+  "totalChunks": 1733,
+  "totalBytes": 350373,
+  "dirs": {
+   "n1_to_n2": {
+    "chunks": 285,
+    "bytes": 53911,
+    "inFlight": 1,
+    "maxInFlight": 17,
+    "maxWait": 1149.8
+   },
+   "n2_to_n1": {
+    "chunks": 309,
+    "bytes": 62555,
+    "inFlight": 0,
+    "maxInFlight": 19,
+    "maxWait": 1149.3
+   },
+   "n2_to_n3": {
+    "chunks": 283,
+    "bytes": 57675,
+    "inFlight": 0,
+    "maxInFlight": 19,
+    "maxWait": 1149.4
+   },
+   "n3_to_n2": {
+    "chunks": 306,
+    "bytes": 60127,
+    "inFlight": 0,
+    "maxInFlight": 17,
+    "maxWait": 1147.4
+   },
+   "n3_to_n1": {
+    "chunks": 275,
+    "bytes": 60448,
+    "inFlight": 0,
+    "maxInFlight": 14,
+    "maxWait": 1149.3
+   },
+   "n1_to_n3": {
+    "chunks": 275,
+    "bytes": 55657,
+    "inFlight": 0,
+    "maxInFlight": 16,
+    "maxWait": 1149.3
+   }
+  }
+ },
+ "settle_delta_by_direction": {
+  "n1_to_n2": {
+   "chunks": 121,
+   "bytes": 26589
+  },
+  "n2_to_n1": {
+   "chunks": 130,
+   "bytes": 33441
+  },
+  "n2_to_n3": {
+   "chunks": 112,
+   "bytes": 31069
+  },
+  "n3_to_n2": {
+   "chunks": 109,
+   "bytes": 29304
+  },
+  "n3_to_n1": {
+   "chunks": 104,
+   "bytes": 29418
+  },
+  "n1_to_n3": {
+   "chunks": 110,
+   "bytes": 21982
+  }
+ },
+ "settle_samples": 25
+}

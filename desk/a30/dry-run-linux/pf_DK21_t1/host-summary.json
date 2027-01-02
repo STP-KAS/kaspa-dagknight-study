@@ -1,0 +1,176 @@
+{
+  "trial": "unpinned_DK21_t1",
+  "status": "completed",
+  "platform": "linux",
+  "started_utc": "2027-01-02T13:35:13.680Z",
+  "ended_utc": "2027-01-02T13:36:13.773Z",
+  "sampler": {
+    "samples": 20,
+    "failed_samples": 0,
+    "events": 0,
+    "max_interval_s": 1.1,
+    "last_s": 20.6,
+    "threshold_s": 3
+  },
+  "processes": [
+    {
+      "label": "proxy",
+      "started_utc": "2027-01-02T13:35:13.750Z",
+      "exited_utc": "2027-01-02T13:36:12.237Z",
+      "exit_code": 0,
+      "signal": null,
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:36:12.227Z"
+    },
+    {
+      "label": "node1",
+      "started_utc": "2027-01-02T13:35:13.758Z",
+      "exited_utc": "2027-01-02T13:36:12.749Z",
+      "exit_code": 0,
+      "signal": null,
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:36:12.227Z"
+    },
+    {
+      "label": "node2",
+      "started_utc": "2027-01-02T13:35:13.761Z",
+      "exited_utc": "2027-01-02T13:36:12.747Z",
+      "exit_code": 0,
+      "signal": null,
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:36:12.227Z"
+    },
+    {
+      "label": "node3",
+      "started_utc": "2027-01-02T13:35:13.764Z",
+      "exited_utc": "2027-01-02T13:36:12.747Z",
+      "exit_code": 0,
+      "signal": null,
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:36:12.227Z"
+    },
+    {
+      "label": "miner1",
+      "started_utc": "2027-01-02T13:35:26.232Z",
+      "exited_utc": "2027-01-02T13:35:46.831Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:35:46.827Z"
+    },
+    {
+      "label": "miner2",
+      "started_utc": "2027-01-02T13:35:26.233Z",
+      "exited_utc": "2027-01-02T13:35:46.831Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:35:46.827Z"
+    },
+    {
+      "label": "miner3",
+      "started_utc": "2027-01-02T13:35:26.235Z",
+      "exited_utc": "2027-01-02T13:35:46.832Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:35:46.827Z"
+    }
+  ],
+  "host_samples": 16,
+  "resources": {
+    "free_ram_gb": {
+      "start": 1.046,
+      "min": 0.423,
+      "max": 1.046,
+      "end": 0.709
+    },
+    "commit_gb": {
+      "start": 3.666,
+      "min": 3.666,
+      "max": 4.525,
+      "end": 3.762
+    },
+    "commit_limit_gb": {
+      "start": 7.814,
+      "min": 7.814,
+      "max": 7.814,
+      "end": 7.814
+    },
+    "free_commit_gb": {
+      "start": 4.147,
+      "min": 3.288,
+      "max": 4.147,
+      "end": 4.051
+    },
+    "cpu_pct": {
+      "start": null,
+      "min": 2.08,
+      "max": 41.372,
+      "end": 11.667
+    },
+    "cpu_steal_pct": {
+      "start": null,
+      "min": 0,
+      "max": 0.041,
+      "end": 0
+    },
+    "processor_queue": {
+      "start": 2,
+      "min": 1,
+      "max": 5,
+      "end": 1
+    },
+    "disk_queue": {
+      "start": 0,
+      "min": 0,
+      "max": 0,
+      "end": 0
+    },
+    "disks": [
+      {
+        "start": 31.823,
+        "min": 31.762,
+        "max": 31.823,
+        "end": 31.822
+      }
+    ]
+  },
+  "tn14_active": {
+    "window_start_utc": "2027-01-02T13:35:26.739Z",
+    "window_end_utc": "2027-01-02T13:35:46.830Z",
+    "tn14_node_cpu_s": null,
+    "tn14_node_count": {
+      "start": 0,
+      "end": 0
+    },
+    "tn14_miner_cpu_s": null,
+    "tn14_miner_count": {
+      "start": 0,
+      "end": 0
+    },
+    "status": "partial"
+  },
+  "tn14_whole_trial": {
+    "window_start_utc": "2027-01-02T13:35:13.684Z",
+    "window_end_utc": "2027-01-02T13:36:13.772Z",
+    "tn14_node_cpu_s": null,
+    "tn14_node_count": {
+      "start": 0,
+      "end": 0
+    },
+    "tn14_miner_cpu_s": null,
+    "tn14_miner_count": {
+      "start": 0,
+      "end": 0
+    },
+    "status": "partial"
+  },
+  "os_events": {
+    "status": "unavailable",
+    "events": null
+  },
+  "H1_events": 0,
+  "H2_events": 1,
+  "write_errors": 0
+}

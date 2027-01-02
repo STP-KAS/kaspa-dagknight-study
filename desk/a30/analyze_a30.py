@@ -368,7 +368,7 @@ def analyze(rows, series_dir=None, allow_incomplete=False, expect_schedule=False
         }
     result["crash_missing_sink_trials"] = {
         a: [r["_id"] for r in by[a] if primary_value(r)[1]] for a in ARMS}
-    # sensitivity: crash-missing trials dropped instead of counted as disagreement
+    # secondary/exploratory sensitivity: crash-missing trials dropped instead of counted as disagreement
     def drop_crash(arm):
         vals = [primary_value(r) for r in by[arm] if not primary_value(r)[1]]
         return sum(1 for v, _ in vals if v is True), len(vals)
@@ -376,14 +376,16 @@ def analyze(rows, series_dir=None, allow_incomplete=False, expect_schedule=False
         x1, m1 = drop_crash("DK21")
         x0, m0 = drop_crash("DK")
         result["sensitivity_excluding_crash_missing"] = {
+            "label": "secondary/exploratory",
             "DK21": f"{x1}/{m1}", "DK": f"{x0}/{m0}",
             "fisher_two_sided_p": round(fisher_two_sided(x1, m1 - x1, x0, m0 - x0), 6) if m1 and m0 else None}
-    # missing slots: best/worst assignment of missing binary outcomes
+    # secondary/exploratory sensitivity: missing slots, best/worst assignment of missing binary outcomes
     if n21 < 15 or ndk < 15:
         miss21, missdk = 15 - n21, 15 - ndk
         best = fisher_two_sided(a21 + miss21, 15 - a21 - miss21, adk, 15 - adk)
         worst = fisher_two_sided(a21, 15 - a21, adk + missdk, 15 - adk - missdk)
         result["sensitivity_missing_slots"] = {
+            "label": "secondary/exploratory",
             "missing_DK21": miss21, "missing_DK": missdk,
             "best_for_DK21_p": round(best, 6), "worst_for_DK21_p": round(worst, 6)}
     # disagreements at 900 s split by busy_at_fixed_time, per arm
@@ -589,6 +591,8 @@ def selftest():
     check("crash-missing counted as disagreement", res2["E1_primary_DK21_vs_DK"]["DK21"] == "14/15")
     check("crash-missing listed separately", len(res2["crash_missing_sink_trials"]["DK21"]) == 1)
     check("crash sensitivity excludes it", res2["sensitivity_excluding_crash_missing"]["DK21"] == "14/14")
+    check("crash sensitivity labelled secondary/exploratory",
+          res2["sensitivity_excluding_crash_missing"].get("label") == "secondary/exploratory")
     rows3 = [dict(r) for r in rows]
     lost = next(r for r in rows3 if r["mode"] == "DK")
     lost["interrupted"] = True
@@ -596,6 +600,8 @@ def selftest():
     res3 = analyze(rows3, allow_incomplete=True)
     check("interrupted trial excluded and reported", res3["status"] == "analyzed" and any("interrupted" in e[1] for e in res3["excluded_rows"]))
     check("missing slot sensitivity present", "sensitivity_missing_slots" in res3)
+    check("missing slot sensitivity labelled secondary/exploratory",
+          res3.get("sensitivity_missing_slots", {}).get("label") == "secondary/exploratory")
     res4 = analyze(rows3)
     check("incomplete run refused without flag", res4["status"] == "not_analyzed")
     # sink-change classification

@@ -1,0 +1,59 @@
+{
+ "proxy_block_records": 352,
+ "proxy_chunk_records": 1732,
+ "node_acceptance_events": 103,
+ "node_dk_candidate_events": 505,
+ "proxy_block_records_settle": 170,
+ "decode_status": {
+  "n1_to_n2": {
+   "connections": 1,
+   "messages": 305,
+   "block_messages": 46,
+   "gzip_messages": 305,
+   "errors": 0,
+   "undecoded_connections": 0
+  },
+  "n2_to_n1": {
+   "connections": 1,
+   "messages": 322,
+   "block_messages": 61,
+   "gzip_messages": 322,
+   "errors": 0,
+   "undecoded_connections": 0
+  },
+  "n2_to_n3": {
+   "connections": 1,
+   "messages": 298,
+   "block_messages": 56,
+   "gzip_messages": 298,
+   "errors": 0,
+   "undecoded_connections": 0
+  },
+  "n3_to_n2": {
+   "connections": 1,
+   "messages": 323,
+   "block_messages": 65,
+   "gzip_messages": 323,
+   "errors": 0,
+   "undecoded_connections": 0
+  },
+  "n3_to_n1": {
+   "connections": 1,
+   "messages": 299,
+   "block_messages": 63,
+   "gzip_messages": 299,
+   "errors": 0,
+   "undecoded_connections": 0
+  },
+  "n1_to_n3": {
+   "connections": 1,
+   "messages": 292,
+   "block_messages": 61,
+   "gzip_messages": 292,
+   "errors": 0,
+   "undecoded_connections": 0
+  }
+ },
+ "missing": [],
+ "node_dk_candidate_changes": 206
+}

@@ -62,6 +62,7 @@ function writeStatus() {
     const st = decodeStatus[key] || (decodeStatus[key] = { connections: 0, messages: 0, block_messages: 0, gzip_messages: 0, errors: 0, undecoded_connections: 0 });
     st.connections++;
     st.messages += decoder.messages; st.block_messages += decoder.blocks; st.gzip_messages += decoder.gzipMessages; st.errors += decoder.errors;
+    st.pending_delivery_blocks = (st.pending_delivery_blocks || 0) + (decoder.waitingBlocks ? decoder.waitingBlocks.length : 0);
     if (decoder.state !== "frames") st.undecoded_connections++;
   }
   try { fs.writeFileSync(path.join(LOG_DIR, "relay_proxy_decode_status.json"), JSON.stringify(decodeStatus, null, 1)); } catch {}
@@ -146,7 +147,7 @@ function pipeDelayed(src, dst, key, connId) {
   src.on("error", cleanup);
   dst.on("error", cleanup);
   dst.on("close", cleanup);
-  if (LOG_DIR) liveDecoders.push({ key, decoder });
+  if (LOG_DIR) { decoder.waitingBlocks = waitingBlocks; liveDecoders.push({ key, decoder }); }
 }
 
 let connSeq = 0;
@@ -164,6 +165,13 @@ links.forEach(({ listenHost, listenPort, targetHost, targetPort }, linkIdx) => {
 });
 
 http.createServer((req, res) => {
+  // Flush decoder status over loopback; Windows terminates the proxy without running signal handlers.
+  if (req.url === "/a30-flush-status") {
+    writeStatus();
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ ok: true }));
+    return;
+  }
   const sorted = [...waitSamples].sort((a, b) => a - b);
   const q = (p) => sorted.length ? +sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))].toFixed(1) : 0;
   const dirs = {};

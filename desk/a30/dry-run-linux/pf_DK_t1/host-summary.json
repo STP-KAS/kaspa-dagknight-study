@@ -1,0 +1,176 @@
+{
+  "trial": "unpinned_DK_t1",
+  "status": "completed",
+  "platform": "linux",
+  "started_utc": "2027-01-02T13:34:11.560Z",
+  "ended_utc": "2027-01-02T13:35:11.901Z",
+  "sampler": {
+    "samples": 20,
+    "failed_samples": 0,
+    "events": 0,
+    "max_interval_s": 1.1,
+    "last_s": 20.6,
+    "threshold_s": 3
+  },
+  "processes": [
+    {
+      "label": "proxy",
+      "started_utc": "2027-01-02T13:34:11.625Z",
+      "exited_utc": "2027-01-02T13:35:10.371Z",
+      "exit_code": 0,
+      "signal": null,
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:35:10.360Z"
+    },
+    {
+      "label": "node1",
+      "started_utc": "2027-01-02T13:34:11.627Z",
+      "exited_utc": "2027-01-02T13:35:10.879Z",
+      "exit_code": 0,
+      "signal": null,
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:35:10.360Z"
+    },
+    {
+      "label": "node2",
+      "started_utc": "2027-01-02T13:34:11.632Z",
+      "exited_utc": "2027-01-02T13:35:10.877Z",
+      "exit_code": 0,
+      "signal": null,
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:35:10.360Z"
+    },
+    {
+      "label": "node3",
+      "started_utc": "2027-01-02T13:34:11.633Z",
+      "exited_utc": "2027-01-02T13:35:10.877Z",
+      "exit_code": 0,
+      "signal": null,
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:35:10.360Z"
+    },
+    {
+      "label": "miner1",
+      "started_utc": "2027-01-02T13:34:24.351Z",
+      "exited_utc": "2027-01-02T13:34:44.958Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:34:44.955Z"
+    },
+    {
+      "label": "miner2",
+      "started_utc": "2027-01-02T13:34:24.352Z",
+      "exited_utc": "2027-01-02T13:34:44.958Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:34:44.955Z"
+    },
+    {
+      "label": "miner3",
+      "started_utc": "2027-01-02T13:34:24.353Z",
+      "exited_utc": "2027-01-02T13:34:44.958Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T13:34:44.955Z"
+    }
+  ],
+  "host_samples": 16,
+  "resources": {
+    "free_ram_gb": {
+      "start": 0.687,
+      "min": 0.687,
+      "max": 1.051,
+      "end": 1.051
+    },
+    "commit_gb": {
+      "start": 3.765,
+      "min": 3.628,
+      "max": 4.542,
+      "end": 3.664
+    },
+    "commit_limit_gb": {
+      "start": 7.814,
+      "min": 7.814,
+      "max": 7.814,
+      "end": 7.814
+    },
+    "free_commit_gb": {
+      "start": 4.049,
+      "min": 3.272,
+      "max": 4.186,
+      "end": 4.149
+    },
+    "cpu_pct": {
+      "start": null,
+      "min": 2.376,
+      "max": 42.768,
+      "end": 3.502
+    },
+    "cpu_steal_pct": {
+      "start": null,
+      "min": 0,
+      "max": 0.038,
+      "end": 0
+    },
+    "processor_queue": {
+      "start": 1,
+      "min": 1,
+      "max": 9,
+      "end": 1
+    },
+    "disk_queue": {
+      "start": 0,
+      "min": 0,
+      "max": 0,
+      "end": 0
+    },
+    "disks": [
+      {
+        "start": 31.825,
+        "min": 31.778,
+        "max": 31.825,
+        "end": 31.823
+      }
+    ]
+  },
+  "tn14_active": {
+    "window_start_utc": "2027-01-02T13:34:24.859Z",
+    "window_end_utc": "2027-01-02T13:34:44.957Z",
+    "tn14_node_cpu_s": null,
+    "tn14_node_count": {
+      "start": 0,
+      "end": 0
+    },
+    "tn14_miner_cpu_s": null,
+    "tn14_miner_count": {
+      "start": 0,
+      "end": 0
+    },
+    "status": "partial"
+  },
+  "tn14_whole_trial": {
+    "window_start_utc": "2027-01-02T13:34:11.564Z",
+    "window_end_utc": "2027-01-02T13:35:11.901Z",
+    "tn14_node_cpu_s": null,
+    "tn14_node_count": {
+      "start": 0,
+      "end": 0
+    },
+    "tn14_miner_cpu_s": null,
+    "tn14_miner_count": {
+      "start": 0,
+      "end": 0
+    },
+    "status": "partial"
+  },
+  "os_events": {
+    "status": "unavailable",
+    "events": null
+  },
+  "H1_events": 0,
+  "H2_events": 0,
+  "write_errors": 0
+}

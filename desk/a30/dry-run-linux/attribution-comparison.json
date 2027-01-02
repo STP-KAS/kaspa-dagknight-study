@@ -1,0 +1,512 @@
+{
+ "label": "secondary/exploratory",
+ "baseline_commit": "2c04fdf",
+ "runs": {
+  "repeat": {
+   "pf_DK_t1": {
+    "before": {
+     "counts": {
+      "new-block-since-previous-sample": 6,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 0
+     },
+     "events": 6,
+     "ambiguous": 0,
+     "ambiguous_share": 0.0
+    },
+    "after_widened_backlog_counts": {
+     "new-block-since-previous-sample": 6,
+     "backlog-processing": 0,
+     "no-new-input": 0,
+     "ambiguous": 0
+    },
+    "after": {
+     "counts": {
+      "new-block-since-previous-sample": 6,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 0
+     },
+     "events": 6,
+     "ambiguous": 0,
+     "ambiguous_share": 0.0
+    },
+    "changed_events": [],
+    "ambiguous_events_after": [],
+    "flagged_events": 0,
+    "per_node_data_quality": {
+     "n1": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     },
+     "n2": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     },
+     "n3": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     }
+    }
+   },
+   "pf_DK21_t1": {
+    "before": {
+     "counts": {
+      "new-block-since-previous-sample": 27,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 1
+     },
+     "events": 28,
+     "ambiguous": 1,
+     "ambiguous_share": 0.0357
+    },
+    "after_widened_backlog_counts": {
+     "new-block-since-previous-sample": 27,
+     "backlog-processing": 0,
+     "no-new-input": 0,
+     "ambiguous": 1
+    },
+    "after": {
+     "counts": {
+      "new-block-since-previous-sample": 27,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 1
+     },
+     "events": 28,
+     "ambiguous": 1,
+     "ambiguous_share": 0.0357
+    },
+    "changed_events": [],
+    "ambiguous_events_after": [
+     {
+      "node": "n2",
+      "t_ms": 21055,
+      "reason": "processed_without_relay_arrival",
+      "pending_at_previous_sample": 0,
+      "backlog_window_reset_ms": 20052
+     }
+    ],
+    "flagged_events": 0,
+    "per_node_data_quality": {
+     "n1": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     },
+     "n2": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     },
+     "n3": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     }
+    }
+   },
+   "pf_GD_t1": {
+    "before": {
+     "counts": {
+      "new-block-since-previous-sample": 5,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 0
+     },
+     "events": 5,
+     "ambiguous": 0,
+     "ambiguous_share": 0.0
+    },
+    "after_widened_backlog_counts": {
+     "new-block-since-previous-sample": 5,
+     "backlog-processing": 0,
+     "no-new-input": 0,
+     "ambiguous": 0
+    },
+    "after": {
+     "counts": {
+      "new-block-since-previous-sample": 5,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 0
+     },
+     "events": 5,
+     "ambiguous": 0,
+     "ambiguous_share": 0.0
+    },
+    "changed_events": [],
+    "ambiguous_events_after": [],
+    "flagged_events": 0,
+    "per_node_data_quality": {
+     "n1": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": [
+       "decoded_blocks_exceed_delivered_records_unexplained"
+      ]
+     },
+     "n2": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": [
+       "decoded_blocks_exceed_delivered_records_unexplained"
+      ]
+     },
+     "n3": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     }
+    }
+   },
+   "total_ambiguous": {
+    "before": 1,
+    "after_widened_backlog": 1,
+    "after_with_data_quality": 1,
+    "events": 39
+   }
+  },
+  "earlier": {
+   "pf_DK_t1": {
+    "before": {
+     "counts": {
+      "new-block-since-previous-sample": 3,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 2
+     },
+     "events": 5,
+     "ambiguous": 2,
+     "ambiguous_share": 0.4
+    },
+    "after_widened_backlog_counts": {
+     "new-block-since-previous-sample": 3,
+     "backlog-processing": 2,
+     "no-new-input": 0,
+     "ambiguous": 0
+    },
+    "after": {
+     "counts": {
+      "new-block-since-previous-sample": 0,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 5
+     },
+     "events": 5,
+     "ambiguous": 5,
+     "ambiguous_share": 1.0
+    },
+    "changed_events": [
+     {
+      "node": "n2",
+      "t_ms": 14039,
+      "before": "new-block-since-previous-sample",
+      "before_reason": null,
+      "after_widened_backlog": "new-block-since-previous-sample",
+      "after_with_data_quality": "ambiguous",
+      "after_reason": "relay_records_incomplete"
+     },
+     {
+      "node": "n2",
+      "t_ms": 15042,
+      "before": "ambiguous",
+      "before_reason": "processed_without_relay_arrival",
+      "after_widened_backlog": "backlog-processing",
+      "after_with_data_quality": "ambiguous",
+      "after_reason": "relay_records_incomplete"
+     },
+     {
+      "node": "n2",
+      "t_ms": 16046,
+      "before": "ambiguous",
+      "before_reason": "processed_without_relay_arrival",
+      "after_widened_backlog": "backlog-processing",
+      "after_with_data_quality": "ambiguous",
+      "after_reason": "relay_records_incomplete"
+     },
+     {
+      "node": "n3",
+      "t_ms": 3010,
+      "before": "new-block-since-previous-sample",
+      "before_reason": null,
+      "after_widened_backlog": "new-block-since-previous-sample",
+      "after_with_data_quality": "ambiguous",
+      "after_reason": "relay_records_incomplete"
+     },
+     {
+      "node": "n3",
+      "t_ms": 4013,
+      "before": "new-block-since-previous-sample",
+      "before_reason": null,
+      "after_widened_backlog": "new-block-since-previous-sample",
+      "after_with_data_quality": "ambiguous",
+      "after_reason": "relay_records_incomplete"
+     }
+    ],
+    "ambiguous_events_after": [
+     {
+      "node": "n2",
+      "t_ms": 14039,
+      "reason": "relay_records_incomplete",
+      "pending_at_previous_sample": 1,
+      "backlog_window_reset_ms": null
+     },
+     {
+      "node": "n2",
+      "t_ms": 15042,
+      "reason": "relay_records_incomplete",
+      "pending_at_previous_sample": 1,
+      "backlog_window_reset_ms": null
+     },
+     {
+      "node": "n2",
+      "t_ms": 16046,
+      "reason": "relay_records_incomplete",
+      "pending_at_previous_sample": 1,
+      "backlog_window_reset_ms": null
+     },
+     {
+      "node": "n3",
+      "t_ms": 3010,
+      "reason": "relay_records_incomplete",
+      "pending_at_previous_sample": 1,
+      "backlog_window_reset_ms": null
+     },
+     {
+      "node": "n3",
+      "t_ms": 4013,
+      "reason": "relay_records_incomplete",
+      "pending_at_previous_sample": 1,
+      "backlog_window_reset_ms": null
+     }
+    ],
+    "flagged_events": 5,
+    "per_node_data_quality": {
+     "n1": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": true,
+      "relay_flags": [
+       "relay_decoder_count_mismatch"
+      ],
+      "relay_notes": []
+     },
+     "n2": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": true,
+      "relay_flags": [
+       "relay_decoder_count_mismatch"
+      ],
+      "relay_notes": []
+     },
+     "n3": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": true,
+      "relay_flags": [
+       "relay_decoder_count_mismatch"
+      ],
+      "relay_notes": []
+     }
+    }
+   },
+   "pf_DK21_t1": {
+    "before": {
+     "counts": {
+      "new-block-since-previous-sample": 15,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 0
+     },
+     "events": 15,
+     "ambiguous": 0,
+     "ambiguous_share": 0.0
+    },
+    "after_widened_backlog_counts": {
+     "new-block-since-previous-sample": 15,
+     "backlog-processing": 0,
+     "no-new-input": 0,
+     "ambiguous": 0
+    },
+    "after": {
+     "counts": {
+      "new-block-since-previous-sample": 15,
+      "backlog-processing": 0,
+      "no-new-input": 0,
+      "ambiguous": 0
+     },
+     "events": 15,
+     "ambiguous": 0,
+     "ambiguous_share": 0.0
+    },
+    "changed_events": [],
+    "ambiguous_events_after": [],
+    "flagged_events": 0,
+    "per_node_data_quality": {
+     "n1": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     },
+     "n2": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     },
+     "n3": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     }
+    }
+   },
+   "pf_GD_t1": {
+    "before": {
+     "counts": {
+      "new-block-since-previous-sample": 4,
+      "backlog-processing": 1,
+      "no-new-input": 0,
+      "ambiguous": 0
+     },
+     "events": 5,
+     "ambiguous": 0,
+     "ambiguous_share": 0.0
+    },
+    "after_widened_backlog_counts": {
+     "new-block-since-previous-sample": 4,
+     "backlog-processing": 1,
+     "no-new-input": 0,
+     "ambiguous": 0
+    },
+    "after": {
+     "counts": {
+      "new-block-since-previous-sample": 4,
+      "backlog-processing": 1,
+      "no-new-input": 0,
+      "ambiguous": 0
+     },
+     "events": 5,
+     "ambiguous": 0,
+     "ambiguous_share": 0.0
+    },
+    "changed_events": [],
+    "ambiguous_events_after": [],
+    "flagged_events": 0,
+    "per_node_data_quality": {
+     "n1": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     },
+     "n2": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     },
+     "n3": {
+      "counter_freshness_known": true,
+      "counter_stale_in_settle": false,
+      "counter_gaps_in_settle": [],
+      "counter_sequence_gaps": 0,
+      "counter_decreases": 0,
+      "relay_records_incomplete": false,
+      "relay_flags": [],
+      "relay_notes": []
+     }
+    }
+   },
+   "total_ambiguous": {
+    "before": 2,
+    "after_widened_backlog": 0,
+    "after_with_data_quality": 5,
+    "events": 25
+   }
+  }
+ }
+}

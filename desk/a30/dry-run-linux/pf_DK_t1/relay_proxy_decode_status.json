@@ -1,0 +1,50 @@
+{
+ "n1_to_n2": {
+  "connections": 1,
+  "messages": 273,
+  "block_messages": 58,
+  "gzip_messages": 273,
+  "errors": 0,
+  "undecoded_connections": 0
+ },
+ "n2_to_n1": {
+  "connections": 1,
+  "messages": 261,
+  "block_messages": 47,
+  "gzip_messages": 261,
+  "errors": 0,
+  "undecoded_connections": 0
+ },
+ "n2_to_n3": {
+  "connections": 1,
+  "messages": 249,
+  "block_messages": 54,
+  "gzip_messages": 249,
+  "errors": 0,
+  "undecoded_connections": 0
+ },
+ "n3_to_n2": {
+  "connections": 1,
+  "messages": 250,
+  "block_messages": 51,
+  "gzip_messages": 250,
+  "errors": 0,
+  "undecoded_connections": 0
+ },
+ "n3_to_n1": {
+  "connections": 1,
+  "messages": 274,
+  "block_messages": 49,
+  "gzip_messages": 274,
+  "errors": 0,
+  "undecoded_connections": 0
+ },
+ "n1_to_n3": {
+  "connections": 1,
+  "messages": 281,
+  "block_messages": 58,
+  "gzip_messages": 281,
+  "errors": 0,
+  "undecoded_connections": 0
+ }
+}
