@@ -2,7 +2,7 @@
 
 > Experimental. [Disclaimer](../../DISCLAIMER.md). Closed private devnet on desk only. Not mainnet and not public TN14. Sanitized per Standing Rule 15.
 
-Prepared 2027-01-02 (Europe/Brussels, UTC+1) for [Amendment 30](../../docs/amendments/amendment-30-draft-dk-confirmatory.md), which is still **DRAFT**. Nothing here has been run on desk. Amendment 29 Stage 2 data were not read.
+Prepared 2027-01-02 (Europe/Brussels, UTC+1) for [Amendment 30](../../docs/amendments/amendment-30-draft-dk-confirmatory.md), which is still **DRAFT**. The desk builds, counter pre-flight, per-arm pre-flight checks and the counter-overhead check have since been run on desk; see [desk-preflight/README.md](desk-preflight/README.md). No counted trial has been run.
 
 | File | Purpose |
 |---|---|
@@ -32,3 +32,8 @@ One JSON object per trial in the JSONL, with at least `mode` (`GD`, `DK`, `DK21`
 With `--series-dir DIR`, the analyzer reads `DIR/<trial_id>/settle_series.json` and, if present, `DIR/<trial_id>/a30proc_series.json`, and recomputes the primary value from the series. The harness now writes each trial to `LOGROOT/<trial_id>/`, so `--series-dir` is the harness `LOGROOT`. `--series-dir` is required; without it the analyzer exits with an error, except in self-test mode. When a completed trial's `settle_series.json` is absent or unreadable, the harness's live-computed row value is used, the trial is flagged `series_file_missing` (`series_missing`) and stays in the primary, and a sensitivity analysis excludes the flagged trials. Samples with `end: true` are ignored. The analyzer also reports disagreements at 900 s split by `busy_at_fixed_time` (CPU-based; unknown when a CPU read failed and no node is known busy) and a directional sensitivity analysis, labelled secondary/exploratory: most favourable to DK21 (DK21's busy or unknown-flag disagreements count as agreement) and least favourable to DK21 (DK's do).
 
 Rows marked `preflight`, `interrupted`, or named by another row's `replacement_of` are not counted. If any arm has fewer than 15 counted trials, the analyzer refuses unless `--allow-incomplete` is given, and then reports best/worst sensitivity for missing slots.
+| [check_a30_loglevel.ps1](check_a30_loglevel.ps1) | Pre-flight check that fails if any arm is missing, any row's `node_loglevel` is not `debug`, the arms' log levels differ, or a row lacks a passed harness command-line check. |
+| [overhead_a30_debug.ps1](overhead_a30_debug.ps1) | Counter-overhead check at log level debug: four short DK trials in alternating order (no-diag, diag, diag, no-diag). |
+| [desk-preflight/](desk-preflight/README.md) | Sanitized desk build hashes, counter pre-flight, earlier and debug-log-level per-arm pre-flight rows, log-level checks and overhead results. |
+
+Since 2027-01-02 (revision after ops2 audit 11988b2), every arm runs at `--loglevel=debug`, enforced by the launcher and the harness, and the schedule has 20 blocks (n = 20 per arm).

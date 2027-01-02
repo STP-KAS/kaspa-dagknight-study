@@ -1,0 +1,184 @@
+{
+  "status": "analyzed",
+  "problems": [
+    "GD: 1 counted trials, fewer than 15",
+    "DK: 1 counted trials, fewer than 15",
+    "DK21: 1 counted trials, fewer than 15"
+  ],
+  "notes": [],
+  "primary_field": "sinks_equal_at_fixed_settle_900s",
+  "fixed_settle_ms": 45000,
+  "E1_primary_DK21_vs_DK": {
+    "DK21": "1/1",
+    "DK": "1/1",
+    "risk_difference": 0.0,
+    "newcombe_95ci": [
+      -0.7935,
+      0.7935
+    ],
+    "fisher_two_sided_p": 1.0,
+    "confirmatory_improvement": false,
+    "significant_opposite_direction": false
+  },
+  "crash_missing_sink_trials": {
+    "GD": [],
+    "DK": [],
+    "DK21": []
+  },
+  "sensitivity_missing_slots": {
+    "label": "secondary/exploratory",
+    "missing_DK21": 14,
+    "missing_DK": 14,
+    "best_for_DK21_p": 0.0,
+    "worst_for_DK21_p": 0.0
+  },
+  "disagreements_at_900s_by_busy": {
+    "GD": {
+      "disagreements": 0,
+      "busy": [],
+      "not_busy": [],
+      "busy_unknown": [],
+      "crash_missing_among_disagreements": [],
+      "busy_count": 0,
+      "not_busy_count": 0,
+      "busy_unknown_count": 0
+    },
+    "DK": {
+      "disagreements": 0,
+      "busy": [],
+      "not_busy": [],
+      "busy_unknown": [],
+      "crash_missing_among_disagreements": [],
+      "busy_count": 0,
+      "not_busy_count": 0,
+      "busy_unknown_count": 0
+    },
+    "DK21": {
+      "disagreements": 0,
+      "busy": [],
+      "not_busy": [],
+      "busy_unknown": [],
+      "crash_missing_among_disagreements": [],
+      "busy_count": 0,
+      "not_busy_count": 0,
+      "busy_unknown_count": 0
+    }
+  },
+  "sensitivity_busy_disagreements": {
+    "label": "secondary/exploratory",
+    "rule": "busy disagreements and disagreements with an unknown busy flag are treated as unknown; most favourable to DK21 = DK21's flipped to agree, DK's kept as disagree; least favourable to DK21 = DK21's kept as disagree, DK's flipped to agree; crash-missing trials stay disagreements",
+    "busy_flag_unknown_disagreements": {
+      "GD": [],
+      "DK": [],
+      "DK21": []
+    },
+    "primary_fisher_two_sided_p": 1.0,
+    "most_favourable_to_DK21": {
+      "DK21": "1/1",
+      "DK": "1/1",
+      "risk_difference": 0.0,
+      "newcombe_95ci": [
+        -0.7935,
+        0.7935
+      ],
+      "fisher_two_sided_p": 1.0,
+      "improvement_at_alpha": false
+    },
+    "least_favourable_to_DK21": {
+      "DK21": "1/1",
+      "DK": "1/1",
+      "risk_difference": 0.0,
+      "newcombe_95ci": [
+        -0.7935,
+        0.7935
+      ],
+      "fisher_two_sided_p": 1.0,
+      "improvement_at_alpha": false
+    },
+    "conclusion_differs_across_primary_and_bounds": false,
+    "GD_descriptive": {
+      "as_observed": "1/1",
+      "busy_or_unknown_disagreements_as_agree": "1/1"
+    }
+  },
+  "series_files": {
+    "series_dir_given": true,
+    "missing": [],
+    "rule": "missing or unreadable settle_series.json: harness row primary used, trial flagged series_missing and kept in the primary if completed; sensitivity excludes flagged trials"
+  },
+  "secondary_exploratory": {
+    "E2_cpu_ms_per_blk": {
+      "label": "secondary/exploratory",
+      "DK21_median": 3.53,
+      "DK_median": 2.43,
+      "U": 1.0,
+      "p": 1.0,
+      "method": "exact",
+      "p_holm": 1.0
+    },
+    "E3_max_tips": {
+      "label": "secondary/exploratory",
+      "DK21_median": 4,
+      "DK_median": 3,
+      "U": 1.0,
+      "p": 1.0,
+      "method": "exact",
+      "p_holm": 1.0
+    }
+  },
+  "descriptive": {
+    "GD": {
+      "n_counted": 1,
+      "primary_agree": "1/1",
+      "crash_missing": 0,
+      "vp_quiescent_before_fixed_time": 0,
+      "busy_at_fixed_time": 0,
+      "cpu_ms_per_blk_median": 2.97,
+      "max_tips_median": 3,
+      "time_to_stable_agreement_s_median_uncensored": 34.391,
+      "stable_agreement_censored": 0,
+      "settle_sink_change_classes": {
+        "after_new_block": 6,
+        "no_new_block": 1,
+        "unknown": 0
+      },
+      "v21_fallback_rate": null
+    },
+    "DK": {
+      "n_counted": 1,
+      "primary_agree": "1/1",
+      "crash_missing": 0,
+      "vp_quiescent_before_fixed_time": 0,
+      "busy_at_fixed_time": 1,
+      "cpu_ms_per_blk_median": 2.43,
+      "max_tips_median": 3,
+      "time_to_stable_agreement_s_median_uncensored": 27.206,
+      "stable_agreement_censored": 0,
+      "settle_sink_change_classes": {
+        "after_new_block": 16,
+        "no_new_block": 0,
+        "unknown": 0
+      },
+      "v21_fallback_rate": null
+    },
+    "DK21": {
+      "n_counted": 1,
+      "primary_agree": "1/1",
+      "crash_missing": 0,
+      "vp_quiescent_before_fixed_time": 0,
+      "busy_at_fixed_time": 0,
+      "cpu_ms_per_blk_median": 3.53,
+      "max_tips_median": 4,
+      "time_to_stable_agreement_s_median_uncensored": 26.265,
+      "stable_agreement_censored": 0,
+      "settle_sink_change_classes": {
+        "after_new_block": 18,
+        "no_new_block": 1,
+        "unknown": 0
+      },
+      "v21_fallback_rate": 0.0
+    }
+  },
+  "GD_control_warning": false,
+  "excluded_rows": []
+}

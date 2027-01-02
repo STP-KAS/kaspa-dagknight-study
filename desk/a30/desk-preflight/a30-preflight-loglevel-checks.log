@@ -1,0 +1,3 @@
+2027-01-02 18:37:07 +01:00 trial_id=b1p1_GD_t1 mode=GD row_loglevel=debug distinct_loglevels=debug harness_cmdline_check=True ok=True
+2027-01-02 18:38:43 +01:00 trial_id=b1p2_DK_t1 mode=DK row_loglevel=debug distinct_loglevels=debug harness_cmdline_check=True ok=True
+2027-01-02 18:40:19 +01:00 trial_id=b1p3_DK21_t1 mode=DK21 row_loglevel=debug distinct_loglevels=debug harness_cmdline_check=True ok=True

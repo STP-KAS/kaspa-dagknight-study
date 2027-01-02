@@ -1,0 +1,15 @@
+{
+  "amendment": "A30",
+  "built_local": "2027-01-02 18:12:11 +01:00",
+  "source_commit": "9e26640",
+  "diag_patch_sha256": "9C489DF45630226188254AA1F9939F819B4CA666E4F594EA561ED457B5040861",
+  "v21_patch_sha256": "E46CF8BD492A01EEB02E0E9E06330DA75CA8FAAA6070EE12699C972ADDB88FDB",
+  "kaspad_base_diag_sha256": "853A85F8C825B643817718A5472F83A8F2224542C8651EBA9338F475DE0E65EF",
+  "kaspad_v21_diag_sha256": "3B3059D304C0FD19F81C1C70ED10B59E390242167447B3B0EBD915485F214366",
+  "marker_checks": {
+    "base_has_a30proc": true,
+    "v21_has_a30proc": true,
+    "base_has_post_sink": false,
+    "v21_has_post_sink": true
+  }
+}

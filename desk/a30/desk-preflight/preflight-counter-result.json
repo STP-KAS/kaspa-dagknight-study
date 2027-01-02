@@ -1,0 +1,22 @@
+[
+  {
+    "binary": "base-diag",
+    "sha256": "853A85F8C825B643817718A5472F83A8F2224542C8651EBA9338F475DE0E65EF",
+    "lines": 29,
+    "seq_consecutive": true,
+    "body_counts_monotone": true,
+    "min_gap_ms": 1000,
+    "max_gap_ms": 1018,
+    "pass": true
+  },
+  {
+    "binary": "v21-diag",
+    "sha256": "3B3059D304C0FD19F81C1C70ED10B59E390242167447B3B0EBD915485F214366",
+    "lines": 29,
+    "seq_consecutive": true,
+    "body_counts_monotone": true,
+    "min_gap_ms": 1003,
+    "max_gap_ms": 1017,
+    "pass": true
+  }
+]

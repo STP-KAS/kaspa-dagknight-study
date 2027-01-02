@@ -14,6 +14,8 @@
 >
 > Revised 2027-01-02 (Europe/Brussels, UTC+1) to apply the recommendations of [TN10 ops2's audit of 2c04fdf](../../audits/ops2-audit-of-a30-draft-rev3.md) (e2dcb84): wider counter-based backlog window, counter and relay data-quality flags, labels on the remaining sensitivity analyses, and committed Linux dry-run artefacts. Still **DRAFT**. No Amendment 29 Stage 2 data were read, and desk was not used.
 
+> Revised 2027-01-02 (Europe/Brussels, UTC+1) after [TN10 ops2's cross-audit of A28 stage 2 and the A30 endpoint](../../audits/ops2-audit-of-a28-stage2-and-a30-endpoint.md) (11988b2), and after the desk builds and pre-flight checks. Records the decisions on the fixed time, the primary, n = 20 per arm, the secondary endpoints, the identical log level and the final desk binary hashes (see "Decisions after ops2 audit 11988b2"). Still **DRAFT**. No counted trial has been run.
+>
 ## Purpose
 
 Confirm in a fresh run whether the proposed DAG Knight v2.1 patch increases sink agreement across nodes compared with baseline DAG Knight, on the same desk setup as [Amendment 29](amendment-29-a28-parent-set-v21.md). A secondary purpose is to distinguish late or deferred block processing from sink changes that occur without new blocks.
@@ -28,15 +30,15 @@ Only trials from this amendment will be used. No Amendment 29 trial, from Stage 
 - **Setup:** the same three-node symmetric cycle and relay proxy with 1000 ms delay (15% jitter) in both directions of every configured link, as in Amendment 29. Same `desk4` CPU pinning. One 1-thread gRPC miner per node with `--mine-when-not-synced`, real proof-of-work. Each trial starts from fresh node data. Verify before mining that each node has one inbound and one outbound peer.
 - **Active window:** 300 s per trial.
 - **Settle period:** fixed length. Settle starts when mining stops (settle time 0) and **always runs for 900 s in every trial of every arm**, whether or not the nodes become quiet. Poll every 1 s. The Amendment 29 `vp-quiescence` conditions are still evaluated and recorded, but they no longer end settle: a node is quiet when its `kaspad` CPU delta is below 50 ms in a 1 s interval; quiescence is reached when all three nodes are continuously quiet with equal tip sets for 15 s, or after 30 s of continuous quiet if tip sets differ. Agreement itself does not end the trial.
-- **Binaries:** both arms use builds that include the diagnostic patch [`desk/a30/diag-0001-per-second-counter.patch`](../../desk/a30/diag-0001-per-second-counter.patch) (SHA-256 `9C489DF45630226188254AA1F9939F819B4CA666E4F594EA561ED457B5040861`). DK and GD use `9e26640` plus diag-0001. DK21 uses `9e26640` plus v2.1 (`0003`) plus diag-0001. The patch only changes the consensus monitor's logging (see Instrumentation). Final desk SHA-256 hashes: **pending desk build**.
-- **Logging:** all three arms use `info,kaspa_consensus::pipeline::virtual_processor::processor=debug`. The DK21 `"DK post-sink pick:"` line is emitted by that module. This removes the logging difference between arms in Amendment 29. Verify in the pre-flight check that the line is present for DK21.
+- **Binaries:** both arms use builds that include the diagnostic patch [`desk/a30/diag-0001-per-second-counter.patch`](../../desk/a30/diag-0001-per-second-counter.patch) (SHA-256 `9C489DF45630226188254AA1F9939F819B4CA666E4F594EA561ED457B5040861`). DK and GD use `9e26640` plus diag-0001. DK21 uses `9e26640` plus v2.1 (`0003`) plus diag-0001. The patch only changes the consensus monitor's logging (see Instrumentation). Final desk SHA-256 hashes: base + diag-0001 (DK and GD) `853A85F8C825B643817718A5472F83A8F2224542C8651EBA9338F475DE0E65EF`; v2.1 + diag-0001 (DK21) `3B3059D304C0FD19F81C1C70ED10B59E390242167447B3B0EBD915485F214366`. Built on desk in separate target directories; marker checks: `A30PROC` in both, `DK post-sink pick:` only in the v2.1 binary.
+- **Logging:** all three arms use `--loglevel=debug` (revised after ops2 audit 11988b2; earlier drafts said `info,kaspa_consensus::pipeline::virtual_processor::processor=debug`). The DK21 `"DK post-sink pick:"` line is emitted by that module. This removes the logging difference between arms in Amendment 29. Verify in the pre-flight check that the line is present for DK21.
 - **Synchronization:** capture and preserve crash output. Flush logs before stopping each trial's own nodes where possible, and record the final instrumentation sample before stopping them.
 
 The diagnostic logging change is needed, so the Amendment 29 binaries are not reused. The same diag-0001 patch is applied to both trees.
 
 ## Sample Size and Schedule
 
-**Single fixed sample: 15 trials per arm, 45 trials in total.** No interim efficacy analysis, no alpha spending, and no extension of this run. At the Amendment 29 Stage 1 pace this is roughly 9 hours; the maximum is about 15 hours plus setup.
+**Single fixed sample: 20 trials per arm, 60 trials in total** (revised from 15 per arm; see "Decisions after ops2 audit 11988b2"). No interim efficacy analysis, no alpha spending, and no extension of this run. At the Amendment 29 Stage 1 pace this is roughly 9 hours; the maximum is about 15 hours plus setup.
 
 **Power.** Using only Amendment 29 Stage 1 for planning (DK 2/5, DK21 5/5), the exact power of a two-sided Fisher test at 0.05 with 15 per arm is:
 
@@ -120,7 +122,7 @@ The independent unit is the trial, not the node or the sample.
 - In Stage 1, agreement at every fixed time from 600 s to 900 s, carrying each finished trial's last observation forward, gives the same classification as end-of-settle: GD 5/5, DK 2/5, DK21 5/5. The fixed time therefore does not change the Stage 1 picture; it removes the variable measurement time.
 - DK t1 shows why agreement at one instant is not the same as stable agreement: its sinks were equal from about 280 s to 293 s, then node 3 changed, and it ended in disagreement after reaching quiescence. Time to stable agreement is therefore reported separately as exploratory.
 - **Limit of this justification:** Stage 1 stopped sampling when quiescence was reached, so it does not show whether a trial that agreed at quiescence would still agree at 900 s. In Stage 1 no trial went from equal to unequal sinks after reaching agreement, except DK t1 before its quiescence. Because A30 keeps every trial running to 900 s, the primary does not rely on carrying earlier observations forward.
-- **Cost:** every trial takes the full 900 s of settle, so a trial lasts about 20 minutes plus setup, and 45 trials about 15 hours plus setup.
+- **Cost:** every trial takes the full 900 s of settle, so a trial lasts about 20 minutes plus setup, and 45 trials about 15 hours plus setup. At 20 per arm, 60 trials take about 20 hours plus setup.
 
 **Quiescence and censoring definitions for A30.**
 
@@ -255,7 +257,7 @@ Continue the host resource capture through setup, active, settle and shutdown. R
 Before changing this document from draft to final and launching:
 1. Finish the Amendment 29 run first; do not overlap the two runs on desk.
 2. Obtain a cross-audit of this plan and its instrumentation.
-3. Run separate, short pre-flight checks of the new harness, one per arm, outside the 45 trials. Verify topology, real proof-of-work, all recorded fields, relay and processed-block timestamps, the DK21 debug line, and log volume. Log these checks separately.
+3. Run separate, short pre-flight checks of the new harness, one per arm, outside the 60 trials. Verify topology, real proof-of-work, all recorded fields, relay and processed-block timestamps, the DK21 debug line, and log volume. Log these checks separately.
 4. Measure instrumentation overhead in the pre-flight and report it.
 5. Commit the final amendment, the harness and analyzer (sanitized), and the SHA-256 hashes of all binaries, parameter files, harnesses, relay proxy and analyzer **before the first counted trial**. Any later change is recorded as a dated deviation.
 6. Counter pre-flight: run [`desk/a30/preflight_a30_counter.ps1`](../../desk/a30/preflight_a30_counter.ps1) on both diagnostic binaries. Each must write at least 25 `A30PROC` lines in 30 s, with consecutive `seq`, intervals between 900 and 1,100 ms by `uptime_ms`, and non-decreasing `body_counts`.
@@ -269,6 +271,36 @@ Before changing this document from draft to final and launching:
 - Harness on Windows: the revised [`desk/a30/run_a30.sanitized.mjs`](../../desk/a30/run_a30.sanitized.mjs) adds relay recording through settle, per-block relay arrival records, per-direction proxy totals during settle, the `<trial_id>/` layout and node-side acceptance and DK candidate events. It has been run only as a Linux copy on the Linux box (see Instrumentation). It also fixes a pre-existing defect: the default hash-manifest path had an unescaped backslash, which only mattered when `A30_HASH_MANIFEST` was not set; the launcher sets it.
 - Per-block node-side processing timestamps remain unavailable (see Instrumentation); acceptance events and the per-second counter are used instead.
 - Cross-audit of this revision.
+
+## Decisions after ops2 audit 11988b2
+
+Recorded 2027-01-02 (Europe/Brussels, UTC+1), before any counted trial. Source: [TN10 ops2's cross-audit](../../audits/ops2-audit-of-a28-stage2-and-a30-endpoint.md) (11988b2), Part B, and the desk checks in [`desk/a30/desk-preflight/`](../../desk/a30/desk-preflight/README.md). Amendment 29 Stage 2 is exploratory; it is used here only to review design choices, never pooled into this analysis.
+
+1. **Fixed time stays 900 s.** Amendment 29 Stage 2 was considered: its latest sampled sink change was in DK t7 on node 2 at 855.3 s, and DK t7 then became quiet but still disagreed. Stage 1's latest change was about 835 s. The margin between the latest observed change and 900 s is therefore about 45 s. Even so, 900 s stays, following ops2: the claim of this run is **agreement by 900 s**, and trials still busy at 900 s are right-censored. No data beyond 900 s exist, so 1200 s would be just as arbitrary, and it would add about 3.75 h (about 5 h at 60 trials); 1800 s would add more. A longer-cap pilot is optional and only relevant if eventual quiescence becomes the question. The busy split and the directional busy sensitivity analysis report how many disagreements at 900 s were still busy.
+2. **Primary stays sink agreement at 900 s**, two-sided Fisher's exact test, DK21 vs DK, alpha 0.05, as defined under Endpoints and Analysis. ops2 found that the composite (not busy AND sinks equal) gives the same classification as agreement in the observed Amendment 29 data, that time to quiescence answers a different question (DK t7 was quiet but disagreed) with low power, and that a busy co-primary would spend alpha on a weak contrast.
+3. **n = 20 per arm, 60 trials.** With the combined exploratory Amendment 29 rates (DK 3/10, DK21 8/10), ops2 estimated the power of the primary at about 0.68 for n = 15, about 0.85 for n = 20 and about 0.95 for n = 25. Recomputed here: 0.680, 0.846 and 0.946. n = 20 was chosen as the recommendation that reaches about 0.85. At n = 20 the smallest DK21 agreement with at least 80% power is 16/20 if DK is 30%, 18/20 if DK is 40%, and 19/20 if DK is 50%. A non-significant result remains inconclusive. The schedule was regenerated with seed `2027010230`: all six orderings of GD, DK and DK21 three times, plus the cyclic rotations starting GD and DK, shuffled once. Each arm appears 6 or 7 times in each position within a block.
+
+| Block | Order | Block | Order |
+|---|---|---|---|
+| 1 | DK21, DK, GD | 11 | DK, GD, DK21 |
+| 2 | DK21, DK, GD | 12 | GD, DK21, DK |
+| 3 | GD, DK, DK21 | 13 | DK, DK21, GD |
+| 4 | GD, DK, DK21 | 14 | DK21, DK, GD |
+| 5 | DK21, GD, DK | 15 | DK, DK21, GD |
+| 6 | DK, DK21, GD | 16 | GD, DK, DK21 |
+| 7 | DK, DK21, GD | 17 | DK21, GD, DK |
+| 8 | GD, DK, DK21 | 18 | DK, GD, DK21 |
+| 9 | GD, DK21, DK | 19 | GD, DK21, DK |
+| 10 | DK21, GD, DK | 20 | DK, GD, DK21 |
+
+   The analyzer's expected count per arm is now 20, and its self-test was updated (51 checks pass). The historical ops2 example (DK21 12/15 vs DK 6/15) is kept as a 15-trial calculation and analysed with the incomplete-run flag.
+4. **Secondary endpoints.** Secondary or exploratory, as recommended by ops2: `busy_at_fixed_time`, `vp_quiescent_before_fixed_time`, time to stable agreement censored at 900 s, the busy / not busy / unknown split of disagreements at 900 s with the directional sensitivity analysis, and E2 (CPU ms per block) and E3 (maximum tips). The composite (not busy AND sinks equal at 900 s) is reported descriptively only.
+5. **Identical log level.** In Amendment 29, DK21 ran with `node_loglevel` debug, while GD and DK used info with the virtual-processor module at debug (ops2 11988b2, Part A). That affects CPU and maybe timing. For A30 every arm runs at `--loglevel=debug`, the level DK21 used in Amendment 29. [`launch_a30.ps1`](../../desk/a30/launch_a30.ps1) sets it and refuses to start if `NODE_LOGLEVEL` is anything else or `V21_LOGLEVEL` is set. The harness fixes the level to debug, refuses the same overrides, reads the command line of each of the three running node processes and stops the trial unless all show `--loglevel=debug`. After every trial the launcher checks that the row records debug and that all rows so far share one level. [`check_a30_loglevel.ps1`](../../desk/a30/check_a30_loglevel.ps1) fails if any arm is missing, any row is not debug, the arms differ, or a row lacks a passed command-line check.
+6. **Final desk binary hashes.** base + diag-0001: `853A85F8C825B643817718A5472F83A8F2224542C8651EBA9338F475DE0E65EF`; v2.1 + diag-0001: `3B3059D304C0FD19F81C1C70ED10B59E390242167447B3B0EBD915485F214366`.
+
+**Expected duration.** In the desk pre-flight and overhead checks, one trial took about 96–97 s for 30 s active plus 45 s settle, and about 125–126 s for 60 s active plus 45 s settle, so setup and shutdown take about 21 s per trial. A counted trial (300 s active, 900 s settle) is therefore about 20.3 minutes, and 60 trials about 20.3 hours plus the initial start.
+
+**Still DRAFT.** ops2 asked for one quick last check of the final version before the first counted trial.
 
 ## Desk Safety Rules
 
