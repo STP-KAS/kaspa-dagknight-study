@@ -1,0 +1,192 @@
+diff --git a/consensus/src/pipeline/virtual_processor/processor.rs b/consensus/src/pipeline/virtual_processor/processor.rs
+index 85c2d27..3621e6e 100644
+--- a/consensus/src/pipeline/virtual_processor/processor.rs
++++ b/consensus/src/pipeline/virtual_processor/processor.rs
+@@ -1140,9 +1140,13 @@ impl VirtualStateProcessor {
+                 debug!("Dagknight selected candidate: {}", inner_candidate);
+                 debug!("Dagknight conflict ordered parents: {:#?}", conflict_ordered_parents);
+ 
+-                // v2 is only invoked when DAGKnight is active
+-                let (parents, _, _) =
+-                    self.pick_virtual_parents_v2(inner_candidate, conflict_ordered_parents.clone().into(), pruning_point);
++                // v2 is only invoked when DAGKnight is active; use deterministic parent selection
++                // during sink search so RNG state never feeds back into dagknight(&sub_tips).
++                let (parents, _, _) = self.pick_virtual_parents_for_sink_search_v2(
++                    inner_candidate,
++                    conflict_ordered_parents.clone().into(),
++                    pruning_point,
++                );
+ 
+                 let mut parents_no_sp = BlockHashSet::from(parents.iter().copied().collect());
+                 let cg_hashset = BlockHashSet::from(conflict_ordered_parents.iter().copied().collect());
+@@ -1161,7 +1165,8 @@ impl VirtualStateProcessor {
+                     sub_tips = parents.iter().copied().collect();
+                     sub_tips.insert(inner_candidate);
+                 } else {
+-                    break (inner_candidate, parents_no_sp.iter().copied().collect_vec());
++                    let ordered_parents = parents.into_iter().filter(|&p| p != inner_candidate).collect_vec();
++                    break (inner_candidate, ordered_parents);
+                 }
+             };
+ 
+@@ -1286,10 +1291,32 @@ impl VirtualStateProcessor {
+     ///     3. `candidates` do not contain `selected_parent` and `selected_parent.blue work > max(candidates.blue_work)`  
+     /// TODO [post-DK cleanp-up] consider removing the `_v2` suffix.
+     pub(super) fn pick_virtual_parents_v2(
++        &self,
++        selected_parent: Hash,
++        candidates: VecDeque<Hash>,
++        pruning_point: Hash,
++    ) -> (Vec<Hash>, GhostdagData, GhostdagData) {
++        self.pick_virtual_parents_v2_impl(selected_parent, candidates, pruning_point, true)
++    }
++
++    /// Deterministic variant of `pick_virtual_parents_v2` for use inside `sink_search_algorithm_v2`.
++    /// Truncates `candidates` in canonical conflict-ordered sequence without RNG shuffling so that
++    /// sink selection is a pure function of the DAG.
++    pub(super) fn pick_virtual_parents_for_sink_search_v2(
++        &self,
++        selected_parent: Hash,
++        candidates: VecDeque<Hash>,
++        pruning_point: Hash,
++    ) -> (Vec<Hash>, GhostdagData, GhostdagData) {
++        self.pick_virtual_parents_v2_impl(selected_parent, candidates, pruning_point, false)
++    }
++
++    fn pick_virtual_parents_v2_impl(
+         &self,
+         selected_parent: Hash,
+         mut candidates: VecDeque<Hash>,
+         pruning_point: Hash,
++        randomize: bool,
+     ) -> (Vec<Hash>, GhostdagData, GhostdagData) {
+         // TODO (relaxed): additional tests
+ 
+@@ -1303,25 +1330,31 @@ impl VirtualStateProcessor {
+         let mergeset_size_limit = self.mergeset_size_limit;
+         let max_candidates = self.max_virtual_parent_candidates(max_block_parents);
+ 
+-        // Prioritize half the blocks with highest blue work and pick the rest randomly to ensure diversity between nodes
+-        if candidates.len() > max_candidates {
+-            // make_contiguous should be a no op since the deque was just built
+-            let slice = candidates.make_contiguous();
++        if randomize {
++            // Prioritize half the blocks with highest blue work and pick the rest randomly to ensure diversity between nodes
++            if candidates.len() > max_candidates {
++                // make_contiguous should be a no op since the deque was just built
++                let slice = candidates.make_contiguous();
+ 
+-            // Keep slice[..max_block_parents / 2] as is, choose max_candidates - max_block_parents / 2 in random
+-            // from the remainder of the slice while swapping them to slice[max_block_parents / 2..max_candidates].
+-            //
+-            // Inspired by rand::partial_shuffle (which lacks the guarantee on chosen elements location).
+-            for i in max_block_parents / 2..max_candidates {
+-                let j = rand::thread_rng().gen_range(i..slice.len()); // i < max_candidates < slice.len()
+-                slice.swap(i, j);
+-            }
++                // Keep slice[..max_block_parents / 2] as is, choose max_candidates - max_block_parents / 2 in random
++                // from the remainder of the slice while swapping them to slice[max_block_parents / 2..max_candidates].
++                //
++                // Inspired by rand::partial_shuffle (which lacks the guarantee on chosen elements location).
++                for i in max_block_parents / 2..max_candidates {
++                    let j = rand::thread_rng().gen_range(i..slice.len()); // i < max_candidates < slice.len()
++                    slice.swap(i, j);
++                }
+ 
+-            // Truncate the unchosen elements
++                // Truncate the unchosen elements
++                candidates.truncate(max_candidates);
++            } else if candidates.len() > max_block_parents / 2 {
++                // Fallback to a simpler algo in this case
++                candidates.make_contiguous()[max_block_parents / 2..].shuffle(&mut rand::thread_rng());
++            }
++        } else if candidates.len() > max_candidates {
++            // Deterministic truncation for sink search: keep the top max_candidates in
++            // conflict-ordered sequence so RNG state cannot feed back into sink choice.
+             candidates.truncate(max_candidates);
+-        } else if candidates.len() > max_block_parents / 2 {
+-            // Fallback to a simpler algo in this case
+-            candidates.make_contiguous()[max_block_parents / 2..].shuffle(&mut rand::thread_rng());
+         }
+ 
+         let mut virtual_parents = Vec::with_capacity(min(max_block_parents, candidates.len() + 1));
+diff --git a/consensus/src/processes/dagknight/protocol.rs b/consensus/src/processes/dagknight/protocol.rs
+index ee48476..1e6f95b 100644
+--- a/consensus/src/processes/dagknight/protocol.rs
++++ b/consensus/src/processes/dagknight/protocol.rs
+@@ -1,5 +1,6 @@
+-use std::{collections::HashMap, sync::Arc};
++use std::{collections::BTreeMap, sync::Arc};
+ 
++#[cfg(test)]
+ use itertools::Itertools;
+ use kaspa_consensus_core::{BlockHashMap, BlockHashSet, KType};
+ use kaspa_core::debug;
+@@ -142,21 +143,29 @@ impl<
+                 5. Cascade voting -- requires most thought for making incremental
+         */
+ 
++        // Sort and deduplicate input parents so both LCCA traversal and subgroup
++        // construction are independent of caller slice order.
++        let mut sorted_parents: Vec<Hash> = parents.to_vec();
++        sorted_parents.sort_unstable();
++        sorted_parents.dedup();
++
+         // g = find LCCA
+-        let mut conflict_genesis = self.common_chain_ancestor(parents);
+-        let mut curr_subgroup = Arc::new(parents.iter().unique().copied().collect_vec());
++        let mut conflict_genesis = self.common_chain_ancestor(&sorted_parents);
++        let mut curr_subgroup = Arc::new(sorted_parents);
+         let mut conflict_ordered_parents = vec![];
+         let mut winning_ranks = Vec::new();
+         debug!("conflict_genesis: {:#?}", conflict_genesis);
+ 
+         while curr_subgroup.len() > 1 {
+-            let agreement_grouping: HashMap<Hash, Arc<Vec<Hash>>> = curr_subgroup
+-                .iter()
+-                .copied()
+-                .into_group_map_by(|&parent| self.reachability_service.get_next_chain_ancestor(parent, conflict_genesis))
+-                .into_iter()
+-                .map(|(k, v)| (k, Arc::new(v)))
+-                .collect();
++            // Use BTreeMap (and sorted curr_subgroup) so agreement_grouping iteration
++            // and conflict_ordered_parents order are deterministic across instances.
++            let mut agreement_grouping_vecs: BTreeMap<Hash, Vec<Hash>> = BTreeMap::new();
++            for &parent in curr_subgroup.iter() {
++                let nca = self.reachability_service.get_next_chain_ancestor(parent, conflict_genesis);
++                agreement_grouping_vecs.entry(nca).or_default().push(parent);
++            }
++            let agreement_grouping: BTreeMap<Hash, Arc<Vec<Hash>>> =
++                agreement_grouping_vecs.into_iter().map(|(k, v)| (k, Arc::new(v))).collect();
+ 
+             // Shortcut condition to avoid doing unnecessary work
+             if agreement_grouping.len() == 1 {
+@@ -197,9 +206,8 @@ impl<
+             debug!("Dagknight conflict {}: winning rank {}", conflict_genesis, winning_rank);
+             winning_ranks.push((conflict_genesis, winning_rank));
+ 
+-            // Add the non-winners to the ordered parents
++            // Add the non-winners to the ordered parents in deterministic NCA and hash order
+             agreement_grouping.iter().for_each(|(&nca, subgroup)| {
+-                // TODO[DK]: Asserting here that order of the non-winning parents within a conflict hierarchy doesn't matter
+                 if nca != winning_nca {
+                     conflict_ordered_parents.extend(subgroup.as_ref().iter().copied());
+                 }
+@@ -314,7 +322,7 @@ impl<
+     fn rank(
+         &self,
+         conflict_genesis: Hash,
+-        agreeing_subgroups: &HashMap<Hash, Arc<Vec<Hash>>>,
++        agreeing_subgroups: &BTreeMap<Hash, Arc<Vec<Hash>>>,
+         all_tips: &[Hash],
+     ) -> (KType, Vec<GroupMetadata>) {
+         let mut groups: Vec<GroupMetadata> = agreeing_subgroups
+@@ -1311,7 +1319,7 @@ mod tests {
+ 
+         /// Ranks the sides, returning (anchor, rank) per side
+         fn rank_sides(&self) -> Vec<(Hash, KType)> {
+-            let mut grouping: HashMap<Hash, Arc<Vec<Hash>>> = HashMap::new();
++            let mut grouping: BTreeMap<Hash, Arc<Vec<Hash>>> = BTreeMap::new();
+             for side in [&self.side1, &self.side2] {
+                 if !side.is_empty() {
+                     grouping.insert(side[0], Arc::new(vec![*side.last().unwrap()]));
