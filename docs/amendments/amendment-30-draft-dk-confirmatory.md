@@ -65,7 +65,7 @@ So at n = 15 this run can reliably detect only a large improvement, roughly 47 t
 
 **Randomness.** Only the schedule (seed `2027010230`) and the Monte Carlo fallback for the secondary tests (seed `2027010231`) are seeded. Miner, node and patch randomness, including the v2.1 post-sink random pick, is not seeded.
 
-**Order:** balanced blocks of three, one trial per arm, generated with Python `random.Random(2027010230)`. The list of all six permutations, repeated twice, followed by the three cyclic rotations starting GD, DK and DK21, was shuffled once. Each arm appears five times in each position within a block.
+**Order (original n = 15 schedule, superseded by the n = 20 schedule under "Decisions after ops2 audit 11988b2"):** balanced blocks of three, one trial per arm, generated with Python `random.Random(2027010230)`. The list of all six permutations, repeated twice, followed by the three cyclic rotations starting GD, DK and DK21, was shuffled once. Each arm appears five times in each position within a block.
 
 | Block | Order |
 |---|---|
@@ -148,7 +148,7 @@ E2 and E3 are labelled secondary/exploratory everywhere in the report. They use 
 - `busy_at_fixed_time` and `vp_quiescent_before_fixed_time` per trial.
 - Sink-change classes from the per-second counter, high-CPU unchanged periods, and DK21 fallback rates, as defined below.
 
-**GD control:** report GD agreement and the same measures descriptively, and compare DK21 and DK with GD only as descriptive benchmarks. GD does not enter the primary test. If GD disagrees in more than 1 of its 15 trials, investigate the host and harness and report the primary result together with that warning; do not discard the data.
+**GD control:** report GD agreement and the same measures descriptively, and compare DK21 and DK with GD only as descriptive benchmarks. GD does not enter the primary test. If GD disagrees in more than 1 of its 20 trials, investigate the host and harness and report the primary result together with that warning; do not discard the data.
 
 **Monitoring during the run:** automated health checks may report completion, disk, host health and instrumentation failures. No one will compute or inspect comparative outcomes or primary-test results before all trials are complete. Any access to partial outcomes will be documented.
 
