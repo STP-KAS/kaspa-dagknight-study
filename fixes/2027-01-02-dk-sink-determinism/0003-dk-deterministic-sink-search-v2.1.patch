@@ -1,0 +1,495 @@
+diff --git a/consensus/src/pipeline/virtual_processor/processor.rs b/consensus/src/pipeline/virtual_processor/processor.rs
+index 85c2d27..37c1d2d 100644
+--- a/consensus/src/pipeline/virtual_processor/processor.rs
++++ b/consensus/src/pipeline/virtual_processor/processor.rs
+@@ -182,6 +182,10 @@ pub struct VirtualStateProcessor {
+ 
+     pub(super) dagknight_executor: DbDagknightExecutor,
+     pub(super) dagknight_activation: ForkActivation,
++
++    // Cumulative post-sink pick counters (diagnostic only)
++    dk_post_sink_attempts: std::sync::atomic::AtomicU64,
++    dk_post_sink_fallbacks: std::sync::atomic::AtomicU64,
+ }
+ 
+ impl VirtualStateProcessor {
+@@ -248,6 +252,8 @@ impl VirtualStateProcessor {
+             depth_manager: services.depth_manager.clone(),
+             dagknight_executor: services.dagknight_executor.clone(),
+             dagknight_activation: params.dagknight_activation,
++            dk_post_sink_attempts: std::sync::atomic::AtomicU64::new(0),
++            dk_post_sink_fallbacks: std::sync::atomic::AtomicU64::new(0),
+ 
+             pruning_lock,
+             notification_root,
+@@ -323,7 +329,7 @@ impl VirtualStateProcessor {
+         // keeping the coloring regime of a given virtual state self-consistent
+         let dk_active = self.dagknight_activation.is_active(prev_state.daa_score);
+ 
+-        let (new_sink, virtual_parent_candidates) = if dk_active {
++        let (new_sink, virtual_parent_candidates, dk_deterministic_parents) = if dk_active {
+             // TODO[DK]: Revisit this filtering logic and verify it's alright. Or implement a more robust way to do it.
+             let prev_sink_merge_depth_root =
+                 self.depth_manager.calc_merge_depth_root(&prev_state.coloring_ghostdag_data, pruning_point);
+@@ -333,21 +339,28 @@ impl VirtualStateProcessor {
+                 .cloned()
+                 .filter(|&t| self.reachability_service.is_dag_ancestor_of(prev_sink_merge_depth_root, t))
+                 .collect_vec();
+-            self.sink_search_algorithm_v2(
++            let (sink, full_candidates, det_parents) = self.sink_search_algorithm_v2(
+                 &virtual_read,
+                 &mut accumulated_diff,
+                 prev_sink,
+                 pre_filtered_tips,
+                 finality_point,
+                 pruning_point,
+-            )
++            );
++            (sink, full_candidates, Some(det_parents))
+         } else {
+-            self.sink_search_algorithm(&virtual_read, &mut accumulated_diff, prev_sink, tips.clone(), finality_point, pruning_point)
++            let (sink, candidates) =
++                self.sink_search_algorithm(&virtual_read, &mut accumulated_diff, prev_sink, tips.clone(), finality_point, pruning_point);
++            (sink, candidates, None)
+         };
+ 
+         let (virtual_parents, virtual_topology_ghostdag_data, virtual_coloring_ghostdag_data) = if dk_active {
+-            // TODO [DK], no need to re-run this here, we can return this data directly from ssav2.
+-            self.pick_virtual_parents_v2(new_sink, virtual_parent_candidates, pruning_point)
++            self.pick_virtual_parents_post_sink_v2(
++                new_sink,
++                virtual_parent_candidates,
++                dk_deterministic_parents.unwrap(),
++                pruning_point,
++            )
+         } else {
+             self.pick_virtual_parents(new_sink, virtual_parent_candidates, pruning_point)
+         };
+@@ -1102,6 +1115,24 @@ impl VirtualStateProcessor {
+     /// In addition to the found sink the function also returns a queue of additional virtual
+     /// parent candidates ordered in descending blue work order.
+     /// TODO [post-DK cleanp-up] consider removing the `_v2` suffix.
++    /// Deterministic DAGKnight sink search.
++    ///
++    /// Returns `(new_sink, full_candidates, deterministic_parents)`:
++    /// - `new_sink`: the UTXO-valid, finality-valid sink chosen deterministically from `tips`.
++    /// - `full_candidates`: the full antichain of non-sink candidates from `tip_set` (starting with
++    ///   `deterministic_parents`, followed by the remaining antichain-compatible tips in canonical
++    ///   descending `(blue_work, keyed_tie_break, hash)` order) for post-sink randomized parent selection.
++    /// - `deterministic_parents`: the converged fixed-point non-sink parents from sink search, used as
++    ///   a guaranteed sink-preserving fallback if randomized post-sink selection shifts DK's selected parent.
++    ///
++    /// Termination argument for the inner retry loop:
++    /// `sub_tips` starts as the finite antichain `tip_set`. On each retry, every element of the new
++    /// `sub_tips'` is either already in `sub_tips` or a strict DAG ancestor of an element of `sub_tips`
++    /// (via `mergeset_increase_v2` ancestor replacement), and `sub_tips'` remains an antichain.
++    /// Hence `Past(sub_tips') ⊆ Past(sub_tips)`. In a finite DAG, two antichains have equal downward
++    /// closure iff they are equal, so `sub_tips' != sub_tips` implies `|Past(sub_tips')| < |Past(sub_tips)|`.
++    /// Thus the inner loop terminates in at most `|Past(tip_set)|` iterations. A `seen_sub_tips` cycle
++    /// guard is also kept as defense-in-depth against any future violation of the antichain invariant.
+     pub(super) fn sink_search_algorithm_v2(
+         &self,
+         stores: &VirtualStores,
+@@ -1110,7 +1141,7 @@ impl VirtualStateProcessor {
+         tips: Vec<Hash>,
+         finality_point: Hash,
+         pruning_point: Hash,
+-    ) -> (Hash, VecDeque<Hash>) {
++    ) -> (Hash, VecDeque<Hash>, VecDeque<Hash>) {
+         // TODO (relaxed): additional tests
+ 
+         let mut tip_set = tips.into_iter().collect::<BlockHashSet>();
+@@ -1118,31 +1149,52 @@ impl VirtualStateProcessor {
+         // The initial diff point is the previous sink
+         let mut diff_point = prev_sink;
+ 
+-        // We maintain the following invariant: `heap` is an antichain.
++        // We maintain the following invariant: `tip_set` is an antichain.
+         // It holds at step 0 since tips are an antichain, and remains through the loop
+-        // since we check that every pushed block is not in the past of current heap
++        // since we check that every pushed block is not in the past of current tip_set
+         // (and it can't be in the future by induction)
+         loop {
+             let mut sub_tips = tip_set.clone();
++            let mut seen_sub_tips: std::collections::HashSet<Vec<Hash>> = std::collections::HashSet::new();
+ 
+             let (candidate, parents) = loop {
+                 // Pseudo-code:
+                 //
+                 // candidate, conflict_ordered_parents = dk(sub_tips)
+-                // let parents = pick_virtual_parents(candidate, conflict_ordered_parents)
++                // let parents = pick_virtual_parents_for_sink_search_v2(candidate, conflict_ordered_parents)
+                 // if parents != conflict_ordered_parents:
+                 //    sub_tips = {candidate} + parents
+                 // else:
+                 //    break inner loop with (candidate, parents)
++                let mut sub_tips_key: Vec<Hash> = sub_tips.iter().copied().collect();
++                sub_tips_key.sort_unstable();
++                if !seen_sub_tips.insert(sub_tips_key.clone()) {
++                    warn!(
++                        "DAGKnight sink search retry loop revisited a tip set (len={}); breaking deterministically via cycle guard.",
++                        sub_tips_key.len()
++                    );
++                    let DagknightData { selected_parent: fb_sp, conflict_ordered_parents: fb_cop, .. } =
++                        self.dagknight_executor.dagknight(&sub_tips_key);
++                    let (fb_parents, _, fb_coloring) =
++                        self.pick_virtual_parents_for_sink_search_v2(fb_sp, fb_cop.into(), pruning_point);
++                    let final_sp = fb_coloring.selected_parent;
++                    let ordered_parents = fb_parents.into_iter().filter(|&p| p != final_sp).collect_vec();
++                    break (final_sp, ordered_parents);
++                }
++
+                 let DagknightData { selected_parent: inner_candidate, conflict_ordered_parents, .. } =
+-                    self.dagknight_executor.dagknight(&sub_tips.iter().copied().collect_vec());
++                    self.dagknight_executor.dagknight(&sub_tips_key);
+ 
+                 debug!("Dagknight selected candidate: {}", inner_candidate);
+                 debug!("Dagknight conflict ordered parents: {:#?}", conflict_ordered_parents);
+ 
+-                // v2 is only invoked when DAGKnight is active
+-                let (parents, _, _) =
+-                    self.pick_virtual_parents_v2(inner_candidate, conflict_ordered_parents.clone().into(), pruning_point);
++                // v2 is only invoked when DAGKnight is active; use deterministic parent selection
++                // during sink search so RNG state never feeds back into dagknight(&sub_tips).
++                let (parents, _, _) = self.pick_virtual_parents_for_sink_search_v2(
++                    inner_candidate,
++                    conflict_ordered_parents.clone().into(),
++                    pruning_point,
++                );
+ 
+                 let mut parents_no_sp = BlockHashSet::from(parents.iter().copied().collect());
+                 let cg_hashset = BlockHashSet::from(conflict_ordered_parents.iter().copied().collect());
+@@ -1161,7 +1213,8 @@ impl VirtualStateProcessor {
+                     sub_tips = parents.iter().copied().collect();
+                     sub_tips.insert(inner_candidate);
+                 } else {
+-                    break (inner_candidate, parents_no_sp.iter().copied().collect_vec());
++                    let ordered_parents = parents.into_iter().filter(|&p| p != inner_candidate).collect_vec();
++                    break (inner_candidate, ordered_parents);
+                 }
+             };
+ 
+@@ -1169,15 +1222,38 @@ impl VirtualStateProcessor {
+                 diff_point = self.calculate_utxo_state_relatively(stores, diff, diff_point, candidate);
+                 if diff_point == candidate {
+                     // This indicates that candidate has valid UTXO state and that `diff` represents its diff from virtual
+-
+-                    // All blocks with lower blue work than filtering_root are:
+-                    // 1. not in its future (bcs blue work is monotonic),
+-                    // 2. will be removed eventually by the bounded merge check.
+-                    // Hence as an optimization we prefer removing such blocks in advance to allow valid tips to be considered.
+-                    // TODO[DK]: Do we need this or can we remove it?
+-                    // let filtering_root = self.depth_store.merge_depth_root(candidate).unwrap();
+-                    // let filtering_blue_work = self.topology_ghostdag_store.get_blue_work(filtering_root).unwrap_or_default();
+-                    return (candidate, parents.into());
++                    let deterministic_parents: VecDeque<Hash> = parents.iter().copied().collect();
++                    let parents_set: BlockHashSet = parents.iter().copied().collect();
++                    let mut remaining: Vec<Hash> = tip_set
++                        .iter()
++                        .copied()
++                        .filter(|&t| {
++                            t != candidate
++                                && !parents_set.contains(&t)
++                                && !self.reachability_service.is_any_dag_ancestor(&mut parents.iter().copied(), t)
++                                && !self.reachability_service.is_dag_ancestor_of_any(t, &mut parents.iter().copied())
++                        })
++                        .collect();
++                    remaining.sort_unstable_by(|&a, &b| {
++                        let bw_a = self.headers_store.get_header(a).map(|h| h.blue_work).unwrap_or_default();
++                        let bw_b = self.headers_store.get_header(b).map(|h| h.blue_work).unwrap_or_default();
++                        let key_a = {
++                            let mut h = kaspa_hashes::blake3::Hasher::new();
++                            h.update(&candidate.as_bytes());
++                            h.update(&a.as_bytes());
++                            *h.finalize().as_bytes()
++                        };
++                        let key_b = {
++                            let mut h = kaspa_hashes::blake3::Hasher::new();
++                            h.update(&candidate.as_bytes());
++                            h.update(&b.as_bytes());
++                            *h.finalize().as_bytes()
++                        };
++                        (bw_b, key_b, b).cmp(&(bw_a, key_a, a))
++                    });
++                    let mut full_candidates = deterministic_parents.clone();
++                    full_candidates.extend(remaining);
++                    return (candidate, full_candidates, deterministic_parents);
+                 } else {
+                     debug!("Block candidate {} has invalid UTXO state and is ignored from Virtual chain.", candidate)
+                 }
+@@ -1286,10 +1362,75 @@ impl VirtualStateProcessor {
+     ///     3. `candidates` do not contain `selected_parent` and `selected_parent.blue work > max(candidates.blue_work)`  
+     /// TODO [post-DK cleanp-up] consider removing the `_v2` suffix.
+     pub(super) fn pick_virtual_parents_v2(
++        &self,
++        selected_parent: Hash,
++        candidates: VecDeque<Hash>,
++        pruning_point: Hash,
++    ) -> (Vec<Hash>, GhostdagData, GhostdagData) {
++        self.pick_virtual_parents_v2_impl(selected_parent, candidates, pruning_point, true)
++    }
++
++    /// Deterministic variant of `pick_virtual_parents_v2` for use inside `sink_search_algorithm_v2`.
++    /// Truncates `candidates` in canonical conflict-ordered sequence without RNG shuffling so that
++    /// sink selection is a pure function of the DAG.
++    pub(super) fn pick_virtual_parents_for_sink_search_v2(
++        &self,
++        selected_parent: Hash,
++        candidates: VecDeque<Hash>,
++        pruning_point: Hash,
++    ) -> (Vec<Hash>, GhostdagData, GhostdagData) {
++        self.pick_virtual_parents_v2_impl(selected_parent, candidates, pruning_point, false)
++    }
++
++    /// Post-sink virtual parent selection for DAGKnight.
++    ///
++    /// Runs randomized `pick_virtual_parents_v2` over the full valid tip pool (`full_candidates`)
++    /// to preserve parent-set diversity between nodes, while verifying that DAGKnight on the chosen
++    /// virtual parents still selects `selected_parent` (the converged sink). If a random draw shifts
++    /// DAGKnight's selected parent away from `selected_parent`, retries up to
++    /// `MAX_POST_SINK_RANDOM_ATTEMPTS` times and then falls back to `deterministic_parents` (the
++    /// sink-search fixed point, which is guaranteed to preserve `selected_parent`).
++    pub(super) fn pick_virtual_parents_post_sink_v2(
++        &self,
++        selected_parent: Hash,
++        full_candidates: VecDeque<Hash>,
++        deterministic_parents: VecDeque<Hash>,
++        pruning_point: Hash,
++    ) -> (Vec<Hash>, GhostdagData, GhostdagData) {
++        const MAX_POST_SINK_RANDOM_ATTEMPTS: usize = 4;
++        let mut attempts = 0;
++        let mut picked = None;
++        for _ in 0..MAX_POST_SINK_RANDOM_ATTEMPTS {
++            attempts += 1;
++            let result = self.pick_virtual_parents_v2(selected_parent, full_candidates.clone(), pruning_point);
++            if result.2.selected_parent == selected_parent {
++                picked = Some(result);
++                break;
++            }
++        }
++        let fallback = picked.is_none();
++        let result = picked
++            .unwrap_or_else(|| self.pick_virtual_parents_for_sink_search_v2(selected_parent, deterministic_parents, pruning_point));
++
++        let total_attempts = self.dk_post_sink_attempts.fetch_add(attempts as u64, Ordering::Relaxed) + attempts as u64;
++        let total_fallbacks = if fallback {
++            self.dk_post_sink_fallbacks.fetch_add(1, Ordering::Relaxed) + 1
++        } else {
++            self.dk_post_sink_fallbacks.load(Ordering::Relaxed)
++        };
++        debug!(
++            "DK post-sink pick: attempts={} fallback={} total_attempts={} total_fallbacks={}",
++            attempts, fallback, total_attempts, total_fallbacks
++        );
++        result
++    }
++
++    fn pick_virtual_parents_v2_impl(
+         &self,
+         selected_parent: Hash,
+         mut candidates: VecDeque<Hash>,
+         pruning_point: Hash,
++        randomize: bool,
+     ) -> (Vec<Hash>, GhostdagData, GhostdagData) {
+         // TODO (relaxed): additional tests
+ 
+@@ -1303,25 +1444,31 @@ impl VirtualStateProcessor {
+         let mergeset_size_limit = self.mergeset_size_limit;
+         let max_candidates = self.max_virtual_parent_candidates(max_block_parents);
+ 
+-        // Prioritize half the blocks with highest blue work and pick the rest randomly to ensure diversity between nodes
+-        if candidates.len() > max_candidates {
+-            // make_contiguous should be a no op since the deque was just built
+-            let slice = candidates.make_contiguous();
++        if randomize {
++            // Prioritize half the blocks with highest blue work and pick the rest randomly to ensure diversity between nodes
++            if candidates.len() > max_candidates {
++                // make_contiguous should be a no op since the deque was just built
++                let slice = candidates.make_contiguous();
+ 
+-            // Keep slice[..max_block_parents / 2] as is, choose max_candidates - max_block_parents / 2 in random
+-            // from the remainder of the slice while swapping them to slice[max_block_parents / 2..max_candidates].
+-            //
+-            // Inspired by rand::partial_shuffle (which lacks the guarantee on chosen elements location).
+-            for i in max_block_parents / 2..max_candidates {
+-                let j = rand::thread_rng().gen_range(i..slice.len()); // i < max_candidates < slice.len()
+-                slice.swap(i, j);
+-            }
++                // Keep slice[..max_block_parents / 2] as is, choose max_candidates - max_block_parents / 2 in random
++                // from the remainder of the slice while swapping them to slice[max_block_parents / 2..max_candidates].
++                //
++                // Inspired by rand::partial_shuffle (which lacks the guarantee on chosen elements location).
++                for i in max_block_parents / 2..max_candidates {
++                    let j = rand::thread_rng().gen_range(i..slice.len()); // i < max_candidates < slice.len()
++                    slice.swap(i, j);
++                }
+ 
+-            // Truncate the unchosen elements
++                // Truncate the unchosen elements
++                candidates.truncate(max_candidates);
++            } else if candidates.len() > max_block_parents / 2 {
++                // Fallback to a simpler algo in this case
++                candidates.make_contiguous()[max_block_parents / 2..].shuffle(&mut rand::thread_rng());
++            }
++        } else if candidates.len() > max_candidates {
++            // Deterministic truncation for sink search: keep the top max_candidates in
++            // conflict-ordered sequence so RNG state cannot feed back into sink choice.
+             candidates.truncate(max_candidates);
+-        } else if candidates.len() > max_block_parents / 2 {
+-            // Fallback to a simpler algo in this case
+-            candidates.make_contiguous()[max_block_parents / 2..].shuffle(&mut rand::thread_rng());
+         }
+ 
+         let mut virtual_parents = Vec::with_capacity(min(max_block_parents, candidates.len() + 1));
+diff --git a/consensus/src/pipeline/virtual_processor/test_block_builder.rs b/consensus/src/pipeline/virtual_processor/test_block_builder.rs
+index 257bb61..e903a7d 100644
+--- a/consensus/src/pipeline/virtual_processor/test_block_builder.rs
++++ b/consensus/src/pipeline/virtual_processor/test_block_builder.rs
+@@ -49,13 +49,28 @@ impl TestBlockBuilder {
+         // Same sink search as resolve_virtual: DK v2 writes pruning samples for the
+         // coloring selected parent. GHOSTDAG v1 can pick a different sink, then DK
+         // coloring SP has no PruningSamples row and expected_header_pruning_point panics.
+-        let (pov_sink, virtual_parent_candidates) = if dk_active {
+-            self.sink_search_algorithm_v2(&virtual_read, &mut accumulated_diff, sink, parents, finality_point, pruning_point)
++        let (pov_sink, virtual_parent_candidates, dk_deterministic_parents) = if dk_active {
++            let (s, full, det) = self.sink_search_algorithm_v2(
++                &virtual_read,
++                &mut accumulated_diff,
++                sink,
++                parents,
++                finality_point,
++                pruning_point,
++            );
++            (s, full, Some(det))
+         } else {
+-            self.sink_search_algorithm(&virtual_read, &mut accumulated_diff, sink, parents, finality_point, pruning_point)
++            let (s, cands) =
++                self.sink_search_algorithm(&virtual_read, &mut accumulated_diff, sink, parents, finality_point, pruning_point);
++            (s, cands, None)
+         };
+         let (pov_virtual_parents, pov_virtual_topology_ghostdag_data, pov_virtual_coloring_ghostdag_data) = if dk_active {
+-            self.pick_virtual_parents_v2(pov_sink, virtual_parent_candidates, pruning_point)
++            self.pick_virtual_parents_post_sink_v2(
++                pov_sink,
++                virtual_parent_candidates,
++                dk_deterministic_parents.unwrap(),
++                pruning_point,
++            )
+         } else {
+             self.pick_virtual_parents(pov_sink, virtual_parent_candidates, pruning_point)
+         };
+diff --git a/consensus/src/processes/dagknight/protocol.rs b/consensus/src/processes/dagknight/protocol.rs
+index ee48476..aadf070 100644
+--- a/consensus/src/processes/dagknight/protocol.rs
++++ b/consensus/src/processes/dagknight/protocol.rs
+@@ -1,5 +1,6 @@
+-use std::{collections::HashMap, sync::Arc};
++use std::{collections::BTreeMap, sync::Arc};
+ 
++#[cfg(test)]
+ use itertools::Itertools;
+ use kaspa_consensus_core::{BlockHashMap, BlockHashSet, KType};
+ use kaspa_core::debug;
+@@ -106,6 +107,18 @@ pub struct DagknightExecutor<
+     pub counters: Arc<DagknightCounters>,
+ }
+ 
++/// Deterministic, conflict-scoped tie-break key for ordering equal-blue-work non-winning
++/// parents within a conflict level. Keying by `(conflict_genesis, winning_nca)` eliminates
++/// global hash-prefix preference while remaining pure, canonical, and invariant across
++/// sink-search retries that preserve the conflict winner.
++fn conflict_order_tie_key(conflict_genesis: Hash, winning_nca: Hash, block: Hash) -> [u8; 32] {
++    let mut hasher = kaspa_hashes::blake3::Hasher::new();
++    hasher.update(&conflict_genesis.as_bytes());
++    hasher.update(&winning_nca.as_bytes());
++    hasher.update(&block.as_bytes());
++    *hasher.finalize().as_bytes()
++}
++
+ #[derive(Clone)]
+ pub struct DagknightData {
+     /// Winning rank for each resolved conflict, in resolution order.
+@@ -142,21 +155,29 @@ impl<
+                 5. Cascade voting -- requires most thought for making incremental
+         */
+ 
++        // Sort and deduplicate input parents so both LCCA traversal and subgroup
++        // construction are independent of caller slice order.
++        let mut sorted_parents: Vec<Hash> = parents.to_vec();
++        sorted_parents.sort_unstable();
++        sorted_parents.dedup();
++
+         // g = find LCCA
+-        let mut conflict_genesis = self.common_chain_ancestor(parents);
+-        let mut curr_subgroup = Arc::new(parents.iter().unique().copied().collect_vec());
++        let mut conflict_genesis = self.common_chain_ancestor(&sorted_parents);
++        let mut curr_subgroup = Arc::new(sorted_parents);
+         let mut conflict_ordered_parents = vec![];
+         let mut winning_ranks = Vec::new();
+         debug!("conflict_genesis: {:#?}", conflict_genesis);
+ 
+         while curr_subgroup.len() > 1 {
+-            let agreement_grouping: HashMap<Hash, Arc<Vec<Hash>>> = curr_subgroup
+-                .iter()
+-                .copied()
+-                .into_group_map_by(|&parent| self.reachability_service.get_next_chain_ancestor(parent, conflict_genesis))
+-                .into_iter()
+-                .map(|(k, v)| (k, Arc::new(v)))
+-                .collect();
++            // Use BTreeMap (and sorted curr_subgroup) so agreement_grouping iteration
++            // and conflict_ordered_parents order are deterministic across instances.
++            let mut agreement_grouping_vecs: BTreeMap<Hash, Vec<Hash>> = BTreeMap::new();
++            for &parent in curr_subgroup.iter() {
++                let nca = self.reachability_service.get_next_chain_ancestor(parent, conflict_genesis);
++                agreement_grouping_vecs.entry(nca).or_default().push(parent);
++            }
++            let agreement_grouping: BTreeMap<Hash, Arc<Vec<Hash>>> =
++                agreement_grouping_vecs.into_iter().map(|(k, v)| (k, Arc::new(v))).collect();
+ 
+             // Shortcut condition to avoid doing unnecessary work
+             if agreement_grouping.len() == 1 {
+@@ -197,13 +218,20 @@ impl<
+             debug!("Dagknight conflict {}: winning rank {}", conflict_genesis, winning_rank);
+             winning_ranks.push((conflict_genesis, winning_rank));
+ 
+-            // Add the non-winners to the ordered parents
+-            agreement_grouping.iter().for_each(|(&nca, subgroup)| {
+-                // TODO[DK]: Asserting here that order of the non-winning parents within a conflict hierarchy doesn't matter
+-                if nca != winning_nca {
+-                    conflict_ordered_parents.extend(subgroup.as_ref().iter().copied());
+-                }
++            // Add the non-winners to the ordered parents in ascending (blue_work, keyed_tie_break, hash)
++            // order so that after the final `.reverse()`, higher-blue-work parents come first within each
++            // conflict level and equal-work ties are broken by a conflict-scoped Blake3 key rather than
++            // global hash order.
++            let mut level_losers: Vec<Hash> = agreement_grouping
++                .iter()
++                .filter(|&(&nca, _)| nca != winning_nca)
++                .flat_map(|(_, subgroup)| subgroup.as_ref().iter().copied())
++                .collect();
++            level_losers.sort_unstable_by_key(|&h| {
++                let bw = self.headers_store.get_header(h).map(|hdr| hdr.blue_work).unwrap_or_default();
++                (bw, conflict_order_tie_key(conflict_genesis, winning_nca, h), h)
+             });
++            conflict_ordered_parents.extend(level_losers);
+ 
+             curr_subgroup = winning_subgroup;
+             // Skip to the top-most new common chain ancestor:
+@@ -314,7 +342,7 @@ impl<
+     fn rank(
+         &self,
+         conflict_genesis: Hash,
+-        agreeing_subgroups: &HashMap<Hash, Arc<Vec<Hash>>>,
++        agreeing_subgroups: &BTreeMap<Hash, Arc<Vec<Hash>>>,
+         all_tips: &[Hash],
+     ) -> (KType, Vec<GroupMetadata>) {
+         let mut groups: Vec<GroupMetadata> = agreeing_subgroups
+@@ -1311,7 +1339,7 @@ mod tests {
+ 
+         /// Ranks the sides, returning (anchor, rank) per side
+         fn rank_sides(&self) -> Vec<(Hash, KType)> {
+-            let mut grouping: HashMap<Hash, Arc<Vec<Hash>>> = HashMap::new();
++            let mut grouping: BTreeMap<Hash, Arc<Vec<Hash>>> = BTreeMap::new();
+             for side in [&self.side1, &self.side2] {
+                 if !side.is_empty() {
+                     grouping.insert(side[0], Arc::new(vec![*side.last().unwrap()]));
