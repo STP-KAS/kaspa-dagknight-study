@@ -73,6 +73,21 @@ async function bgCpu(p) {
 function bgDelta(a, b) { return +(b - a).toFixed(2); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// A30 (ops2 17f1066 item 2): a failed or missing CPU read is null, never 0.
+function cpuRead(x) {
+  if (!x || x.ok === false) return null;
+  const v = x.cpu_ms;
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+// busy_at_fixed_time is CPU-based. true if a node is known not quiet; false only if all three are
+// known quiet; otherwise unknown (null).
+function busyFromQuiet(q) {
+  if (!Array.isArray(q) || q.length !== 3) return null;
+  if (q.some((v) => v === false)) return true;
+  if (q.every((v) => v === true)) return false;
+  return null;
+}
+
 function sha256File(path) {
   return crypto.createHash("sha256").update(fs.readFileSync(path)).digest("hex").toUpperCase();
 }
@@ -572,11 +587,11 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
     const FIXED_SETTLE_MS = Number(process.env.A30_FIXED_SETTLE_MS || 900000);
     const wallSettle0 = Date.now();
     let vpQuiescentSampleMs = -1;
-    let prevSettleCpu = (await Promise.all(nodes.map((n) => winHelper.getInfo(n.pid)))).map((x) => x.cpu_ms || 0);
+    let prevSettleCpu = (await Promise.all(nodes.map((n) => winHelper.getInfo(n.pid)))).map(cpuRead);
     const settleCpuStart = [...prevSettleCpu];
     let finalInfos = await Promise.all(rpcs.map((r) => r.call("getBlockDagInfo")));
-    let lastCpuDelta = [0, 0, 0];
-    let lastQuietNodes = [false, false, false];
+    let lastCpuDelta = [null, null, null];
+    let lastQuietNodes = [null, null, null];
 
     while (performance.now() - tSettle0 < FIXED_SETTLE_MS) {
       await sleep(1000);
@@ -596,10 +611,17 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
         }
         finalInfos = partial;
       }
-      const curCpu = (await Promise.all(nodes.map((n) => winHelper.getInfo(n.pid)))).map((x) => x.cpu_ms || 0);
-      lastCpuDelta = curCpu.map((v, i) => Math.max(0, Math.round(v - prevSettleCpu[i])));
+      const curCpu = (await Promise.all(nodes.map((n) => winHelper.getInfo(n.pid)))).map(cpuRead);
+      // A failed read at either end, or a negative delta, gives null (missing), not 0.
+      lastCpuDelta = curCpu.map((v, i) => {
+        const p = prevSettleCpu[i];
+        if (v === null || p === null || p === undefined) return null;
+        const d = Math.round(v - p);
+        return d < 0 ? null : d;
+      });
+      // a failed reading also makes the next interval's delta unknown (null), rather than a delta over 2 s
       prevSettleCpu = curCpu;
-      lastQuietNodes = lastCpuDelta.map((d) => d < QUIET_CPU_THRESH_MS);
+      lastQuietNodes = lastCpuDelta.map((d) => (d === null ? null : d < QUIET_CPU_THRESH_MS));
       const elapsed = performance.now() - tSettle0;
 
       const sinksEqual = finalInfos[0].sink === finalInfos[1].sink && finalInfos[1].sink === finalInfos[2].sink;
@@ -684,8 +706,13 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
       }
     }
 
-    const settleCpuEnd = (await Promise.all(nodes.map((n) => winHelper.getInfo(n.pid)))).map((x) => x.cpu_ms || 0);
-    const settleCpuMsPerNode = settleCpuEnd.map((v, i) => Math.max(0, Math.round(v - settleCpuStart[i])));
+    const settleCpuEnd = (await Promise.all(nodes.map((n) => winHelper.getInfo(n.pid)))).map(cpuRead);
+    const settleCpuMsPerNode = settleCpuEnd.map((v, i) => {
+      const p = settleCpuStart[i];
+      if (v === null || p === null || p === undefined) return null;
+      const d = Math.round(v - p);
+      return d < 0 ? null : d;
+    });
     const finalVps = vpStats(finalInfos);
     const finalPpEq = finalInfos[0].pruningPointHash === finalInfos[1].pruningPointHash && finalInfos[1].pruningPointHash === finalInfos[2].pruningPointHash;
 
@@ -776,7 +803,7 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
         } else {
           primaryEqual = lab[0] === lab[1] && lab[1] === lab[2];
         }
-        busyAtFixed = Array.isArray(primarySample.vp_quiet_nodes) ? !primarySample.vp_quiet_nodes.every(Boolean) : null;
+        busyAtFixed = busyFromQuiet(primarySample.vp_quiet_nodes);
       }
     }
     let timeToStable = null, stableCensored = true;
@@ -1045,7 +1072,7 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
       v21_attempts_hist: v21AttemptsHist,
       vp_quiescent: vpQuiescent, vp_quiescent_ms: vpQuiescentMs, vp_quiescent_nodes_end: lastQuietNodes,
       sink_agree_ms: sinkAgreeMs,
-      settle_cpu_ms_per_node: settleCpuMsPerNode, settle_cpu_ms_total: settleCpuMsPerNode[0] + settleCpuMsPerNode[1] + settleCpuMsPerNode[2],
+      settle_cpu_ms_per_node: settleCpuMsPerNode, settle_cpu_ms_total: settleCpuMsPerNode.some((v) => v === null) ? null : settleCpuMsPerNode[0] + settleCpuMsPerNode[1] + settleCpuMsPerNode[2],
       settle_end_virtual_parent_count: finalVps.counts,
       settle_end_virtual_parents_equal: finalVps.equal,
       settle_end_virtual_parents_inter3: finalVps.inter3,

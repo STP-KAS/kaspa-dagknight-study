@@ -9,11 +9,13 @@ GD is descriptive only. E2 (cpu_ms_per_blk) and E3 (max_tips) are secondary/expl
 with Holm across those two only.
 
 Usage:
-  analyze_a30.py TRIALS.jsonl [--series-dir DIR] [--allow-incomplete] [--expect-schedule]
-  analyze_a30.py --selftest
+  analyze_a30.py TRIALS.jsonl --series-dir DIR [--allow-incomplete] [--expect-schedule]
+  analyze_a30.py --selftest        (or --self-test)
 
 TRIALS.jsonl: one JSON object per trial (see desk/a30/README.md for the field list).
---series-dir: optional directory holding <trial_id>/settle_series.json and <trial_id>/a30proc_series.json.
+--series-dir: required for any analysis; directory holding <trial_id>/settle_series.json and
+<trial_id>/a30proc_series.json (plus the relay and acceptance records used by
+attribute_sink_changes.py). Without it the analyzer exits with an error, except in self-test mode.
 """
 import json
 import math
@@ -171,7 +173,7 @@ def derive_from_series(series):
     else:
         out[PRIMARY_FIELD] = sinks_equal(labels)
     quiet = smp.get("vp_quiet_nodes")
-    out["busy_at_fixed_time"] = (not all(quiet)) if isinstance(quiet, list) and len(quiet) == 3 else None
+    out["busy_at_fixed_time"] = busy_from_quiet(quiet)
     out["vp_quiet_nodes_at_fixed_time"] = quiet
     # vp-quiescence reached at or before the fixed time (recorded, never ends settle in A30)
     q = [x for x in before if x.get("vp_quiescent_reached") is True]
@@ -192,6 +194,21 @@ def derive_from_series(series):
         out["time_to_stable_agreement_ms"] = None
         out["stable_agreement_censored"] = True
     return out
+
+
+def busy_from_quiet(quiet):
+    """busy_at_fixed_time from the primary sample's vp_quiet_nodes (CPU-based: a node is quiet when
+    its kaspad CPU delta is below 50 ms in the sample's 1 s interval).
+    A node entry is null when its CPU read failed or was missing.
+    busy = true if at least one node is known not quiet; false only if all three nodes are known
+    quiet; otherwise (no node known busy and at least one CPU reading missing) unknown = None."""
+    if not isinstance(quiet, list) or len(quiet) != 3:
+        return None
+    if any(q is False for q in quiet):
+        return True
+    if all(q is True for q in quiet):
+        return False
+    return None
 
 
 def classify_sink_changes(settle_series, proc_series):
@@ -233,12 +250,14 @@ SERIES_MISSING = "series_file_missing"
 def prepare(rows, series_dir):
     """Attach series-derived values.
 
-    Missing series rule (amendment, 'Series files'): when --series-dir is given and a trial's
-    <trial_id>/settle_series.json is absent or unreadable, the row value is NOT used. The trial is
-    flagged series_file_missing, its primary becomes null, and it is treated as a missing slot
-    (the analyzer refuses unless --allow-incomplete; then it is left out of the denominator and
-    enters the best/worst missing-slot sensitivity). The same applies when the series-derived
-    primary is itself missing (no usable sample).
+    Missing series rule (amendment, 'Series files', reconciled with 'Missing instrumentation in an
+    otherwise completed trial does not remove that trial from E1'): when a trial's
+    <trial_id>/settle_series.json is absent or unreadable, the harness's own live-computed primary
+    field in the row IS used, and the trial is flagged series_file_missing (series_missing). It stays
+    in the primary. A sensitivity analysis repeats E1 without the flagged trials. If the row itself
+    has no usable primary value, the trial is a missing slot as usual.
+    When the series file is present, the series-derived value is used; if it is itself missing
+    (no usable sample), the trial is a missing slot.
     """
     notes = []
     prepared = []
@@ -260,15 +279,14 @@ def prepare(rows, series_dir):
                 except (OSError, ValueError) as e:
                     problem = "unreadable: " + type(e).__name__
             if problem is not None:
-                notes.append(f"{tid}: series file {sp.parent.name}/settle_series.json {problem}; row value "
-                             f"{PRIMARY_FIELD}={r.get(PRIMARY_FIELD)} not used; trial flagged {SERIES_MISSING} "
-                             "and treated as a missing slot")
+                notes.append(f"{tid}: series file {sp.parent.name}/settle_series.json {problem}; harness row value "
+                             f"{PRIMARY_FIELD}={r.get(PRIMARY_FIELD)} used; trial flagged {SERIES_MISSING} "
+                             "and kept in the primary if completed")
                 r["_series_status"] = SERIES_MISSING
-                r["_row_primary_unused"] = r.get(PRIMARY_FIELD)
-                r[PRIMARY_FIELD] = None
-                r["primary_missing_reason"] = SERIES_MISSING
+                r["series_missing"] = True
                 prepared.append(r)
                 continue
+            r["series_missing"] = False
             r["_series_status"] = "ok"
             d = derive_from_series(series)
             for k, v in d.items():
@@ -386,11 +404,12 @@ def analyze(rows, series_dir=None, allow_incomplete=False, expect_schedule=False
             split[a][k + "_count"] = len(split[a][k])
     result["disagreements_at_900s_by_busy"] = split
 
-    # sensitivity: disagreements with busy_at_fixed_time true are treated as unknown.
-    # best: every such disagreement counts as agree; worst: every such disagreement counts as disagree
-    # (identical to the primary). Crash-missing trials stay disagreements. Disagreements whose busy
-    # flag is unknown are left as disagreements and listed.
-    def sens_counts(arm, best):
+    # Secondary/exploratory sensitivity: disagreements with busy_at_fixed_time true, and those whose
+    # busy flag is unknown, are treated as unknown. Directional bounds for DK21 vs DK:
+    #   most favourable to DK21:  DK21's busy/unknown disagreements count as agree, DK's stay disagree
+    #   least favourable to DK21: DK21's stay disagree, DK's busy/unknown disagreements count as agree
+    # Crash-missing trials stay disagreements in both. Not-busy disagreements are never reclassified.
+    def sens_counts(arm, flip):
         agree = n = 0
         for r in by[arm]:
             v, crash = primary_value(r)
@@ -399,15 +418,20 @@ def analyze(rows, series_dir=None, allow_incomplete=False, expect_schedule=False
             n += 1
             if v is True:
                 agree += 1
-            elif best and not crash and r.get("busy_at_fixed_time") is True:
+            elif flip and not crash and r.get("busy_at_fixed_time") is not False:
                 agree += 1
         return agree, n
 
-    sens = {"rule": "busy disagreements treated as unknown: best = agree, worst = disagree",
-            "busy_flag_unknown_disagreements": {a: split[a]["busy_unknown"] for a in ARMS}}
-    for label, best in (("best", True), ("worst", False)):
-        x1, m1 = sens_counts("DK21", best)
-        x0, m0 = sens_counts("DK", best)
+    sens = {"label": "secondary/exploratory",
+            "rule": ("busy disagreements and disagreements with an unknown busy flag are treated as unknown; "
+                     "most favourable to DK21 = DK21's flipped to agree, DK's kept as disagree; "
+                     "least favourable to DK21 = DK21's kept as disagree, DK's flipped to agree; "
+                     "crash-missing trials stay disagreements"),
+            "busy_flag_unknown_disagreements": {a: split[a]["busy_unknown"] for a in ARMS},
+            "primary_fisher_two_sided_p": result.get("E1_primary_DK21_vs_DK", {}).get("fisher_two_sided_p")}
+    for label, flip21, flipdk in (("most_favourable_to_DK21", True, False), ("least_favourable_to_DK21", False, True)):
+        x1, m1 = sens_counts("DK21", flip21)
+        x0, m0 = sens_counts("DK", flipdk)
         if m1 and m0:
             p = fisher_two_sided(x1, m1 - x1, x0, m0 - x0)
             sens[label] = {"DK21": f"{x1}/{m1}", "DK": f"{x0}/{m0}",
@@ -415,21 +439,33 @@ def analyze(rows, series_dir=None, allow_incomplete=False, expect_schedule=False
                            "newcombe_95ci": newcombe_diff(x1, m1, x0, m0),
                            "fisher_two_sided_p": round(p, 6),
                            "improvement_at_alpha": bool(p <= ALPHA and x1 / m1 > x0 / m0)}
-    if "best" in sens and "worst" in sens:
-        sens["conclusion_differs_between_best_and_worst"] = (
-            sens["best"]["improvement_at_alpha"] != sens["worst"]["improvement_at_alpha"])
-    sens["GD_descriptive"] = {label: "{}/{}".format(*sens_counts("GD", best)) for label, best in (("best", True), ("worst", False))}
+    if "most_favourable_to_DK21" in sens and "least_favourable_to_DK21" in sens:
+        prim_imp = result.get("E1_primary_DK21_vs_DK", {}).get("confirmatory_improvement")
+        flags = {sens["most_favourable_to_DK21"]["improvement_at_alpha"],
+                 sens["least_favourable_to_DK21"]["improvement_at_alpha"], prim_imp}
+        sens["conclusion_differs_across_primary_and_bounds"] = len(flags) > 1
+    sens["GD_descriptive"] = {"as_observed": "{}/{}".format(*sens_counts("GD", False)),
+                              "busy_or_unknown_disagreements_as_agree": "{}/{}".format(*sens_counts("GD", True))}
     result["sensitivity_busy_disagreements"] = sens
-    if series_dir:
-        result["series_files"] = {
-            "series_dir_given": True,
-            "missing": [r["_id"] for r in counted if r.get("_series_status") == SERIES_MISSING],
-            "rule": "missing or unreadable settle_series.json: row value not used; trial is a missing slot",
-        }
-    else:
-        result["series_files"] = {"series_dir_given": False,
-                                 "note": "row values used; the series check was not run"}
 
+    # series files
+    flagged = [r["_id"] for r in counted if r.get("_series_status") == SERIES_MISSING]
+    result["series_files"] = {
+        "series_dir_given": bool(series_dir),
+        "missing": flagged,
+        "rule": ("missing or unreadable settle_series.json: harness row primary used, trial flagged "
+                 "series_missing and kept in the primary if completed; sensitivity excludes flagged trials"),
+    }
+    if flagged:
+        def excl(arm):
+            vals = [primary_value(r) for r in by[arm] if r.get("_series_status") != SERIES_MISSING]
+            return sum(1 for v, _ in vals if v is True), sum(1 for v, _ in vals if v is not None)
+        x1, m1 = excl("DK21")
+        x0, m0 = excl("DK")
+        result["sensitivity_excluding_series_missing"] = {
+            "label": "secondary/exploratory", "excluded": flagged,
+            "DK21": f"{x1}/{m1}", "DK": f"{x0}/{m0}",
+            "fisher_two_sided_p": round(fisher_two_sided(x1, m1 - x1, x0, m0 - x0), 6) if m1 and m0 else None}
     # secondary/exploratory
     sec = {}
     pairs = []
@@ -599,20 +635,35 @@ def selftest():
                 for x in ser:
                     x["vp_quiet_nodes"] = [False, False, False]
             (dd / "settle_series.json").write_text(json.dumps(ser), encoding="utf-8")
+        target_row_primary = target[PRIMARY_FIELD]
         res_s = analyze(rows_s, td)
-        check("missing series file refuses analysis without flag",
-              res_s["status"] == "not_analyzed" and any(target["trial_id"] in p and SERIES_MISSING in p for p in res_s["problems"]))
-        check("missing series file is noted, row value not used",
-              any(target["trial_id"] in n and "not used" in n for n in res_s["notes"]))
-        res_s2 = analyze(rows_s, td, allow_incomplete=True)
-        dk21_with_primary = sum(1 for r in rows_s if r["mode"] == "DK21") - 1
-        check("missing series file excluded from primary as missing slot",
-              res_s2["status"] == "analyzed" and res_s2["E1_primary_DK21_vs_DK"]["DK21"].endswith(f"/{dk21_with_primary}")
-              and res_s2["series_files"]["missing"] == [target["trial_id"]] and "sensitivity_missing_slots" in res_s2)
+        check("missing series file: completed trial stays in primary with harness row value",
+              res_s["status"] == "analyzed" and res_s["E1_primary_DK21_vs_DK"]["DK21"] == "15/15"
+              and res_s["series_files"]["missing"] == [target["trial_id"]])
+        check("missing series file is noted and flagged series_missing, row value used",
+              any(target["trial_id"] in n and "row value" in n and "used" in n and SERIES_MISSING in n for n in res_s["notes"]))
+        ex = res_s.get("sensitivity_excluding_series_missing", {})
+        check("sensitivity excluding series_missing trials present",
+              ex.get("excluded") == [target["trial_id"]] and ex.get("DK21") == "14/14" and ex.get("label") == "secondary/exploratory")
+        # row value false with missing series: the row's disagreement is kept
+        rows_sf = [dict(r) for r in rows_s]
+        next(r for r in rows_sf if r["trial_id"] == target["trial_id"])[PRIMARY_FIELD] = False
+        res_sf = analyze(rows_sf, td)
+        check("missing series file keeps a row disagreement", res_sf["E1_primary_DK21_vs_DK"]["DK21"] == "14/15"
+              and res_sf["sensitivity_excluding_series_missing"]["DK21"] == "14/14")
+        # row without a usable primary value and missing series: missing slot as usual
+        rows_sn = [dict(r) for r in rows_s]
+        tn = next(r for r in rows_sn if r["trial_id"] == target["trial_id"])
+        tn[PRIMARY_FIELD] = None
+        tn["primary_missing_reason"] = "no_sample_within_tolerance"
+        res_sn = analyze(rows_sn, td)
+        check("missing series and no row primary value: missing slot, refused without flag",
+              res_sn["status"] == "not_analyzed")
         (Path(td) / target["trial_id"] / "settle_series.json").write_text("{not json", encoding="utf-8")
         res_s3 = analyze(rows_s, td)
-        check("unreadable series file treated like a missing one",
-              res_s3["status"] == "not_analyzed" and any(SERIES_MISSING in p for p in res_s3["problems"]))
+        check("unreadable series file treated like a missing one (row value kept, flagged)",
+              res_s3["status"] == "analyzed" and res_s3["series_files"]["missing"] == [target["trial_id"]]
+              and res_s3["E1_primary_DK21_vs_DK"]["DK21"] == ("15/15" if target_row_primary else "14/15"))
         ser = series(agree_from=100_000)
         ser.append({"t_ms": 900_000, "sink_label": [1, 2, 3], "end": True})
         (Path(td) / target["trial_id"] / "settle_series.json").write_text(json.dumps(ser), encoding="utf-8")
@@ -628,9 +679,11 @@ def selftest():
         check("disagreements split by busy per arm", sp["DK"]["disagreements"] == dk_dis and sp["DK"]["busy_count"] == dk_dis
               and sp["DK21"]["disagreements"] == 0)
         sb = res_e["sensitivity_busy_disagreements"]
-        check("busy sensitivity best counts busy disagreements as agree, worst as disagree",
-              sb["best"]["DK"] == "15/15" and sb["worst"]["DK"] == res_e["E1_primary_DK21_vs_DK"]["DK"]
-              and sb["best"]["DK21"] == "15/15" and sb["worst"]["fisher_two_sided_p"] == res_e["E1_primary_DK21_vs_DK"]["fisher_two_sided_p"])
+        check("directional busy sensitivity: DK busy disagreements flip only in least favourable",
+              sb["label"] == "secondary/exploratory"
+              and sb["least_favourable_to_DK21"]["DK"] == "15/15"
+              and sb["most_favourable_to_DK21"]["DK"] == res_e["E1_primary_DK21_vs_DK"]["DK"]
+              and sb["most_favourable_to_DK21"]["DK21"] == "15/15")
 
     # busy sensitivity with a DK21 busy disagreement and a not-busy DK disagreement
     rows_b = [dict(r) for r in rows]
@@ -646,31 +699,96 @@ def selftest():
     sp = res_b["disagreements_at_900s_by_busy"]["DK21"]
     sb = res_b["sensitivity_busy_disagreements"]
     check("busy and not-busy disagreements listed separately", sp["busy"] == [v21[0]["trial_id"]] and sp["not_busy"] == [v21[1]["trial_id"]])
-    check("busy sensitivity best reclassifies only busy disagreements",
-          sb["best"]["DK21"] == "14/15" and sb["worst"]["DK21"] == "13/15")
+    check("directional: DK21 busy disagreement flips only in most favourable, not-busy stays",
+          sb["most_favourable_to_DK21"]["DK21"] == "14/15" and sb["least_favourable_to_DK21"]["DK21"] == "13/15")
     v21[0]["primary_missing_reason"] = "crash_missing_sink"
     res_c = analyze(rows_b)
-    check("crash-missing busy disagreement stays disagreement in best", res_c["sensitivity_busy_disagreements"]["best"]["DK21"] == "13/15")
+    check("crash-missing busy disagreement stays disagreement in most favourable",
+          res_c["sensitivity_busy_disagreements"]["most_favourable_to_DK21"]["DK21"] == "13/15")
     v21[0].pop("busy_at_fixed_time")
+    v21[0].pop("primary_missing_reason", None)
     res_u = analyze(rows_b)
-    check("disagreement with unknown busy flag listed and not reclassified",
+    check("DK21 disagreement with unknown busy flag listed and treated like busy (flips in most favourable)",
           res_u["disagreements_at_900s_by_busy"]["DK21"]["busy_unknown"] == [v21[0]["trial_id"]]
-          and res_u["sensitivity_busy_disagreements"]["best"]["DK21"] == "13/15")
+          and res_u["sensitivity_busy_disagreements"]["most_favourable_to_DK21"]["DK21"] == "14/15"
+          and res_u["sensitivity_busy_disagreements"]["least_favourable_to_DK21"]["DK21"] == "13/15")
+
+    # ops2 17f1066 example: DK21 12/15 vs DK 6/15, all disagreements busy
+    def arm_rows(arm, agree, n=15, busy=True):
+        return [{"trial_id": f"x_{arm}_{i}", "mode": arm, "trial": i, PRIMARY_FIELD: i < agree,
+                 "busy_at_fixed_time": busy} for i in range(n)]
+    rows_o = arm_rows("DK21", 12) + arm_rows("DK", 6) + arm_rows("GD", 15)
+    res_o = analyze(rows_o)
+    so = res_o["sensitivity_busy_disagreements"]
+    check("ops2 example primary 12/15 vs 6/15 p=0.0604",
+          res_o["E1_primary_DK21_vs_DK"]["DK21"] == "12/15" and res_o["E1_primary_DK21_vs_DK"]["DK"] == "6/15"
+          and abs(res_o["E1_primary_DK21_vs_DK"]["fisher_two_sided_p"] - 0.0604) < 5e-5)
+    check("ops2 example most favourable 15/15 vs 6/15 p=0.0007",
+          so["most_favourable_to_DK21"]["DK21"] == "15/15" and so["most_favourable_to_DK21"]["DK"] == "6/15"
+          and abs(so["most_favourable_to_DK21"]["fisher_two_sided_p"] - 0.0007) < 5e-5
+          and so["most_favourable_to_DK21"]["improvement_at_alpha"] is True)
+    check("ops2 example least favourable 12/15 vs 15/15",
+          so["least_favourable_to_DK21"]["DK21"] == "12/15" and so["least_favourable_to_DK21"]["DK"] == "15/15"
+          and so["least_favourable_to_DK21"]["improvement_at_alpha"] is False)
+    check("ops2 example: conclusion differs across primary and bounds is reported",
+          so["conclusion_differs_across_primary_and_bounds"] is True and so["label"] == "secondary/exploratory")
+    rows_ou = arm_rows("DK21", 12, busy=None) + arm_rows("DK", 6) + arm_rows("GD", 15)
+    sou = analyze(rows_ou)["sensitivity_busy_disagreements"]
+    check("unknown busy flags handled like busy: most favourable 15/15 vs 6/15",
+          sou["most_favourable_to_DK21"]["DK21"] == "15/15" and sou["most_favourable_to_DK21"]["DK"] == "6/15")
+
+    # busy flag from vp_quiet_nodes with failed CPU reads (null entries)
+    check("busy: a known non-quiet node makes busy true even if another read failed", busy_from_quiet([False, None, True]) is True)
+    check("busy: all known quiet is not busy", busy_from_quiet([True, True, True]) is False)
+    check("busy: failed CPU read and no known busy node is unknown", busy_from_quiet([True, None, True]) is None)
+    check("busy: missing list is unknown", busy_from_quiet(None) is None)
+    sq = series(agree_from=100_000)
+    for x in sq:
+        x["vp_quiet_nodes"] = [True, None, True]
+    check("series-derived busy unknown when a CPU read failed", derive_from_series(sq)["busy_at_fixed_time"] is None)
+
+    # CLI: --series-dir required except in self-test mode
+    import subprocess
+    import tempfile as _tf
+    me = str(Path(__file__).resolve())
+    with _tf.TemporaryDirectory() as td2:
+        jl = Path(td2) / "rows.jsonl"
+        jl.write_text("\n".join(json.dumps(r) for r in rows_o), encoding="utf-8")
+        r1 = subprocess.run([sys.executable, me, str(jl)], capture_output=True, text=True)
+        check("CLI without --series-dir exits with error", r1.returncode == 2 and "--series-dir" in (r1.stderr + r1.stdout))
+        sd = Path(td2) / "series"
+        for r in rows_o:
+            (sd / r["trial_id"]).mkdir(parents=True)
+            (sd / r["trial_id"] / "settle_series.json").write_text(
+                json.dumps(series(agree_from=100_000) if r[PRIMARY_FIELD] else series()), encoding="utf-8")
+        r2 = subprocess.run([sys.executable, me, str(jl), "--series-dir", str(sd)], capture_output=True, text=True)
+        check("CLI with --series-dir analyzes", r2.returncode == 0 and json.loads(r2.stdout)["E1_primary_DK21_vs_DK"]["DK21"] == "12/15")
+    r3 = subprocess.run([sys.executable, me, "--self-test"], capture_output=True, text=True) if not _IN_SELFTEST_CLI else None
+    if r3 is not None:
+        check("--self-test runs without --series-dir", r3.returncode == 0 and "SELFTEST OK" in r3.stdout)
     print("SELFTEST", "OK" if ok else "FAILED")
     return 0 if ok else 1
 
 
+_IN_SELFTEST_CLI = False
+
+
 def main(argv):
-    if "--selftest" in argv:
+    global _IN_SELFTEST_CLI
+    if "--selftest" in argv or "--self-test" in argv:
+        _IN_SELFTEST_CLI = True
         return selftest()
     args = [a for a in argv if not a.startswith("--")]
     if not args:
         print(__doc__)
         return 2
     series_dir = None
-    if "--series-dir" in argv:
+    if "--series-dir" in argv and argv.index("--series-dir") + 1 < len(argv):
         series_dir = argv[argv.index("--series-dir") + 1]
         args = [a for a in args if a != series_dir]
+    if not series_dir:
+        print("error: --series-dir DIR is required for the final analysis (only --selftest runs without it)", file=sys.stderr)
+        return 2
     rows = load_rows(args[0])
     res = analyze(rows, series_dir, "--allow-incomplete" in argv, "--expect-schedule" in argv)
     print(json.dumps(res, indent=2))
