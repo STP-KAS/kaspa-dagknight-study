@@ -15,6 +15,7 @@ import http from "node:http";
 import readline from "node:readline";
 import zlib from "node:zlib";
 import { pipeline } from "node:stream/promises";
+import path from "node:path";
 
 const PLAN = (process.argv[2] || "").split(",").filter(Boolean).map((s) => {
   const [arm, mode, trial, delay, block, position] = s.split(":");
@@ -28,7 +29,8 @@ const BASE = "C:\\Users\\<user>\\dk-devnet\\stage11";
 const KASPAD = process.env.KASPAD_EXE || "C:\\Users\\<user>\\dk-devnet\\src\\rusty-kaspa\\target\\release\\kaspad.exe";
 const KASPAD_V21 = process.env.KASPAD_V21_EXE || "C:\\Users\\<user>\\dk-devnet\\bin\\kaspad-v21.exe";
 const MINER = "C:\\kaspa\\kaspa-miner\\kaspa-miner.exe";
-const PROXY = BASE + "\\delay_proxy_stats_win.mjs";
+// A30: relay-recording copy of delay_proxy_stats_win.mjs (same FIFO delay behaviour), placed next to this harness.
+const PROXY = process.env.A30_PROXY || path.join(path.dirname(fileURLToPath(import.meta.url)), "delay_proxy_a30.mjs");
 const HELPER = BASE + "\\win_proc_helper_a27.py";
 const STOP_FILE = "C:\\Users\\<user>\\dk-devnet-desk-stage11.stop";
 const OUT_JSONL = process.env.OUT_JSONL || (BASE + "\\run27_desk.jsonl");
@@ -75,7 +77,7 @@ function sha256File(path) {
   return crypto.createHash("sha256").update(fs.readFileSync(path)).digest("hex").toUpperCase();
 }
 // A30: committed binary hashes. The manifest is written by build_a30_diag.ps1 and committed before launch.
-const HASH_MANIFEST = process.env.A30_HASH_MANIFEST || (BASE + "\a30-binary-hashes.json");
+const HASH_MANIFEST = process.env.A30_HASH_MANIFEST || (BASE + "\\a30-binary-hashes.json");
 const A30_PREFLIGHT = process.env.A30_PREFLIGHT === "1";
 function loadManifest() {
   if (!fs.existsSync(HASH_MANIFEST)) throw new Error("A30_HASH_MANIFEST_MISSING: " + HASH_MANIFEST);
@@ -173,6 +175,102 @@ class RpcClient {
   close() { try { this.ws?.close(); } catch {} }
 }
 
+// A30: relay and node-side block records, written with trial-local block labels only (no hashes).
+// Sources:
+// - relay_blocks_proxy.jsonl from delay_proxy_a30.mjs: full block messages seen on each proxy direction,
+//   with proxy receive and forward wall times. Forward time is when the block reached the receiving node
+//   (loopback), i.e. the relay arrival time at that node.
+// - relay_chunks.jsonl: every delivered TCP chunk with direction, receive and forward times, size.
+// - node stdout logs: "Accepted ... <hash> via relay|submit block" lines. These are written by the node's
+//   block event logger after relay/submit processing; they are batched, and a batched line names only one
+//   representative block, so per-block acceptance is partial. They are labelled as acceptance events.
+// - node stdout logs: "Dagknight selected candidate: <hash>" debug lines (DK arms), a node-side record of
+//   sink-search candidates with the log timestamp.
+// Node JSON wRPC did not deliver blockAdded notifications in a local check (subscribe requests got no
+// reply), so node-side processing times come from these log lines and the per-second A30PROC counter.
+function writeRelayRecords(baseDir, wallSettle0, wallStart) {
+  const labels = new Map();
+  let seq = 0;
+  const label = (h) => { h = String(h).toLowerCase(); if (!labels.has(h)) labels.set(h, ++seq); return labels.get(h); };
+  const readJsonl = (f) => {
+    if (!fs.existsSync(f)) return null;
+    return fs.readFileSync(f, "utf8").split("\n").filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  };
+  const phaseOf = (w) => (w < wallStart ? "setup" : w < wallSettle0 ? "active" : "settle");
+  const summary = { proxy_block_records: 0, proxy_chunk_records: 0, node_acceptance_events: 0, node_dk_candidate_events: 0,
+    proxy_block_records_settle: 0, decode_status: null, missing: [] };
+  const pb = readJsonl(baseDir + "\\relay_blocks_proxy.jsonl");
+  const blockOut = [];
+  if (pb === null) summary.missing.push("relay_blocks_proxy.jsonl");
+  for (const x of pb || []) {
+    const fwd = x.proxy_fwd_wall_ms;
+    blockOut.push({ block_label: label(x.hash), dir: x.dir, sender: x.sender, receiver: x.receiver, conn: x.conn,
+      proxy_recv_wall_ms: x.proxy_recv_wall_ms, proxy_fwd_wall_ms: fwd,
+      proxy_delay_ms: fwd !== null && fwd !== undefined ? fwd - x.proxy_recv_wall_ms : null,
+      arrival_t_ms_from_settle_start: fwd !== null && fwd !== undefined ? fwd - wallSettle0 : null,
+      phase: phaseOf(fwd ?? x.proxy_recv_wall_ms) });
+  }
+  summary.proxy_block_records = blockOut.length;
+  summary.proxy_block_records_settle = blockOut.filter((x) => x.phase === "settle").length;
+  const pc = readJsonl(baseDir + "\\relay_chunks.jsonl");
+  if (pc === null) summary.missing.push("relay_chunks.jsonl");
+  const chunkOut = (pc || []).map((x) => ({ ...x, phase: phaseOf(x.proxy_fwd_wall_ms ?? x.proxy_recv_wall_ms),
+    t_ms_from_settle_start: (x.proxy_fwd_wall_ms ?? x.proxy_recv_wall_ms) - wallSettle0 }));
+  summary.proxy_chunk_records = chunkOut.length;
+  try { summary.decode_status = JSON.parse(fs.readFileSync(baseDir + "\\relay_proxy_decode_status.json", "utf8")); } catch { summary.missing.push("relay_proxy_decode_status.json"); }
+
+  const nodeEvents = [];
+  const candEvents = [];
+  const reAcc = /^(\S+ \S+) .*Accepted (?:block ([0-9a-f]{64})|(\d+) blocks \.\.\.([0-9a-f]{64})(?:, (\d+) via relay and (\d+) via submit block| via (relay|submit block)))/;
+  const reCand = /^(\S+ \S+) .*Dagknight selected candidate: ([0-9a-f]{64})/;
+  for (const i of [1, 2, 3]) {
+    let txt = "";
+    for (const f of [baseDir + "\\n" + i + ".log", baseDir + "\\n" + i + ".log.gz"]) {
+      if (fs.existsSync(f)) { txt = f.endsWith(".gz") ? zlib.gunzipSync(fs.readFileSync(f)).toString("utf8") : fs.readFileSync(f, "utf8"); break; }
+    }
+    for (const line of txt.split("\n")) {
+      let m = reAcc.exec(line);
+      if (m) {
+        const wall = Date.parse(m[1].replace(" ", "T"));
+        const single = Boolean(m[2]);
+        const h = m[2] || m[4];
+        let via = null, relayCount = null, submitCount = null;
+        if (m[5] !== undefined) { relayCount = Number(m[5]); submitCount = Number(m[6]); via = "relay_and_submit"; }
+        else if (single) { via = / via relay/.test(line) ? "relay" : "submit"; }
+        else { via = m[7] === "relay" ? "relay" : "submit"; }
+        const count = single ? 1 : Number(m[3]);
+        nodeEvents.push({ node: "n" + i, wall_ms: wall, t_ms_from_settle_start: wall - wallSettle0, phase: phaseOf(wall),
+          blocks_in_line: count, batched: !single, representative_block_label: label(h), via,
+          relay_count: relayCount ?? (via === "relay" ? count : via === "submit" ? 0 : null),
+          submit_count: submitCount ?? (via === "submit" ? count : via === "relay" ? 0 : null) });
+        continue;
+      }
+      m = reCand.exec(line);
+      if (m) {
+        const wall = Date.parse(m[1].replace(" ", "T"));
+        candEvents.push({ node: "n" + i, wall_ms: wall, t_ms_from_settle_start: wall - wallSettle0, phase: phaseOf(wall), candidate_label: label(m[2]) });
+      }
+    }
+  }
+  summary.node_acceptance_events = nodeEvents.length;
+  summary.node_dk_candidate_events = candEvents.length;
+  // candidate changes per node: consecutive candidate lines with a different candidate
+  let candChanges = 0;
+  for (const i of [1, 2, 3]) {
+    const ev = candEvents.filter((e) => e.node === "n" + i);
+    for (let j = 1; j < ev.length; j++) if (ev[j].candidate_label !== ev[j - 1].candidate_label) { ev[j].changed = true; candChanges++; }
+  }
+  summary.node_dk_candidate_changes = candChanges;
+  fs.writeFileSync(baseDir + "\\relay_blocks.jsonl", blockOut.map((x) => JSON.stringify(x)).join("\n") + (blockOut.length ? "\n" : ""));
+  fs.writeFileSync(baseDir + "\\relay_chunks_labelled.jsonl", chunkOut.map((x) => JSON.stringify(x)).join("\n") + (chunkOut.length ? "\n" : ""));
+  fs.writeFileSync(baseDir + "\\node_block_events.jsonl", nodeEvents.map((x) => JSON.stringify(x)).join("\n") + (nodeEvents.length ? "\n" : ""));
+  fs.writeFileSync(baseDir + "\\node_dk_candidates.jsonl", candEvents.map((x) => JSON.stringify(x)).join("\n") + (candEvents.length ? "\n" : ""));
+  // raw proxy block log holds block hashes; remove it after labelling (chunks hold no hashes)
+  try { fs.rmSync(baseDir + "\\relay_blocks_proxy.jsonl", { force: true }); } catch {}
+  fs.writeFileSync(baseDir + "\\relay_records_summary.json", JSON.stringify(summary, null, 1));
+  return summary;
+}
+
 let hostCapture = null;
 async function runOne(arm, mode, trial, delayArg) {
   fs.mkdirSync(LOGROOT, { recursive: true });
@@ -210,7 +308,11 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
   const trialId = process.env.A30_TRIAL_ID || (mode + "_t" + trial);
   const hashChecks = [checkBinaryHashes(mode, "before_launch")];
   const tag = arm + "_" + mode.toLowerCase() + "_" + DELAY_MS + "ms_t" + trial;
-  const baseDir = LOGROOT + "\\" + tag;
+  // A30: one directory per trial_id, so LOGROOT is exactly the analyzer's --series-dir
+  // (LOGROOT/<trial_id>/settle_series.json and LOGROOT/<trial_id>/a30proc_series.json).
+  if (!/^[A-Za-z0-9_.-]+$/.test(trialId)) throw new Error("A30_TRIAL_ID_INVALID: " + trialId);
+  const baseDir = LOGROOT + "\\" + trialId;
+  const seriesDir = baseDir;
   fs.rmSync(baseDir, { recursive: true, force: true });
   for (const n of ["n1", "n2", "n3"]) fs.mkdirSync(baseDir + "\\" + n, { recursive: true });
 
@@ -220,7 +322,7 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
     "127.0.0.1:<port>:127.0.0.1:<port>",
     "127.0.0.1:<port>:127.0.0.1:<port>",
     "127.0.0.1:<port>:127.0.0.1:<port>",
-  ], { stdio: "ignore" });
+  ], { stdio: "ignore", env: { ...process.env, A30_RELAY_LOG_DIR: baseDir } });
   hostCapture.track("proxy", proxy);
   if (layout) await winHelper.setAff(proxy.pid, layout.proxy);
 
@@ -411,7 +513,7 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
         template_rpc_ms: templateMs,
       });
       prevNodeCpu = nc; prevMinerCpu = mc;
-      try { const psx = await httpJson(26199); proxySeries.push({ t_s: +((performance.now() - tStart) / 1000).toFixed(1), inFlight: psx.inFlight, maxInFlight: psx.maxInFlight, totalChunks: psx.totalChunks, totalBytes: psx.totalBytes, dirs: psx.dirs }); } catch {}
+      try { const psx = await httpJson(26199); proxySeries.push({ t_s: +((performance.now() - tStart) / 1000).toFixed(1), phase: "active", wall_ms: Date.now(), inFlight: psx.inFlight, maxInFlight: psx.maxInFlight, totalChunks: psx.totalChunks, totalBytes: psx.totalBytes, dirs: psx.dirs }); } catch {}
     }
 
     hostCapture.endActive();
@@ -437,6 +539,9 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
     let vpQuiescent = false, vpQuiescentMs = -1;
 
     const settleSeries = [];
+    // A30: relay proxy recording continues through settle (per-second aggregates, per direction).
+    const proxySettleSeries = [];
+    const proxySettleStart = await httpJson(26199);
     const sinkLabels = new Map();
     let sinkSeq = 0;
     const ppLabels = new Map();
@@ -527,6 +632,12 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
         vp_quiescent_reached: vpQuiescent,
         vp_quiescent_ms: vpQuiescentMs,
       });
+
+      try {
+        const psx = await httpJson(26199);
+        proxySettleSeries.push({ t_ms: Math.round(performance.now() - tSettle0), phase: "settle", wall_ms: Date.now(),
+          inFlight: psx.inFlight, maxInFlight: psx.maxInFlight, totalChunks: psx.totalChunks, totalBytes: psx.totalBytes, dirs: psx.dirs });
+      } catch {}
 
       if (sinksEqual) {
         if (sinkAgreeStart === null) sinkAgreeStart = elapsed;
@@ -725,6 +836,8 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
     }
     console.log("PEER_TOPO_END:", JSON.stringify(peerTopoEnd), "ok=" + peerTopoEndOk);
     for (const r of rpcs) r.close();
+    // A30: read final proxy counters while the proxy is still running, then stop it.
+    const proxySettleEnd = await httpJson(26199);
     for (const n of nodes) { try { n.kill(); } catch {} }
     try { proxy.kill(); } catch {}
     await sleep(1500);
@@ -829,6 +942,24 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
     fs.writeFileSync(baseDir + "\\a30proc_raw.json", JSON.stringify(a30proc));
     fs.writeFileSync(baseDir + "\\a30proc_series.json", JSON.stringify(aligned));
     fs.writeFileSync(baseDir + "\\proxy_series.json", JSON.stringify(proxySeries));
+    fs.writeFileSync(baseDir + "\\proxy_settle_series.json", JSON.stringify(proxySettleSeries));
+    const relaySummary = writeRelayRecords(baseDir, wallSettle0, wallStart);
+    // A30: per-direction proxy totals over settle = end-of-settle counters minus counters at settle start.
+    const dirDelta = {};
+    {
+      const a = (proxySettleStart && proxySettleStart.dirs) || {}, b = (proxySettleEnd && proxySettleEnd.dirs) || {};
+      for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+        dirDelta[k] = { chunks: ((b[k] && b[k].chunks) || 0) - ((a[k] && a[k].chunks) || 0),
+          bytes: ((b[k] && b[k].bytes) || 0) - ((a[k] && a[k].bytes) || 0) };
+      }
+    }
+    const proxySettleTotals = {
+      settle_start: { wall_ms: wallSettle0, totalChunks: proxySettleStart.totalChunks ?? null, totalBytes: proxySettleStart.totalBytes ?? null, dirs: proxySettleStart.dirs ?? null },
+      settle_end: { totalChunks: proxySettleEnd.totalChunks ?? null, totalBytes: proxySettleEnd.totalBytes ?? null, dirs: proxySettleEnd.dirs ?? null },
+      settle_delta_by_direction: dirDelta,
+      settle_samples: proxySettleSeries.length,
+    };
+    fs.writeFileSync(baseDir + "\\proxy_settle_totals.json", JSON.stringify(proxySettleTotals, null, 1));
     // remove node RocksDB datadirs to keep disk light (keep logs & series.json)
     for (const n of ["n1", "n2", "n3"]) {
       for (const sub of fs.readdirSync(baseDir + "\\" + n)) {
@@ -943,6 +1074,9 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
       legacy_settle_censored_note: "settle_censored is the legacy flag: false only if equal sinks and equal block counts were held 5 s; not quiescence",
       a30_binary_hash_checks: hashChecks,
       a30proc_summary: a30Summary,
+      series_dir_layout: "<LOGROOT>/<trial_id>/",
+      proxy_settle_delta_by_direction: dirDelta,
+      relay_records_summary: relaySummary,
     });
     console.log("RUN27_ROW:", JSON.stringify(row));
     fs.appendFileSync(OUT_JSONL, JSON.stringify(row) + "\n");

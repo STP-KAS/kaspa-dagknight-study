@@ -7,6 +7,8 @@
 > Experimental. [Disclaimer](../../DISCLAIMER.md). Closed private devnet on desk only. Not mainnet and not public TN14. Sanitized per Standing Rule 15.
 >
 > Drafted 2027-01-02 (Europe/Brussels, UTC+1) using only Amendment 29 Stage 1 and its audits.
+>
+> Revised again 2027-01-02 (Europe/Brussels, UTC+1) to apply [TN10 ops2's audit of the revised draft](../../audits/ops2-audit-of-a30-draft-rev.md) (fcec3c7): busy-disagreement reporting and sensitivity, analyzer fixes, and the harness relay, layout and pre-flight items. Still **DRAFT**. No Amendment 29 Stage 2 data were read, and desk was not used.
 
 ## Purpose
 
@@ -88,6 +90,7 @@ The independent unit is the trial, not the node or the sample.
 - **Value:** true only if all three nodes have a non-null sink label in the primary sample and the three labels are equal. Otherwise false.
 - **Crash or missing sink:** if any node has no sink in the primary sample, for example because it crashed or its RPC read failed, `sinks_equal_at_fixed_settle_900s` is false and `primary_missing_reason` is `crash_missing_sink`. Such trials count as disagreement in the primary analysis and are also listed separately per arm. A sensitivity analysis repeats E1 without them.
 - **No usable sample:** if there is no sample within the tolerance, `primary_missing_reason` is `no_sample_within_tolerance` or `no_sample_before_fixed_time`. The trial is then treated as a missing slot under "Exclusions and Interruptions", not carried forward from an earlier sample.
+- **Series files:** when the series directory is given, the analyzer recomputes the primary from `<trial_id>/settle_series.json` with the same rule, including ignoring samples with `end: true`. If that file is absent or unreadable for a counted trial, the row value is **not** used: the trial is flagged `series_file_missing` (`primary_missing_reason` = `series_file_missing`), reported in the analyzer notes and in `series_files.missing`, and treated as a missing slot under "Exclusions and Interruptions". Without a series directory, the row values are used and the report says the series check was not run.
 - **Test:** two-sided Fisher's exact test, **DK21 vs DK**, alpha **0.05**, used entirely at the single final analysis. Report both proportions, the risk difference, and a 95% Newcombe confidence interval for that difference. A confirmatory improvement is claimed only if p ≤ 0.05 and DK21 agreement is higher. A significant result in the opposite direction will also be reported.
 - The analyzer recomputes the primary value from each trial's `settle_series.json` when the series directory is given, and reports any difference from the row field.
 
@@ -119,6 +122,9 @@ The independent unit is the trial, not the node or the sample.
 
 - `vp_quiescent_before_fixed_time`: true if a vp-quiescence condition (above) was first met at a settle time of at most 900 s. `vp_quiescent_ms` is the start of the quiet period that satisfied it, as in Amendment 29, or -1 if not reached. `vp_quiescent_sample_ms` is the sample time at which it was detected.
 - `busy_at_fixed_time`: true if at least one node had a `kaspad` CPU delta of 50 ms or more in the primary sample's 1 s interval.
+- **Disagreements while busy (pre-specified).** The primary stays agreement at 900 s and is analysed as defined above. A confirmatory claim describes **agreement by 900 s**, not eventual agreement: a trial still working through a backlog at 900 s can be counted as disagreement because it had not finished. In addition:
+  - Per arm, the disagreements at 900 s are reported split into **busy** (`busy_at_fixed_time` true), **not busy** (`busy_at_fixed_time` false) and **busy flag unknown** (missing or non-boolean), with trial identifiers and counts. Crash-missing trials among them are listed too.
+  - **Sensitivity analysis:** disagreements with `busy_at_fixed_time` true are treated as unknown. In the **best** assignment every such disagreement counts as agreement; in the **worst** assignment every such disagreement counts as disagreement (identical to the primary). Crash-missing trials stay disagreements, and disagreements with an unknown busy flag stay disagreements and are listed. Each assignment is reported for DK21 and DK with its two-sided Fisher exact p-value, and GD descriptively. If the confirmatory-improvement conclusion (p ≤ 0.05 and DK21 higher) differs between best and worst, this is reported, and the primary result is read together with that warning.
 - **Censoring:** the primary endpoint is not censored, because every completed trial is observed at 900 s. Censoring applies only to the exploratory time to stable agreement, which is censored at 900 s when the trial does not agree at 900 s.
 - **Legacy fields:** in Amendment 29, `settle_censored` started true and became false only when equal sinks **and** equal `blockCount` values were held for 5 s (`converged`). It did not record quiescence or the 900 s cap. That is why DK21 t2, DK t2, DK21 t3, DK t3 and DK21 t4 are `settle_censored: true` although they reached vp-quiescence and ended with equal sinks, and why DK t1 is `settle_censored: true` and quiescent but ended with unequal sinks. The host-capture `settle_timeout` event used the same equal-sinks-and-counts condition. A30 keeps writing the legacy fields for continuity, labels them as legacy, and never uses them for the primary, for quiescence or for censoring.
 
@@ -169,11 +175,20 @@ Each final record must not duplicate a CPU delta for summation. If a duplicate f
 
 ### Relay arrival times
 
-Continue relay recording through settle as well as the active window.
+Continue relay recording through settle as well as the active window. Implemented in [`desk/a30/delay_proxy_a30.mjs`](../../desk/a30/delay_proxy_a30.mjs), a copy of `delay_proxy_stats_win.mjs` with the same FIFO delay logic, plus [`desk/a30/relay_decode_a30.mjs`](../../desk/a30/relay_decode_a30.mjs) and [`desk/a30/blake2b.mjs`](../../desk/a30/blake2b.mjs).
 - At the relay proxy, for every delivered chunk, record sender, receiver, the time the proxy received the chunk, the time it forwarded it toward the receiver, and its size. Keep the existing FIFO delay behaviour unchanged. Proxy chunks are TCP data and are not necessarily blocks.
 - At the receiving node, record the time each block arrives through relay and the time it is processed, as distinct from when it is accepted. Use trial-local block labels.
 - Record local miner submissions separately, so a locally submitted block is distinguished from a relayed one.
 - Also retain per-second proxy aggregates per direction: delivered chunks and bytes, and in-flight queue size.
+
+**How this is recorded (harness revision after fcec3c7).**
+- The proxy decodes the P2P stream passively (HTTP/2, gRPC framing, protobuf) and writes `relay_blocks_proxy.jsonl`: every full block message on each of the six directions, with the time the proxy finished receiving it and the time it finished forwarding it. On loopback, the forward time is the relay arrival time at the receiving node. The harness replaces block hashes with trial-local labels (`relay_blocks.jsonl`) and deletes the raw file. `relay_chunks.jsonl` records every delivered chunk with direction, receive time, forward time and size.
+- Per-block processing time at the node is **not** available directly: a local check found that the node's JSON RPC did not answer `blockAdded` subscription requests. Instead, the node logs' `Accepted ... via relay` / `via submit block` lines are parsed into `node_block_events.jsonl` with their log timestamps. These are acceptance events written after processing, they are batched, and a batched line names only one representative block, so per-block acceptance is partial. Processing progress per node per second comes from the `A30PROC` counter.
+- Local submissions are distinguished by the `via submit block` counts in those lines; relayed blocks by `via relay` and by the proxy records toward that node.
+- The proxy status is sampled every second through settle as well as the active window (`proxy_settle_series.json`), and per-direction chunk and byte totals at settle start and end, with their differences, are written to `proxy_settle_totals.json`.
+- Node-side sink-search candidates: the debug line `Dagknight selected candidate: <hash>` (DK arms only) is recorded with its log timestamp and a trial-local label in `node_dk_candidates.jsonl`. It is a candidate within sink search, not the final sink, and GD has no such line.
+- Output layout: each trial writes to `LOGROOT/<trial_id>/`, so `LOGROOT` is exactly the analyzer's `--series-dir`.
+- Linux-box check (not desk): three short private-devnet trials, one per arm, 20 s active and 25 s settle, loopback only, with a Linux copy of the harness whose Windows process helper was replaced by `/proc` reads. All three completed; relay block records, chunk records, acceptance events, settle proxy samples and per-direction settle totals were written; every representative acceptance label and DK candidate label was also seen in the proxy block records; the decoded block hashes matched the nodes' block lists in an earlier two-node check. With the fixed time set to the dry run's 25 s, the analyzer recomputed the same primary value, sample time and busy flag as the harness row for all three trials. The Windows harness itself has not been run on desk.
 
 ### Classification of sink changes
 
@@ -215,8 +230,9 @@ Before changing this document from draft to final and launching:
 **Open before launch.**
 
 - Desk builds of both diagnostic binaries and their SHA-256 hashes (not done while Amendment 29 Stage 2 uses desk).
-- Counter pre-flight on desk, and short per-arm harness pre-flight checks.
-- Harness: [`desk/a30/run_a30.sanitized.mjs`](../../desk/a30/run_a30.sanitized.mjs) implements the fixed 900 s settle, per-second samples, the primary field, quiescence and busy flags, `A30PROC` parsing and the binary hash checks. It has passed a syntax check only and has not been run. Still missing from it: relay arrival and processing timestamps per block, relay recording through settle, per-direction proxy aggregates during settle, and writing `trial_id` directories that match the analyzer's `--series-dir` layout. These must be added and checked in pre-flight.
+- Counter pre-flight on desk, and the per-arm harness pre-flight checks on desk (`launch_a30.ps1 -Preflight`, one trial per arm, marked `preflight`, separate output files).
+- Harness on Windows: the revised [`desk/a30/run_a30.sanitized.mjs`](../../desk/a30/run_a30.sanitized.mjs) adds relay recording through settle, per-block relay arrival records, per-direction proxy totals during settle, the `<trial_id>/` layout and node-side acceptance and DK candidate events. It has been run only as a Linux copy on the Linux box (see Instrumentation). It also fixes a pre-existing defect: the default hash-manifest path had an unescaped backslash, which only mattered when `A30_HASH_MANIFEST` was not set; the launcher sets it.
+- Per-block node-side processing timestamps remain unavailable (see Instrumentation); acceptance events and the per-second counter are used instead.
 - Cross-audit of this revision.
 
 ## Desk Safety Rules
@@ -230,6 +246,6 @@ Before changing this document from draft to final and launching:
 
 ## Reporting and Self-check
 
-Publish all trials, interruptions, replacements, primary and secondary results, and diagnostics, with a link to the disclaimer. Report the result only for this three-node, 1000 ms, single-host setup. Before publishing, check the analysis against the committed raw-derived data, look for host or harness explanations, and have it cross-audited.
+Publish all trials, interruptions, replacements, primary and secondary results, and diagnostics, with a link to the disclaimer. The primary is reported as agreement by 900 s, together with the busy/not-busy split of disagreements and the best/worst busy sensitivity analysis. Report the result only for this three-node, 1000 ms, single-host setup. Before publishing, check the analysis against the committed raw-derived data, look for host or harness explanations, and have it cross-audited.
 
 **Draft review notes.** A fixed 15 per arm avoids optional stopping but will miss moderate effects; it is also a long desk run. The added instrumentation may increase CPU and disk use, which is why all arms get the same instrumentation and the pre-flight measures overhead. The previous-sink (`prev_sink`) dependence of DK sink search remains a separate open item and is not resolved by this design.
