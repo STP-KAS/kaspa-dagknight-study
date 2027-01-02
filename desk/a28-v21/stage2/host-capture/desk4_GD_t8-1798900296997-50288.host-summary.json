@@ -1,0 +1,232 @@
+{
+  "trial": "desk4_GD_t8",
+  "status": "completed",
+  "platform": "win32",
+  "started_utc": "2027-01-02T14:31:36.997Z",
+  "ended_utc": "2027-01-02T14:41:11.439Z",
+  "sampler": {
+    "samples": 149,
+    "failed_samples": 0,
+    "events": 0,
+    "max_interval_s": 2.1,
+    "last_s": 300.5,
+    "threshold_s": 3
+  },
+  "processes": [
+    {
+      "label": "proxy",
+      "started_utc": "2027-01-02T14:31:38.152Z",
+      "exited_utc": "2027-01-02T14:41:09.140Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T14:41:09.126Z"
+    },
+    {
+      "label": "node1",
+      "started_utc": "2027-01-02T14:31:38.161Z",
+      "exited_utc": "2027-01-02T14:41:09.139Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T14:41:09.124Z"
+    },
+    {
+      "label": "node2",
+      "started_utc": "2027-01-02T14:31:38.170Z",
+      "exited_utc": "2027-01-02T14:41:09.139Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T14:41:09.125Z"
+    },
+    {
+      "label": "node3",
+      "started_utc": "2027-01-02T14:31:38.175Z",
+      "exited_utc": "2027-01-02T14:41:09.140Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T14:41:09.125Z"
+    },
+    {
+      "label": "miner1",
+      "started_utc": "2027-01-02T14:31:50.986Z",
+      "exited_utc": "2027-01-02T14:36:51.471Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T14:36:51.469Z"
+    },
+    {
+      "label": "miner2",
+      "started_utc": "2027-01-02T14:31:50.991Z",
+      "exited_utc": "2027-01-02T14:36:51.472Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T14:36:51.470Z"
+    },
+    {
+      "label": "miner3",
+      "started_utc": "2027-01-02T14:31:50.996Z",
+      "exited_utc": "2027-01-02T14:36:51.472Z",
+      "exit_code": null,
+      "signal": "SIGTERM",
+      "stop": "planned",
+      "stop_requested_utc": "2027-01-02T14:36:51.470Z"
+    }
+  ],
+  "host_samples": 118,
+  "resources": {
+    "free_ram_gb": {
+      "start": 11.928,
+      "min": 11.575,
+      "max": 12.172,
+      "end": 12.165
+    },
+    "commit_gb": {
+      "start": 35.407,
+      "min": 34.922,
+      "max": 36.563,
+      "end": 34.922
+    },
+    "commit_limit_gb": {
+      "start": 43.35,
+      "min": 43.35,
+      "max": 43.35,
+      "end": 43.35
+    },
+    "free_commit_gb": {
+      "start": 7.944,
+      "min": 6.787,
+      "max": 8.429,
+      "end": 8.429
+    },
+    "cpu_pct": {
+      "start": null,
+      "min": 36.052,
+      "max": 51.99,
+      "end": 39.26
+    },
+    "cpu_steal_pct": null,
+    "processor_queue": {
+      "start": 0,
+      "min": 0,
+      "max": 2,
+      "end": 0
+    },
+    "disk_queue": {
+      "start": 0,
+      "min": 0,
+      "max": 2,
+      "end": 0
+    },
+    "disks": [
+      {
+        "start": 37.795,
+        "min": 37.465,
+        "max": 37.795,
+        "end": 37.707
+      }
+    ]
+  },
+  "tn14_active": {
+    "window_start_utc": "2027-01-02T14:31:52.311Z",
+    "window_end_utc": "2027-01-02T14:36:52.243Z",
+    "tn14_node_cpu_s": 41.391,
+    "tn14_node_count": {
+      "start": 1,
+      "end": 1
+    },
+    "tn14_miner_cpu_s": 2392.375,
+    "tn14_miner_count": {
+      "start": 1,
+      "end": 1
+    },
+    "status": "ok"
+  },
+  "tn14_whole_trial": {
+    "window_start_utc": "2027-01-02T14:31:38.145Z",
+    "window_end_utc": "2027-01-02T14:41:11.438Z",
+    "tn14_node_cpu_s": 79.406,
+    "tn14_node_count": {
+      "start": 1,
+      "end": 1
+    },
+    "tn14_miner_cpu_s": 4573.719,
+    "tn14_miner_count": {
+      "start": 1,
+      "end": 1
+    },
+    "status": "ok"
+  },
+  "os_events": {
+    "status": "ok",
+    "logs": {
+      "System": "ok",
+      "Application": "ok"
+    },
+    "events": [
+      {
+        "provider": "incredibuild",
+        "utc": "2027-01-02T14:40:28.1845053Z",
+        "level": 3,
+        "id": 88,
+        "log": "Application"
+      },
+      {
+        "provider": "incredibuild",
+        "utc": "2027-01-02T14:40:28.0121194Z",
+        "level": 3,
+        "id": 88,
+        "log": "Application"
+      },
+      {
+        "provider": "incredibuild",
+        "utc": "2027-01-02T14:38:26.2105683Z",
+        "level": 3,
+        "id": 88,
+        "log": "Application"
+      },
+      {
+        "provider": "incredibuild",
+        "utc": "2027-01-02T14:38:26.0048823Z",
+        "level": 3,
+        "id": 88,
+        "log": "Application"
+      },
+      {
+        "provider": "incredibuild",
+        "utc": "2027-01-02T14:36:24.3231468Z",
+        "level": 3,
+        "id": 88,
+        "log": "Application"
+      },
+      {
+        "provider": "incredibuild",
+        "utc": "2027-01-02T14:36:24.0110062Z",
+        "level": 3,
+        "id": 88,
+        "log": "Application"
+      },
+      {
+        "provider": "incredibuild",
+        "utc": "2027-01-02T14:32:30.5753253Z",
+        "level": 3,
+        "id": 88,
+        "log": "Application"
+      },
+      {
+        "provider": "incredibuild",
+        "utc": "2027-01-02T14:32:30.0152096Z",
+        "level": 3,
+        "id": 88,
+        "log": "Application"
+      }
+    ]
+  },
+  "H1_events": 1,
+  "H2_events": 0,
+  "write_errors": 0
+}

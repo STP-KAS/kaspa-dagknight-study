@@ -1,0 +1,4 @@
+label,arm,n,sinks_equal,vp_quiescent,cpu_ms_per_blk_med,cpu_ms_per_blk_iqr,max_tips_med,max_tips_iqr,avg_lag_med,vchain_equal,v21_post_sink_calls,v21_post_sink_fallbacks,v21_fallback_rate
+descriptive only,GD,10,10/10,10/10,4.58,0.452,4.0,0.0,42.5,10/10,0,0,
+descriptive only,DK,10,3/10,5/10,76.095,306.863,25.5,56.25,119.25,3/10,0,0,
+descriptive only,DK21,10,8/10,8/10,263.77,354.167,47.0,49.25,89.4,8/10,30060,13,0.000432

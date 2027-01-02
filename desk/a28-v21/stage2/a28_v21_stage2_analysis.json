@@ -1,0 +1,515 @@
+{
+  "disclaimer": "https://github.com/STP-KAS/kaspa-dagknight-study/blob/main/DISCLAIMER.md",
+  "status": "EXPLORATORY: Stage 2 standalone; Amendment 29a deviation",
+  "analysis_basis": "Amendment 29 and Amendment 29a; all trials retained; no exclusions",
+  "analyzer": "desk/a28-v21/analyze_a28_v21.py (unchanged)",
+  "total_rows": 15,
+  "arms": {
+    "GD": {
+      "n": 5,
+      "vp_quiescent": "5/5",
+      "sinks_equal": "5/5",
+      "sinks_equal_n": 5,
+      "tips_equal": "5/5",
+      "virtual_parents_equal": "5/5",
+      "vchain_equal": "5/5",
+      "pruning_points_equal": "5/5",
+      "cpu_ms_per_blk_med": 4.57,
+      "cpu_ms_per_blk_iqr": 0.605,
+      "max_tips_med": 4,
+      "max_tips_iqr": 0.0,
+      "avg_lag_med": 41.6,
+      "settle_cpu_s_total_med": 327.688,
+      "vp_quiescent_s_med": 300.862,
+      "dk_retries_total_med": 0,
+      "dk_cycle_guards_sum": 0,
+      "v21_post_sink_calls_sum": 0,
+      "v21_post_sink_fallbacks_sum": 0,
+      "v21_post_sink_fallback_rate": null,
+      "v21_attempts_hist": {},
+      "panics_sum": 0,
+      "errors_sum": 0
+    },
+    "DK": {
+      "n": 5,
+      "vp_quiescent": "2/5",
+      "sinks_equal": "1/5",
+      "sinks_equal_n": 1,
+      "tips_equal": "5/5",
+      "virtual_parents_equal": "0/5",
+      "vchain_equal": "1/5",
+      "pruning_points_equal": "5/5",
+      "cpu_ms_per_blk_med": 54.36,
+      "cpu_ms_per_blk_iqr": 134.33,
+      "max_tips_med": 25,
+      "max_tips_iqr": 21.0,
+      "avg_lag_med": 89.4,
+      "settle_cpu_s_total_med": 2770.094,
+      "vp_quiescent_s_med": 694.359,
+      "dk_retries_total_med": 7,
+      "dk_cycle_guards_sum": 0,
+      "v21_post_sink_calls_sum": 0,
+      "v21_post_sink_fallbacks_sum": 0,
+      "v21_post_sink_fallback_rate": null,
+      "v21_attempts_hist": {},
+      "panics_sum": 0,
+      "errors_sum": 0
+    },
+    "DK21": {
+      "n": 5,
+      "vp_quiescent": "3/5",
+      "sinks_equal": "3/5",
+      "sinks_equal_n": 3,
+      "tips_equal": "5/5",
+      "virtual_parents_equal": "0/5",
+      "vchain_equal": "3/5",
+      "pruning_points_equal": "5/5",
+      "cpu_ms_per_blk_med": 46.49,
+      "cpu_ms_per_blk_iqr": 387.26,
+      "max_tips_med": 29,
+      "max_tips_iqr": 55.0,
+      "avg_lag_med": 66.5,
+      "settle_cpu_s_total_med": 1825.094,
+      "vp_quiescent_s_med": 550.725,
+      "dk_retries_total_med": 12,
+      "dk_cycle_guards_sum": 0,
+      "v21_post_sink_calls_sum": 18365,
+      "v21_post_sink_fallbacks_sum": 4,
+      "v21_post_sink_fallback_rate": 0.000218,
+      "v21_attempts_hist": {
+        "1": 18348,
+        "2": 7,
+        "4": 7,
+        "3": 3
+      },
+      "panics_sum": 0,
+      "errors_sum": 0
+    }
+  },
+  "exploratory_holm": {
+    "E1_sinks_equal_DK21_vs_DK": {
+      "table": [
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "p_raw": 0.52381,
+      "p_holm": 1.0
+    },
+    "E2_cpu_ms_per_blk_DK21_vs_DK": {
+      "U": 14.0,
+      "p_raw": 0.84127,
+      "p_holm": 1.0
+    },
+    "E3_max_tips_DK21_vs_DK": {
+      "U": 16.5,
+      "p_raw": 0.428571,
+      "p_holm": 1.0
+    }
+  },
+  "secondary_exploratory_uncorrected": {
+    "DK21_vs_GD_cpu_ms_per_blk": {
+      "U": 25.0,
+      "p_raw": 0.007937
+    },
+    "DK21_vs_GD_max_tips": {
+      "U": 22.5,
+      "p_raw": 0.047619
+    }
+  },
+  "combined_stages_1_and_2": {
+    "label": "DESCRIPTIVE ONLY; not a confirmatory test; no pooled p-values computed",
+    "total_rows": 30,
+    "arms": {
+      "GD": {
+        "n": 10,
+        "vp_quiescent": "10/10",
+        "sinks_equal": "10/10",
+        "sinks_equal_n": 10,
+        "tips_equal": "10/10",
+        "virtual_parents_equal": "10/10",
+        "vchain_equal": "10/10",
+        "pruning_points_equal": "10/10",
+        "cpu_ms_per_blk_med": 4.58,
+        "cpu_ms_per_blk_iqr": 0.452,
+        "max_tips_med": 4.0,
+        "max_tips_iqr": 0.0,
+        "avg_lag_med": 42.5,
+        "settle_cpu_s_total_med": 321.562,
+        "vp_quiescent_s_med": 290.226,
+        "dk_retries_total_med": 0.0,
+        "dk_cycle_guards_sum": 0,
+        "v21_post_sink_calls_sum": 0,
+        "v21_post_sink_fallbacks_sum": 0,
+        "v21_post_sink_fallback_rate": null,
+        "v21_attempts_hist": {},
+        "panics_sum": 0,
+        "errors_sum": 0
+      },
+      "DK": {
+        "n": 10,
+        "vp_quiescent": "5/10",
+        "sinks_equal": "3/10",
+        "sinks_equal_n": 3,
+        "tips_equal": "10/10",
+        "virtual_parents_equal": "0/10",
+        "vchain_equal": "3/10",
+        "pruning_points_equal": "10/10",
+        "cpu_ms_per_blk_med": 76.095,
+        "cpu_ms_per_blk_iqr": 306.863,
+        "max_tips_med": 25.5,
+        "max_tips_iqr": 56.25,
+        "avg_lag_med": 119.25,
+        "settle_cpu_s_total_med": 2556.633,
+        "vp_quiescent_s_med": 308.295,
+        "dk_retries_total_med": 9.0,
+        "dk_cycle_guards_sum": 0,
+        "v21_post_sink_calls_sum": 0,
+        "v21_post_sink_fallbacks_sum": 0,
+        "v21_post_sink_fallback_rate": null,
+        "v21_attempts_hist": {},
+        "panics_sum": 0,
+        "errors_sum": 0
+      },
+      "DK21": {
+        "n": 10,
+        "vp_quiescent": "8/10",
+        "sinks_equal": "8/10",
+        "sinks_equal_n": 8,
+        "tips_equal": "10/10",
+        "virtual_parents_equal": "1/10",
+        "vchain_equal": "8/10",
+        "pruning_points_equal": "10/10",
+        "cpu_ms_per_blk_med": 263.77,
+        "cpu_ms_per_blk_iqr": 354.167,
+        "max_tips_med": 47.0,
+        "max_tips_iqr": 49.25,
+        "avg_lag_med": 89.4,
+        "settle_cpu_s_total_med": 1685.047,
+        "vp_quiescent_s_med": 449.389,
+        "dk_retries_total_med": 13.0,
+        "dk_cycle_guards_sum": 0,
+        "v21_post_sink_calls_sum": 30060,
+        "v21_post_sink_fallbacks_sum": 13,
+        "v21_post_sink_fallback_rate": 0.000432,
+        "v21_attempts_hist": {
+          "1": 30019,
+          "2": 14,
+          "4": 18,
+          "3": 9
+        },
+        "panics_sum": 0,
+        "errors_sum": 0
+      }
+    }
+  },
+  "integrity": [
+    {
+      "trial": "GD t6",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 0,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        3,
+        3,
+        3
+      ],
+      "recorder_final_labels": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "trial": "DK21 t6",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "debug",
+      "dk_markers": 2361,
+      "v21_calls": 2330,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        2,
+        2,
+        2
+      ],
+      "recorder_final_labels": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "trial": "DK t6",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 3222,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        6,
+        2,
+        7
+      ],
+      "recorder_final_labels": [
+        6,
+        2,
+        7
+      ]
+    },
+    {
+      "trial": "GD t7",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 0,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        3,
+        3,
+        3
+      ],
+      "recorder_final_labels": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "trial": "DK21 t7",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "debug",
+      "dk_markers": 4609,
+      "v21_calls": 4597,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        4,
+        4,
+        4
+      ],
+      "recorder_final_labels": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "trial": "DK t7",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 4201,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        8,
+        8,
+        2
+      ],
+      "recorder_final_labels": [
+        8,
+        8,
+        2
+      ]
+    },
+    {
+      "trial": "DK t8",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 4870,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        3,
+        6,
+        3
+      ],
+      "recorder_final_labels": [
+        3,
+        6,
+        3
+      ]
+    },
+    {
+      "trial": "DK21 t8",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "debug",
+      "dk_markers": 4988,
+      "v21_calls": 4982,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        1,
+        5,
+        4
+      ],
+      "recorder_final_labels": [
+        1,
+        5,
+        4
+      ]
+    },
+    {
+      "trial": "GD t8",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 0,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        2,
+        2,
+        2
+      ],
+      "recorder_final_labels": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "trial": "DK21 t9",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "debug",
+      "dk_markers": 4980,
+      "v21_calls": 4975,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        5,
+        2,
+        3
+      ],
+      "recorder_final_labels": [
+        5,
+        2,
+        3
+      ]
+    },
+    {
+      "trial": "DK t9",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 4879,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        4,
+        7,
+        6
+      ],
+      "recorder_final_labels": [
+        4,
+        7,
+        6
+      ]
+    },
+    {
+      "trial": "GD t9",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 0,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        1,
+        1,
+        1
+      ],
+      "recorder_final_labels": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "trial": "GD t10",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 0,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        3,
+        3,
+        3
+      ],
+      "recorder_final_labels": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "trial": "DK21 t10",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "debug",
+      "dk_markers": 1496,
+      "v21_calls": 1481,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        4,
+        4,
+        4
+      ],
+      "recorder_final_labels": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "trial": "DK t10",
+      "binary_matches_arm": true,
+      "launch_hashes_match_stage1": true,
+      "node_loglevel": "info,kaspa_consensus::pipeline::virtual_processor::processor=debug",
+      "dk_markers": 4415,
+      "v21_calls": 0,
+      "final_series_matches_row": true,
+      "final_sink_labels": [
+        2,
+        2,
+        2
+      ],
+      "recorder_final_labels": [
+        2,
+        2,
+        2
+      ]
+    }
+  ],
+  "host_classification": {
+    "GD_t6": "no host outage recorded",
+    "DK21_t6": "no host outage recorded",
+    "DK_t6": "no host outage recorded",
+    "GD_t7": "no host outage recorded",
+    "DK21_t7": "no host outage recorded",
+    "DK_t7": "no host outage recorded",
+    "DK_t8": "no host outage recorded",
+    "DK21_t8": "no host outage recorded",
+    "GD_t8": "no host outage recorded",
+    "DK21_t9": "no host outage recorded",
+    "DK_t9": "no host outage recorded",
+    "GD_t9": "no host outage recorded",
+    "GD_t10": "no host outage recorded",
+    "DK21_t10": "no host outage recorded",
+    "DK_t10": "no host outage recorded"
+  }
+}
