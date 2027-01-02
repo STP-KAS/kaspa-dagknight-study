@@ -330,8 +330,15 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
     ? "C:\\Users\\<user>\\dk-devnet\\override-dk.json"
     : BASE + "\\override-gd.json";
   const nodeExe = mode === "DK21" ? KASPAD_V21 : KASPAD;
-  // A30: the same log level for all three arms.
-  const nodeLogLevel = process.env.NODE_LOGLEVEL || "info,kaspa_consensus::pipeline::virtual_processor::processor=debug";
+  // A30: identical node log level in every arm, fixed to debug (ops2 audit 11988b2).
+  const A30_REQUIRED_LOGLEVEL = "debug";
+  if (process.env.NODE_LOGLEVEL && process.env.NODE_LOGLEVEL !== A30_REQUIRED_LOGLEVEL) {
+    throw new Error("A30_LOGLEVEL_MISMATCH: NODE_LOGLEVEL=" + process.env.NODE_LOGLEVEL + " but every arm must run at " + A30_REQUIRED_LOGLEVEL);
+  }
+  if (process.env.V21_LOGLEVEL) {
+    throw new Error("A30_LOGLEVEL_MISMATCH: V21_LOGLEVEL is set; every arm must use one log level");
+  }
+  const nodeLogLevel = A30_REQUIRED_LOGLEVEL;
   const trialId = process.env.A30_TRIAL_ID || (mode + "_t" + trial);
   const hashChecks = [checkBinaryHashes(mode, "before_launch")];
   const tag = arm + "_" + mode.toLowerCase() + "_" + DELAY_MS + "ms_t" + trial;
@@ -390,6 +397,25 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
     throw new Error("A30_RUNNING_BINARY_HASH_MISMATCH: " + JSON.stringify(runningHashes));
   }
   hashChecks.push({ when: "running_processes", nodes: runningHashes, ok: true });
+  // A30: read the command line of each running node process and require --loglevel=debug on all three.
+  const logLevelNodes = [];
+  for (const n of nodes) {
+    let cmd = null;
+    try {
+      cmd = execFileSync("powershell", ["-NoProfile", "-Command", "(Get-CimInstance Win32_Process -Filter 'ProcessId=" + n.pid + "').CommandLine"], { encoding: "utf8" }).trim();
+    } catch (e) { cmd = null; }
+    const m = cmd ? /--loglevel=(\S+)/.exec(cmd) : null;
+    const lvl = m ? m[1].replace(/^"|"$/g, "") : null;
+    logLevelNodes.push({ pid: n.pid, loglevel: lvl, ok: lvl === A30_REQUIRED_LOGLEVEL });
+  }
+  const logLevelCheck = { required: A30_REQUIRED_LOGLEVEL, harness_loglevel: nodeLogLevel, nodes: logLevelNodes,
+    ok: nodeLogLevel === A30_REQUIRED_LOGLEVEL && logLevelNodes.length === 3 && logLevelNodes.every((x) => x.ok) };
+  console.log("A30_LOGLEVEL_CHECK", JSON.stringify(logLevelCheck));
+  if (!logLevelCheck.ok) {
+    for (const n of nodes) { try { n.kill(); } catch {} }
+    try { proxy.kill(); } catch {}
+    throw new Error("A30_LOGLEVEL_CHECK_FAILED: " + JSON.stringify(logLevelCheck));
+  }
 
   const rpcs = [26113, 26213, 26313].map((p) => new RpcClient("ws://127.0.0.1:" + p));
   const miners = [];
@@ -1115,6 +1141,7 @@ async function runOneWithHostCapture(arm, mode, trial, delayArg) {
       a30_binary_hash_checks: hashChecks,
       a30proc_summary: a30Summary,
       series_dir_layout: "<LOGROOT>/<trial_id>/",
+      a30_loglevel_check: logLevelCheck,
       proxy_settle_delta_by_direction: dirDelta,
       relay_records_summary: relaySummary,
     });

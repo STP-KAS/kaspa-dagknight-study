@@ -22,7 +22,7 @@ foreach ($name in $bins.Keys) {
   if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
   New-Item -ItemType Directory -Force -Path $dir | Out-Null
   $log = Join-Path $dir 'node.log'
-  $nodeArgs = @('--devnet', "--appdir=$dir\app", '--nodnsseed', '--disable-upnp', ('--listen=127.0.0.1:' + $env:A30_PREFLIGHT_P2P_PORT), ('--rpclisten=127.0.0.1:' + $env:A30_PREFLIGHT_RPC_PORT), '--rpclisten-borsh=127.0.0.1:' + $env:A30_PREFLIGHT_BORSH_PORT, '--rpclisten-json=127.0.0.1:' + $env:A30_PREFLIGHT_JSON_PORT, '--loglevel=info,kaspa_consensus::pipeline::virtual_processor::processor=debug')
+  $nodeArgs = @('--devnet', "--appdir=$dir\app", '--nodnsseed', '--disable-upnp', ('--listen=127.0.0.1:' + $env:A30_PREFLIGHT_P2P_PORT), ('--rpclisten=127.0.0.1:' + $env:A30_PREFLIGHT_RPC_PORT), ('--rpclisten-borsh=127.0.0.1:' + $env:A30_PREFLIGHT_BORSH_PORT), ('--rpclisten-json=127.0.0.1:' + $env:A30_PREFLIGHT_JSON_PORT), '--loglevel=debug')
   $p = Start-Process -FilePath $exe -ArgumentList $nodeArgs -RedirectStandardOutput $log -RedirectStandardError (Join-Path $dir 'node.err') -WindowStyle Hidden -PassThru
   Start-Sleep -Seconds 30
   try { Stop-Process -Id $p.Id -Force } catch {}

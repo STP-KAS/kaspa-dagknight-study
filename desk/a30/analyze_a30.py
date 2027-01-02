@@ -30,6 +30,7 @@ SAMPLE_TOLERANCE_MS = 1_500
 QUIET_CPU_THRESH_MS = 50
 ALPHA = 0.05
 SCHEDULE_SEED = 2027010230
+N_PER_ARM = 20  # Amendment 30 revision after ops2 audit 11988b2 (was 15)
 MW_MC_SEED = 2027010231
 MW_MC_ITERATIONS = 100_000
 MW_EXACT_LIMIT = 2_000_000
@@ -43,8 +44,10 @@ def a30_schedule():
     from itertools import permutations
     rng = random.Random(SCHEDULE_SEED)
     perms = list(permutations(("GD", "DK", "DK21")))
-    blocks = perms + perms
-    blocks += [("GD", "DK", "DK21"), ("DK", "DK21", "GD"), ("DK21", "GD", "DK")]
+    # n = 20 per arm: all six permutations three times, plus the two cyclic rotations starting GD and DK.
+    # Each arm then appears 6 or 7 times in each position within a block.
+    blocks = perms + perms + perms
+    blocks += [("GD", "DK", "DK21"), ("DK", "DK21", "GD")]
     rng.shuffle(blocks)
     return [list(b) for b in blocks]
 
@@ -326,15 +329,15 @@ def analyze(rows, series_dir=None, allow_incomplete=False, expect_schedule=False
     by = {a: [r for r in counted if r.get("mode") == a] for a in ARMS}
     problems = []
     for a in ARMS:
-        if len(by[a]) > 15:
-            problems.append(f"{a}: {len(by[a])} counted trials, more than 15")
-        if len(by[a]) < 15:
-            problems.append(f"{a}: {len(by[a])} counted trials, fewer than 15")
+        if len(by[a]) > N_PER_ARM:
+            problems.append(f"{a}: {len(by[a])} counted trials, more than {N_PER_ARM}")
+        if len(by[a]) < N_PER_ARM:
+            problems.append(f"{a}: {len(by[a])} counted trials, fewer than {N_PER_ARM}")
     if expect_schedule:
         sched = a30_schedule()
         for r in counted:
             b, p = r.get("block"), r.get("position")
-            if isinstance(b, int) and isinstance(p, int) and 1 <= b <= 15 and 1 <= p <= 3:
+            if isinstance(b, int) and isinstance(p, int) and 1 <= b <= N_PER_ARM and 1 <= p <= 3:
                 if sched[b - 1][p - 1] != r.get("mode") and not r.get("replacement_of"):
                     problems.append(f"{r['_id']}: arm does not match schedule block {b} position {p}")
     missing_primary = [r["_id"] for r in counted if primary_value(r)[0] is None]
@@ -380,10 +383,10 @@ def analyze(rows, series_dir=None, allow_incomplete=False, expect_schedule=False
             "DK21": f"{x1}/{m1}", "DK": f"{x0}/{m0}",
             "fisher_two_sided_p": round(fisher_two_sided(x1, m1 - x1, x0, m0 - x0), 6) if m1 and m0 else None}
     # secondary/exploratory sensitivity: missing slots, best/worst assignment of missing binary outcomes
-    if n21 < 15 or ndk < 15:
-        miss21, missdk = 15 - n21, 15 - ndk
-        best = fisher_two_sided(a21 + miss21, 15 - a21 - miss21, adk, 15 - adk)
-        worst = fisher_two_sided(a21, 15 - a21, adk + missdk, 15 - adk - missdk)
+    if n21 < N_PER_ARM or ndk < N_PER_ARM:
+        miss21, missdk = N_PER_ARM - n21, N_PER_ARM - ndk
+        best = fisher_two_sided(a21 + miss21, N_PER_ARM - a21 - miss21, adk, N_PER_ARM - adk)
+        worst = fisher_two_sided(a21, N_PER_ARM - a21, adk + missdk, N_PER_ARM - adk - missdk)
         result["sensitivity_missing_slots"] = {
             "label": "secondary/exploratory",
             "missing_DK21": miss21, "missing_DK": missdk,
@@ -530,11 +533,16 @@ def selftest():
     check("fisher 15/15 vs 7/15", abs(fisher_two_sided(15, 0, 7, 8) - 0.0021989) < 1e-6)
     check("fisher 5/5 vs 2/5 stage1 value", abs(fisher_two_sided(5, 0, 2, 3) - 0.166667) < 1e-4)
     sched = a30_schedule()
-    expected = [["DK21", "DK", "GD"], ["GD", "DK", "DK21"], ["DK21", "DK", "GD"], ["DK21", "GD", "DK"],
-                ["GD", "DK21", "DK"], ["DK21", "GD", "DK"], ["GD", "DK", "DK21"], ["DK", "DK21", "GD"],
-                ["DK", "DK21", "GD"], ["DK", "GD", "DK21"], ["DK", "GD", "DK21"], ["DK", "DK21", "GD"],
-                ["GD", "DK21", "DK"], ["GD", "DK", "DK21"], ["DK21", "GD", "DK"]]
-    check("schedule regenerates the committed A30 table", sched == expected)
+    expected = [["DK21", "DK", "GD"], ["DK21", "DK", "GD"], ["GD", "DK", "DK21"], ["GD", "DK", "DK21"],
+                ["DK21", "GD", "DK"], ["DK", "DK21", "GD"], ["DK", "DK21", "GD"], ["GD", "DK", "DK21"],
+                ["GD", "DK21", "DK"], ["DK21", "GD", "DK"], ["DK", "GD", "DK21"], ["GD", "DK21", "DK"],
+                ["DK", "DK21", "GD"], ["DK21", "DK", "GD"], ["DK", "DK21", "GD"], ["GD", "DK", "DK21"],
+                ["DK21", "GD", "DK"], ["DK", "GD", "DK21"], ["GD", "DK21", "DK"], ["DK", "GD", "DK21"]]
+    check("schedule regenerates the committed A30 table (n = 20 per arm)", sched == expected and len(sched) == N_PER_ARM)
+    check("schedule: each arm once per block, 6 or 7 times per position",
+          all(sorted(b) == ["DK", "DK21", "GD"] for b in sched)
+          and all(5 <= sum(1 for b in sched if b[p] == a) <= 7 for p in range(3) for a in ARMS)
+          and all(sum(1 for b in sched if b[p] == a) in (6, 7) for p in range(3) for a in ARMS))
 
     def series(agree_from=None, end=905_000, disagree_again=None, crash_at=None, quiet_after=None):
         out = []
@@ -581,16 +589,16 @@ def selftest():
     check("synthetic full run analyzed", res["status"] == "analyzed" and not res["problems"])
     e1 = res.get("E1_primary_DK21_vs_DK", {})
     dk_agree = sum(1 for r in rows if r["mode"] == "DK" and r[PRIMARY_FIELD])
-    check("primary counts DK", e1.get("DK") == f"{dk_agree}/15" and e1.get("DK21") == "15/15")
+    check("primary counts DK", e1.get("DK") == f"{dk_agree}/20" and e1.get("DK21") == "20/20")
     # crash-missing and replacement handling
     rows2 = [dict(r) for r in rows]
     victim = next(r for r in rows2 if r["mode"] == "DK21")
     victim[PRIMARY_FIELD] = False
     victim["primary_missing_reason"] = "crash_missing_sink"
     res2 = analyze(rows2)
-    check("crash-missing counted as disagreement", res2["E1_primary_DK21_vs_DK"]["DK21"] == "14/15")
+    check("crash-missing counted as disagreement", res2["E1_primary_DK21_vs_DK"]["DK21"] == "19/20")
     check("crash-missing listed separately", len(res2["crash_missing_sink_trials"]["DK21"]) == 1)
-    check("crash sensitivity excludes it", res2["sensitivity_excluding_crash_missing"]["DK21"] == "14/14")
+    check("crash sensitivity excludes it", res2["sensitivity_excluding_crash_missing"]["DK21"] == "19/19")
     check("crash sensitivity labelled secondary/exploratory",
           res2["sensitivity_excluding_crash_missing"].get("label") == "secondary/exploratory")
     rows3 = [dict(r) for r in rows]
@@ -644,19 +652,19 @@ def selftest():
         target_row_primary = target[PRIMARY_FIELD]
         res_s = analyze(rows_s, td)
         check("missing series file: completed trial stays in primary with harness row value",
-              res_s["status"] == "analyzed" and res_s["E1_primary_DK21_vs_DK"]["DK21"] == "15/15"
+              res_s["status"] == "analyzed" and res_s["E1_primary_DK21_vs_DK"]["DK21"] == "20/20"
               and res_s["series_files"]["missing"] == [target["trial_id"]])
         check("missing series file is noted and flagged series_missing, row value used",
               any(target["trial_id"] in n and "row value" in n and "used" in n and SERIES_MISSING in n for n in res_s["notes"]))
         ex = res_s.get("sensitivity_excluding_series_missing", {})
         check("sensitivity excluding series_missing trials present",
-              ex.get("excluded") == [target["trial_id"]] and ex.get("DK21") == "14/14" and ex.get("label") == "secondary/exploratory")
+              ex.get("excluded") == [target["trial_id"]] and ex.get("DK21") == "19/19" and ex.get("label") == "secondary/exploratory")
         # row value false with missing series: the row's disagreement is kept
         rows_sf = [dict(r) for r in rows_s]
         next(r for r in rows_sf if r["trial_id"] == target["trial_id"])[PRIMARY_FIELD] = False
         res_sf = analyze(rows_sf, td)
-        check("missing series file keeps a row disagreement", res_sf["E1_primary_DK21_vs_DK"]["DK21"] == "14/15"
-              and res_sf["sensitivity_excluding_series_missing"]["DK21"] == "14/14")
+        check("missing series file keeps a row disagreement", res_sf["E1_primary_DK21_vs_DK"]["DK21"] == "19/20"
+              and res_sf["sensitivity_excluding_series_missing"]["DK21"] == "19/19")
         # row without a usable primary value and missing series: missing slot as usual
         rows_sn = [dict(r) for r in rows_s]
         tn = next(r for r in rows_sn if r["trial_id"] == target["trial_id"])
@@ -669,7 +677,7 @@ def selftest():
         res_s3 = analyze(rows_s, td)
         check("unreadable series file treated like a missing one (row value kept, flagged)",
               res_s3["status"] == "analyzed" and res_s3["series_files"]["missing"] == [target["trial_id"]]
-              and res_s3["E1_primary_DK21_vs_DK"]["DK21"] == ("15/15" if target_row_primary else "14/15"))
+              and res_s3["E1_primary_DK21_vs_DK"]["DK21"] == ("20/20" if target_row_primary else "19/20"))
         ser = series(agree_from=100_000)
         ser.append({"t_ms": 900_000, "sink_label": [1, 2, 3], "end": True})
         (Path(td) / target["trial_id"] / "settle_series.json").write_text(json.dumps(ser), encoding="utf-8")
@@ -677,19 +685,19 @@ def selftest():
         next(r for r in rows_e if r["trial_id"] == target["trial_id"])[PRIMARY_FIELD] = False
         res_e = analyze(rows_e, td)
         check("series dir round trip: end:true at 900000 ignored, row/series difference reported",
-              res_e["status"] == "analyzed" and res_e["E1_primary_DK21_vs_DK"]["DK21"] == "15/15"
+              res_e["status"] == "analyzed" and res_e["E1_primary_DK21_vs_DK"]["DK21"] == "20/20"
               and any("differs from series-derived" in n for n in res_e["notes"]))
         # busy split and sensitivity on this series set: DK disagreements are busy
         sp = res_e["disagreements_at_900s_by_busy"]
-        dk_dis = 15 - int(res_e["E1_primary_DK21_vs_DK"]["DK"].split("/")[0])
+        dk_dis = 20 - int(res_e["E1_primary_DK21_vs_DK"]["DK"].split("/")[0])
         check("disagreements split by busy per arm", sp["DK"]["disagreements"] == dk_dis and sp["DK"]["busy_count"] == dk_dis
               and sp["DK21"]["disagreements"] == 0)
         sb = res_e["sensitivity_busy_disagreements"]
         check("directional busy sensitivity: DK busy disagreements flip only in least favourable",
               sb["label"] == "secondary/exploratory"
-              and sb["least_favourable_to_DK21"]["DK"] == "15/15"
+              and sb["least_favourable_to_DK21"]["DK"] == "20/20"
               and sb["most_favourable_to_DK21"]["DK"] == res_e["E1_primary_DK21_vs_DK"]["DK"]
-              and sb["most_favourable_to_DK21"]["DK21"] == "15/15")
+              and sb["most_favourable_to_DK21"]["DK21"] == "20/20")
 
     # busy sensitivity with a DK21 busy disagreement and a not-busy DK disagreement
     rows_b = [dict(r) for r in rows]
@@ -706,25 +714,25 @@ def selftest():
     sb = res_b["sensitivity_busy_disagreements"]
     check("busy and not-busy disagreements listed separately", sp["busy"] == [v21[0]["trial_id"]] and sp["not_busy"] == [v21[1]["trial_id"]])
     check("directional: DK21 busy disagreement flips only in most favourable, not-busy stays",
-          sb["most_favourable_to_DK21"]["DK21"] == "14/15" and sb["least_favourable_to_DK21"]["DK21"] == "13/15")
+          sb["most_favourable_to_DK21"]["DK21"] == "19/20" and sb["least_favourable_to_DK21"]["DK21"] == "18/20")
     v21[0]["primary_missing_reason"] = "crash_missing_sink"
     res_c = analyze(rows_b)
     check("crash-missing busy disagreement stays disagreement in most favourable",
-          res_c["sensitivity_busy_disagreements"]["most_favourable_to_DK21"]["DK21"] == "13/15")
+          res_c["sensitivity_busy_disagreements"]["most_favourable_to_DK21"]["DK21"] == "18/20")
     v21[0].pop("busy_at_fixed_time")
     v21[0].pop("primary_missing_reason", None)
     res_u = analyze(rows_b)
     check("DK21 disagreement with unknown busy flag listed and treated like busy (flips in most favourable)",
           res_u["disagreements_at_900s_by_busy"]["DK21"]["busy_unknown"] == [v21[0]["trial_id"]]
-          and res_u["sensitivity_busy_disagreements"]["most_favourable_to_DK21"]["DK21"] == "14/15"
-          and res_u["sensitivity_busy_disagreements"]["least_favourable_to_DK21"]["DK21"] == "13/15")
+          and res_u["sensitivity_busy_disagreements"]["most_favourable_to_DK21"]["DK21"] == "19/20"
+          and res_u["sensitivity_busy_disagreements"]["least_favourable_to_DK21"]["DK21"] == "18/20")
 
     # ops2 17f1066 example: DK21 12/15 vs DK 6/15, all disagreements busy
     def arm_rows(arm, agree, n=15, busy=True):
         return [{"trial_id": f"x_{arm}_{i}", "mode": arm, "trial": i, PRIMARY_FIELD: i < agree,
                  "busy_at_fixed_time": busy} for i in range(n)]
     rows_o = arm_rows("DK21", 12) + arm_rows("DK", 6) + arm_rows("GD", 15)
-    res_o = analyze(rows_o)
+    res_o = analyze(rows_o, allow_incomplete=True)
     so = res_o["sensitivity_busy_disagreements"]
     check("ops2 example primary 12/15 vs 6/15 p=0.0604",
           res_o["E1_primary_DK21_vs_DK"]["DK21"] == "12/15" and res_o["E1_primary_DK21_vs_DK"]["DK"] == "6/15"
@@ -739,7 +747,7 @@ def selftest():
     check("ops2 example: conclusion differs across primary and bounds is reported",
           so["conclusion_differs_across_primary_and_bounds"] is True and so["label"] == "secondary/exploratory")
     rows_ou = arm_rows("DK21", 12, busy=None) + arm_rows("DK", 6) + arm_rows("GD", 15)
-    sou = analyze(rows_ou)["sensitivity_busy_disagreements"]
+    sou = analyze(rows_ou, allow_incomplete=True)["sensitivity_busy_disagreements"]
     check("unknown busy flags handled like busy: most favourable 15/15 vs 6/15",
           sou["most_favourable_to_DK21"]["DK21"] == "15/15" and sou["most_favourable_to_DK21"]["DK"] == "6/15")
 
@@ -767,7 +775,7 @@ def selftest():
             (sd / r["trial_id"]).mkdir(parents=True)
             (sd / r["trial_id"] / "settle_series.json").write_text(
                 json.dumps(series(agree_from=100_000) if r[PRIMARY_FIELD] else series()), encoding="utf-8")
-        r2 = subprocess.run([sys.executable, me, str(jl), "--series-dir", str(sd)], capture_output=True, text=True)
+        r2 = subprocess.run([sys.executable, me, str(jl), "--series-dir", str(sd), "--allow-incomplete"], capture_output=True, text=True)
         check("CLI with --series-dir analyzes", r2.returncode == 0 and json.loads(r2.stdout)["E1_primary_DK21_vs_DK"]["DK21"] == "12/15")
     r3 = subprocess.run([sys.executable, me, "--self-test"], capture_output=True, text=True) if not _IN_SELFTEST_CLI else None
     if r3 is not None:
