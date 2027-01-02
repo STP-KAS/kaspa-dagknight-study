@@ -1,0 +1,6 @@
+trial,node,previous_sample_s,observed_s,observed_time_brussels,from_sink_label,to_sink_label,returned_to_previously_sampled_sink,accepted_between_samples,accepted_expanded_window,acceptance_log_times_s,processed_periodic_between_samples,seconds_since_last_nonzero_processed_log,tips,daa_before,daa_after
+DK_t4,n2,217.805,218.818,11:42:36.010,2,4,False,200,288,218.235;218.235;219.236,0,41.661,22,888,1218
+DK_t4,n2,833.79,834.791,11:52:51.983,4,1,False,600,646,834.651;834.651;834.651;834.653;834.654;834.655;835.658,0,657.634,22,1218,1734
+DK_t4,n3,573.636,574.637,11:48:31.829,3,5,False,100,194,574.067;575.068,0,377.466,22,1810,1456
+DK_t5,n2,639.395,640.409,12:09:56.468,2,5,False,0,298,640.675;640.675;641.684,0,373.372,3,1880,1596
+DK_t5,n3,484.032,485.043,12:07:21.102,3,4,False,100,192,484.794;485.804,0,218.006,3,1831,1281
